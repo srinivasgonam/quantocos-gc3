@@ -1,0 +1,28 @@
+---
+/**
+ * Full-width cinematic photo band with a text panel overlapping its lower edge
+ * (category layouts: industries, company). Pattern: corporate editorial image bands.
+ * Photo only from photos.ts. The panel is a solid surface (no text over the photo), so
+ * contrast never depends on the image. At < 960px the panel sits under the photo.
+ */
+import Photo from '../Photo.astro';
+import type { Photo as PhotoRef } from '../../data/photos';
+interface Props { photo: PhotoRef; labelledby?: string; label?: string; id?: string }
+const { photo, labelledby, label, id } = Astro.props;
+---
+<section class="iband" id={id} aria-labelledby={labelledby} aria-label={labelledby ? undefined : label}>
+  <div class="iband__img"><Photo photo={photo} sizes="100vw" /></div>
+  <div class="container"><div class="iband__panel"><slot /></div></div>
+</section>
+<style>
+  .iband { position: relative; padding-bottom: var(--section-y); }
+  .iband__img { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--void-2); }
+  .iband__img :global(img) { position: absolute; inset: 0; block-size: 100%; object-fit: cover; }
+  .iband__img::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, var(--void), transparent 45%); }
+  .iband__panel { position: relative; z-index: 1; display: grid; gap: var(--s-21); margin-top: calc(-1 * var(--s-34)); padding: var(--s-34) var(--s-21); background: var(--void-1); border: 1px solid var(--line); border-radius: var(--r-21); box-shadow: var(--edge-highlight); }
+  @media (min-width: 960px) {
+    .iband__img { aspect-ratio: 21 / 9; max-block-size: 560px; inline-size: 100%; }
+    .iband__panel { margin-top: calc(-1 * var(--s-144)); max-inline-size: 61.8%; padding: var(--s-55); }
+  }
+  @media (forced-colors: active) { .iband__panel { border-color: CanvasText; } }
+</style>

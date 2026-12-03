@@ -1,0 +1,204 @@
+---
+/**
+ * Six-capability selector (home, scene 3). Six track nodes orbit one pod ring.
+ * No JS: every track renders as a full card in sequence. With JS: ARIA tabs.
+ */
+import Icon from './Icon.astro';
+import CapGlyph from './geometry/CapGlyph.astro';
+import PodCarousel from './pods/PodCarousel.astro';
+import { PODS, TRACK_ORDER, catalogueFor, REMAU_DELIVERABLES, CREDIT_RATE } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, formatUSD, formatNumber } from '../i18n';
+import type { Landing } from '../content/types';
+interface Props { locale: string; caps: Record<string, Landing>; uid?: string }
+const { locale, caps, uid = 'caps' } = Astro.props;
+const t = useT(locale);
+---
+<div class="ctabs" data-tabs id={uid}>
+  <div class="ctabs__visual">
+    <PodCarousel locale={locale} uid={uid + '-pc'} />
+    <div class="ctabs__list" data-tablist>
+      <span class="ctabs__ind" aria-hidden="true" data-ind></span>
+      {TRACK_ORDER.map((tr, i) => (
+        <button type="button" class="ctabs__tab" data-tab={i} id={`${uid}-t${i}`} hidden>
+          <span class="ctabs__tab-n mono">{String(i + 1).padStart(2, '0')}</span>
+          <span class="ctabs__tab-name">{PODS[tr].name.replace(' Pod', '')}</span>
+          <span class="ctabs__tab-price mono">{PODS[tr].published ? formatUSD(PODS[tr].monthly!, locale) : t('price.scoped')}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="ctabs__panels">
+    {TRACK_ORDER.map((tr, i) => {
+      const pod = PODS[tr];
+      const c = caps['cap-' + tr];
+      const items = catalogueFor(tr, 'home');
+      return (
+        <article class="ctabs__panel glass" data-tabpanel={i} id={`${uid}-p${i}`} aria-labelledby={`${uid}-h${i}`}>
+          <header class="ctabs__head">
+            <CapGlyph track={tr} size={44} />
+            <div>
+              <p class="card__index">{String(i + 1).padStart(2, '0')} · {pod.name.replace(' Pod', '')}</p>
+              <h3 id={`${uid}-h${i}`}>{pod.name}</h3>
+            </div>
+            <p class="ctabs__price">
+              {pod.published
+                ? <><span class="price">{formatUSD(pod.monthly!, locale)}</span><span class="mono subtle"> {t('price.perMonth')} · {pod.credits} {t('price.credits')}</span></>
+                : <span class="chip">{t('price.scoped')}</span>}
+            </p>
+          </header>
+          <div class="ctabs__body">
+            <div>
+              <h4 class="ctabs__label">{t('sec.whatItIs')}</h4>
+              <p>{c.value}</p>
+              <h4 class="ctabs__label">{t('sec.problemsItSolves')}</h4>
+              <ul class="check-list" role="list">{c.problems?.map((p) => <li>{p}</li>)}</ul>
+            </div>
+            <div>
+              <h4 class="ctabs__label">{t('sec.catalogue')}</h4>
+              <ul class="ctabs__items" role="list">
+                {items.length
+                  ? items.map((it) => <li><span>{it.name}</span><span class="mono gold">{formatNumber(it.credits, locale)} {t('price.creditsShort')}</span></li>)
+                  : REMAU_DELIVERABLES.map((d) => <li><span>{d}</span></li>)}
+              </ul>
+              {c.scenario && (
+                <div class="ctabs__scenario">
+                  <p class="ctabs__label">{c.scenario.label === 'month' ? t('sec.typicalMonth') : t('sec.typicalProject')} · <em>{t('sec.illustrative')}</em></p>
+                  <p>{c.scenario.text}</p>
+                </div>
+              )}
+            </div>
+          </div>
+          <footer class="ctabs__foot">
+            <a class="btn btn--text" href={href('cap-' + tr, locale)}>{t('page.cap-' + tr as any)}: {t('cta.openTrack')}<Icon name="arrow" /></a>
+            <span class="mono subtle">{pod.published ? `${pod.credits} ${t('price.credits')} · ${formatUSD(CREDIT_RATE, locale)} ${t('price.perCredit')}` : t('price.scopedNote')}</span>
+          </footer>
+        </article>
+      );
+    })}
+  </div>
+</div>
+
+<script>
+  import '../scripts/tabs';
+
+  // Keep the 3D pod carousel and the detail tabs in sync.
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const pc = root.querySelector<HTMLElement>('[data-pod-carousel]');
+    if (!pc) return;
+    pc.addEventListener('pcchange', (e) => {
+      const i = (e as CustomEvent).detail?.index;
+      if (typeof i !== 'number') return;
+      const tab = root.querySelector<HTMLButtonElement>(`[data-tab="${i}"]`);
+      if (!tab) return;
+      tab.dataset.syncing = '1';
+      tab.click();
+      delete tab.dataset.syncing;
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.syncing) return;
+        pc.dispatchEvent(new CustomEvent('pcfocus', { detail: { index: i } }));
+      });
+    });
+  });
+
+  // Sliding highlight: one gold indicator glides to whichever tab is selected.
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[data-tablist]');
+    const ind = root.querySelector<HTMLElement>('[data-ind]');
+    if (!list || !ind) return;
+    const place = () => {
+      const tab = list.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (!tab || tab.hidden) return;
+      ind.style.setProperty('--x', tab.offsetLeft + 'px');
+      ind.style.setProperty('--y', tab.offsetTop + 'px');
+      ind.style.setProperty('--w', tab.offsetWidth + 'px');
+      ind.style.setProperty('--h', tab.offsetHeight + 'px');
+      if (!ind.classList.contains('is-on')) requestAnimationFrame(() => ind.classList.add('is-on'));
+    };
+    new MutationObserver(place).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    new ResizeObserver(place).observe(list);
+    place();
+  });
+</script>
+
+<style>
+  .ctabs { display: grid; gap: var(--s-34); }
+  .ctabs__visual { display: grid; gap: var(--s-13); justify-items: center; }
+  .ctabs__list { position: relative; isolation: isolate; inline-size: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); margin-top: var(--s-13); padding-top: var(--s-21); border-top: 1px solid var(--line); }
+  .ctabs__tab {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-block-size: 34px;
+    border-radius: var(--r-pill); background: transparent; border: 1px solid var(--line); color: var(--text-muted);
+    transition: border-color var(--t-base), background-color var(--t-base), color var(--t-base);
+  }
+  .ctabs__tab:hover { border-color: var(--line-ui); color: var(--soma); }
+  .ctabs__tab[aria-selected='true'] { border-color: transparent; color: var(--soma); }
+  .ctabs__tab[aria-selected='true'] .ctabs__tab-name { color: var(--gold-light); }
+  .ctabs__tab[aria-selected='true'] .ctabs__tab-n { color: var(--gold); }
+  .ctabs__tab-n { font-size: 0.625rem; color: var(--text-subtle); transition: color var(--t-base); }
+  .ctabs__tab-name { font-weight: 600; font-size: var(--fs-xs); transition: color var(--t-base); }
+  .ctabs__tab-price { display: none; }
+
+  /* Sliding highlight: gold glass pill that glides between tabs */
+  .ctabs__ind {
+    position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none;
+    inline-size: var(--w, 0); block-size: var(--h, 0);
+    transform: translate(var(--x, 0), var(--y, 0));
+    border-radius: var(--r-pill); border: 1px solid var(--gold);
+    background: linear-gradient(90deg, rgb(var(--gold-rgb) / .2), rgb(var(--gold-rgb) / .07));
+    box-shadow: 0 0 0 4px rgb(var(--gold-rgb) / .06), 0 8px 24px -12px rgb(var(--gold-rgb) / .6);
+    opacity: 0;
+  }
+  .ctabs__ind.is-on {
+    opacity: 1;
+    transition: transform var(--t-slow) var(--ease-phi), inline-size var(--t-slow) var(--ease-phi), block-size var(--t-slow) var(--ease-phi), opacity var(--t-base);
+  }
+
+  /* Desktop layout: full-width ring (panoramic, like the reference), pod index as a 6-up row beneath */
+  @media (min-width: 1000px) {
+    .ctabs__list {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s-8);
+      margin-top: var(--s-8); padding-top: var(--s-13);
+    }
+    .ctabs__tab {
+      display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 2px var(--s-8); align-items: baseline;
+      padding: var(--s-13) var(--s-13); min-block-size: 64px; border-radius: var(--r-13); border-color: transparent; text-align: start;
+    }
+    .ctabs__tab:hover { border-color: var(--line); background: rgb(var(--soma-rgb) / .025); }
+    .ctabs__tab[aria-selected='true']:hover { background: transparent; border-color: transparent; }
+    .ctabs__tab-n { font-size: var(--fs-xs); }
+    .ctabs__tab-name { font-family: var(--font-display); font-size: var(--fs-base); }
+    .ctabs__tab-price { display: block; grid-column: 2; font-size: var(--fs-xs); color: var(--text-subtle); transition: color var(--t-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ctabs__tab[aria-selected='true'] .ctabs__tab-price { color: var(--gold-light); }
+    .ctabs__ind { border-radius: var(--r-13); background: linear-gradient(180deg, rgb(var(--gold-rgb) / .16), rgb(var(--gold-rgb) / .03) 85%); }
+    /* gold accent rail that rides with the indicator along the list's top hairline */
+    .ctabs__ind::before {
+      content: ''; position: absolute; inset-inline: 21%; top: calc(-1 * var(--s-13) - 1px);
+      block-size: 2px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 10px rgb(var(--gold-rgb) / .7);
+    }
+  }
+  @media (forced-colors: active) {
+    .ctabs__ind { display: none; }
+    .ctabs__tab[aria-selected='true'] { border-color: Highlight; }
+  }
+  .ctabs__panels { display: grid; gap: var(--s-21); }
+  .ctabs.is-enhanced .ctabs__panels { display: block; }
+  .ctabs__panel { position: relative; overflow: hidden; padding: clamp(var(--s-21), 3.5vw, var(--s-34)); display: grid; gap: var(--s-21); }
+  .ctabs__panel::before { content: ''; position: absolute; inset-inline: 0; top: 0; block-size: 1px; background: var(--spectrum-linear); opacity: .5; }
+  .ctabs__panel[hidden] { display: none; }
+  .ctabs__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-13) var(--s-21); }
+  .ctabs__head h3 { font-size: var(--fs-lg); }
+  .ctabs__price { margin-inline-start: auto; }
+  .ctabs__body { display: grid; gap: var(--s-21) var(--s-34); }
+  @media (min-width: 680px) { .ctabs__body { grid-template-columns: 1fr 1fr; } }
+  .ctabs__body p { color: var(--text-muted); }
+  .ctabs__label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); font-weight: 500; margin-block: var(--s-13) var(--s-8); }
+  .ctabs__label:first-child { margin-top: 0; }
+  .ctabs__items { list-style: none; padding: 0; display: grid; font-size: var(--fs-sm); }
+  .ctabs__items li { display: flex; justify-content: space-between; gap: var(--s-13); padding-block: var(--s-8); border-bottom: 1px solid var(--line); }
+  .ctabs__scenario { margin-top: var(--s-13); padding: var(--s-13) var(--s-21); border-inline-start: 2px solid rgb(var(--gold-rgb) / 0.6); background: rgb(var(--soma-rgb) / 0.02); }
+  .ctabs__scenario em { font-style: normal; color: var(--gold-light); }
+  .ctabs__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-13); border-top: 1px solid var(--line); padding-top: var(--s-13); font-size: var(--fs-xs); }
+</style>

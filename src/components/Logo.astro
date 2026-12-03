@@ -1,0 +1,21 @@
+---
+/** Quantocos mark: a void disc inside a 1px-weight spectrum ring — the source mark, rebuilt in CSS. */
+interface Props { href: string; label: string; size?: number }
+const { href, label, size = 30 } = Astro.props;
+---
+<a class="logo" href={href} aria-label={label}>
+  <span class="logo__mark" style={`--size:${size}px`} aria-hidden="true"></span>
+  <span class="logo__word">Quantocos</span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; min-height: 44px; border-radius: var(--r-8); }
+  .logo__mark {
+    inline-size: var(--size); block-size: var(--size); border-radius: 50%; flex: none;
+    background: conic-gradient(from 0deg, #ff5e5e, #ffb35e, #f5e663, #5ef08a, #5ed8ff, #6e7bff, #c46eff, #ff5e5e);
+    -webkit-mask: radial-gradient(circle, transparent 60%, #000 61.5%);
+    mask: radial-gradient(circle, transparent 60%, #000 61.5%);
+    opacity: .95;
+  }
+  .logo__word { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; color: var(--soma); }
+  @media (forced-colors: active) { .logo__mark { background: CanvasText; } }
+</style>

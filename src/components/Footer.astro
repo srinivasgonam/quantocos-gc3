@@ -1,0 +1,74 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { FOOTER_NAV, LEGAL_NAV } from '../data/navigation';
+import { COMPANY, SOCIAL } from '../data/site';
+import { TRACK_ORDER, PODS } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, type UIKey } from '../i18n';
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = useT(locale);
+const pageLabel = (l: { page: string; label?: UIKey }) => t(l.label ?? (('page.' + l.page) as UIKey));
+---
+<footer class="footer">
+  <div class="footer__spectrum" aria-hidden="true"></div>
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <Logo href={href('home', locale)} label={'Quantocos — ' + t('home')} />
+      <p>{t('footer.statement')}</p>
+      <p class="subtle">{t('footer.location')}</p>
+      <a class="footer__mail" href={'mailto:' + COMPANY.email}><Icon name="mail" />{COMPANY.email}</a>
+      <ul class="footer__social" role="list" aria-label={t('footer.social')}>
+        {SOCIAL.map((s) => <li><a href={s.href} rel="noopener" target="_blank">{s.label}<span class="visually-hidden"> {t('misc.externalNew')}</span></a></li>)}
+      </ul>
+      <a class="btn btn--gold btn--sm" href={href('book', locale)}>{t('cta.book')}</a>
+    </div>
+    {FOOTER_NAV.map((col) => (
+      <nav class="footer__col" aria-labelledby={'f-' + col.heading}>
+        <h2 class="footer__heading" id={'f-' + col.heading}>{t(col.heading)}</h2>
+        <ul role="list">
+          {col.links.map((l) => <li><a href={href(l.page, locale, l.hash)}>{pageLabel(l)}</a></li>)}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="container footer__tracks" aria-hidden="true">
+    {TRACK_ORDER.map((tr) => <span>{PODS[tr].name.replace(' Pod', '')}</span>)}
+  </div>
+  <div class="container footer__legal">
+    <nav aria-label={t('footer.legal')}>
+      <ul role="list">
+        {LEGAL_NAV.map((l) => <li><a href={href(l.page, locale, l.hash)}>{pageLabel(l)}</a></li>)}
+        <li><a href="/sitemap.xml">{t('footer.sitemap')}</a></li>
+      </ul>
+    </nav>
+    <p class="footer__credit">Photography: <a href="https://unsplash.com" rel="noopener" target="_blank">Unsplash<span class="visually-hidden"> {t('misc.externalNew')}</span></a></p>
+    <p class="footer__copy">© {COMPANY.copyrightYear} {COMPANY.legalName} · {t('footer.rights')} {COMPANY.registeredId}</p>
+    <p class="footer__disclaimer">{t('footer.disclaimer')}</p>
+  </div>
+</footer>
+<style>
+  .footer { position: relative; margin-top: var(--s-89); padding-block: var(--s-89) var(--s-55); background: linear-gradient(180deg, transparent, var(--void-1) 21%); border-top: 1px solid var(--line); }
+  .footer__spectrum { position: absolute; inset-inline: 0; top: -1px; block-size: 1px; background: var(--spectrum-linear); opacity: 0.55; mask: linear-gradient(90deg, transparent, #000 21%, #000 79%, transparent); }
+  .footer__grid { display: grid; gap: var(--s-55) var(--s-34); }
+  @media (min-width: 760px) { .footer__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .footer__grid { grid-template-columns: 1.618fr repeat(4, 1fr); } }
+  .footer__brand { display: grid; gap: var(--s-13); align-content: start; justify-items: start; max-width: 26rem; }
+  .footer__brand p { color: var(--text-muted); font-size: var(--fs-sm); }
+  .footer__mail { display: inline-flex; gap: var(--s-8); align-items: center; color: var(--gold-light); text-decoration: none; min-height: 44px; }
+  .footer__mail :global(.icon) { inline-size: 18px; block-size: 18px; }
+  .footer__social { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-13); font-size: var(--fs-sm); }
+  .footer__social a { color: var(--text-muted); display: inline-flex; min-height: 44px; align-items: center; }
+  .footer__heading { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: var(--s-13); }
+  .footer__col ul { list-style: none; padding: 0; display: grid; }
+  .footer__col a, .footer__legal a { color: var(--text-muted); text-decoration: none; font-size: var(--fs-sm); display: inline-flex; align-items: center; min-height: 36px; }
+  .footer__col a:hover, .footer__legal a:hover, .footer__social a:hover { color: var(--soma); text-decoration: underline; }
+  .footer__tracks { display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-34); margin-top: var(--s-55); padding-block: var(--s-21); border-block: 1px solid var(--line); font-family: var(--font-display); font-size: var(--fs-lg); color: rgb(var(--soma-rgb) / 0.22); letter-spacing: -0.01em; }
+  .footer__legal { margin-top: var(--s-34); display: grid; gap: var(--s-13); }
+  .footer__legal ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s-21); }
+  .footer__credit { font-size: var(--fs-xs); color: var(--text-subtle); }
+  .footer__credit a { font-size: inherit; min-height: 24px; }
+  .footer__copy { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-subtle); }
+  .footer__disclaimer { font-size: var(--fs-xs); color: var(--text-subtle); max-width: 89ch; line-height: 1.6; }
+</style>

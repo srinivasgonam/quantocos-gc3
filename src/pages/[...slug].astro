@@ -1,0 +1,76 @@
+---
+/**
+ * Single router for every page in every built locale.
+ * Paths come from src/data/pages.ts × src/i18n/locales.ts (approved locales, or all in preview).
+ */
+import Base from '../layouts/Base.astro';
+import LandingTemplate from '../templates/LandingTemplate.astro';
+import Home from '../views/Home.astro';
+import Hub from '../views/Hub.astro';
+import Model from '../views/Model.astro';
+import How from '../views/How.astro';
+import Pricing from '../views/Pricing.astro';
+import Pilot from '../views/Pilot.astro';
+import CalculatorPage from '../views/CalculatorPage.astro';
+import CustomPod from '../views/CustomPod.astro';
+import Why from '../views/Why.astro';
+import Corporate from '../views/Corporate.astro';
+import Library from '../views/Library.astro';
+import Contact from '../views/Contact.astro';
+import Legal from '../views/Legal.astro';
+import { staticPaths } from '../i18n/routes';
+import { PAGE_BY_ID } from '../data/pages';
+import { getContent } from '../content';
+import { PODS, CREDIT_RATE, PILOT } from '../data/commercial';
+import { COMPANY } from '../data/site';
+
+export function getStaticPaths() {
+  return staticPaths();
+}
+
+const { pageId, locale } = Astro.props as { pageId: string; locale: string };
+const page = PAGE_BY_ID[pageId];
+const { pack, isFallback } = getContent(locale);
+
+const landing = { ...pack.capabilities, ...pack.solutions, ...pack.industries } as Record<string, typeof pack.capabilities[string]>;
+const metaSource: Record<string, { meta: { title: string; description: string } }> = {
+  home: pack.home, capabilities: pack.capabilitiesHub, solutions: pack.solutionsHub, industries: pack.industriesHub,
+  gc3: pack.gc3, how: pack.how, pricing: pack.pricing, pilot: pack.pilot, calculator: pack.calculator, 'custom-pod': pack.customPod,
+  why: pack.why, about: pack.about, structure: pack.structure, trust: pack.trust, security: pack.security,
+  resources: pack.resources, insights: pack.insights, faq: pack.faq, contact: pack.contact, book: pack.book,
+  privacy: pack.privacy, terms: pack.terms, ...landing,
+};
+const meta = metaSource[pageId].meta;
+
+// Structured data for commercial offers (published prices only)
+const schema: Record<string, unknown>[] = [];
+const offerFor = (track: keyof typeof PODS) => {
+  const p = PODS[track];
+  return {
+    '@context': 'https://schema.org', '@type': 'Service', name: `${p.name} — Quantocos GC³`, serviceType: p.summary,
+    provider: { '@type': 'Organization', name: COMPANY.legalName },
+    areaServed: ['US', 'GB', 'EU', 'AE', 'AU', 'NZ'],
+    ...(p.published ? { offers: { '@type': 'Offer', price: p.monthly, priceCurrency: 'USD', description: `${p.credits} credits per month at $${CREDIT_RATE} per credit`, priceSpecification: { '@type': 'UnitPriceSpecification', price: p.monthly, priceCurrency: 'USD', unitText: 'MONTH' } } } : {}),
+  };
+};
+if (pageId.startsWith('cap-')) schema.push(offerFor(pageId.slice(4) as keyof typeof PODS));
+if (pageId === 'pricing') (['creative', 'digital', 'strategy'] as const).forEach((tr) => schema.push(offerFor(tr)));
+if (pageId === 'pilot') schema.push({ '@context': 'https://schema.org', '@type': 'Service', name: 'Pilot Sprint — Quantocos GC³', provider: { '@type': 'Organization', name: COMPANY.legalName }, offers: { '@type': 'Offer', price: PILOT.price, priceCurrency: 'USD', description: `${PILOT.credits} credits over ${PILOT.days} days` } });
+const tpl = page.template;
+---
+<Base locale={locale} pageId={pageId} title={meta.title} description={meta.description} isFallback={isFallback} schema={schema} noMobileBar={tpl === 'book' || tpl === 'contact'}>
+  {tpl === 'home' && <Home locale={locale} pack={pack} />}
+  {tpl === 'landing' && <LandingTemplate locale={locale} pageId={pageId} page={landing[pageId]} pack={pack} />}
+  {tpl === 'hub' && <Hub locale={locale} pageId={pageId} pack={pack} />}
+  {tpl === 'gc3' && <Model locale={locale} pageId={pageId} pack={pack} />}
+  {tpl === 'how' && <How locale={locale} pageId={pageId} pack={pack} />}
+  {tpl === 'pricing' && <Pricing locale={locale} pageId={pageId} pack={pack} />}
+  {tpl === 'pilot' && <Pilot locale={locale} pageId={pageId} pack={pack} />}
+  {tpl === 'calculator' && <CalculatorPage locale={locale} pageId={pageId} pack={pack} />}
+  {tpl === 'custom-pod' && <CustomPod locale={locale} pageId={pageId} pack={pack} />}
+  {tpl === 'why' && <Why locale={locale} pageId={pageId} pack={pack} />}
+  {(tpl === 'about' || tpl === 'structure' || tpl === 'trust' || tpl === 'security') && <Corporate locale={locale} pageId={pageId} pack={pack} />}
+  {(tpl === 'resources' || tpl === 'insights' || tpl === 'faq') && <Library locale={locale} pageId={pageId} pack={pack} />}
+  {(tpl === 'contact' || tpl === 'book') && <Contact locale={locale} pageId={pageId} pack={pack} />}
+  {tpl === 'legal' && <Legal locale={locale} pageId={pageId} pack={pack} />}
+</Base>

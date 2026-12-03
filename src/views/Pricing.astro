@@ -1,0 +1,87 @@
+---
+/** Plans and pricing. All figures from src/data/commercial.ts (USD only). */
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PodCards from '../components/PodCards.astro';
+import Calculator from '../components/Calculator.astro';
+import PlanCompare from '../components/layout/PlanCompare.astro';
+import LineItems from '../components/LineItems.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import { NEVER_CHARGED } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT } from '../i18n';
+import type { ContentPack } from '../content';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const t = useT(locale);
+const p = pack.pricing;
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={p.eyebrow} title={p.title} intro={p.intro} chips={[t('price.rateLine'), t('price.currencyNote')]} secondary={{ page: 'pilot', label: 'cta.pilot' }}>
+  <div slot="art"><PageArt variant="tiles" uid="pricing-hero" /></div>
+</PageHero>
+
+<section class="section section--tight" aria-label={p.eyebrow}><div class="container"><Blocks kind="stats" stats={p.stats} /></div></section>
+
+<section class="section" id="calculator" aria-labelledby="calc-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{p.calcHead.eyebrow}</p><h2 id="calc-h">{p.calcHead.title}</h2><p>{p.calcHead.text}</p></div>
+    <Calculator locale={locale} mode="compact" uid="pricing-calc" />
+    <div class="mt-34">
+      <LineItems locale={locale} items={p.examples.ids.map((id) => ({ id }))} caption={p.examples.title} captionVisible />
+      <p class="subtle mt-13 small">{p.examples.note}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="plans" aria-labelledby="plans-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{p.podsHead.eyebrow}</p><h2 id="plans-h">{p.podsHead.title}</h2><p>{p.podsHead.text}</p></div>
+    <PodCards locale={locale} text={p.podText} />
+    <PlanCompare locale={locale} caption={p.podsHead.title} />
+    <div class="scoped panel" data-reveal>
+      <div><h3>{p.scopedNote.title}</h3><p class="muted">{p.scopedNote.text}</p></div>
+      <a class="btn btn--ghost" href={href('custom-pod', locale)}>{t('cta.customPod')}<Icon name="arrow" /></a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pilot" aria-labelledby="pilot-h">
+  <div class="container"><div class="rpanel phi-grid">
+    <div class="stack" data-reveal>
+      <p class="eyebrow">{p.pilotHead.eyebrow}</p>
+      <h2 id="pilot-h">{p.pilotHead.title}</h2>
+      <p class="lead">{p.pilotHead.text}</p>
+      <div class="cluster mt-13"><a class="btn btn--gold" href={href('pilot', locale)}>{t('cta.pilot')}<Icon name="arrow" /></a></div>
+    </div>
+    <div class="panel spec-edge pad" data-reveal><Blocks kind="checks" list={p.pilotList} /></div>
+  </div></div>
+</section>
+
+<section class="section section--band" id="terms" aria-labelledby="terms-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{p.terms.eyebrow}</p><h2 id="terms-h">{p.terms.title}</h2><p>{p.terms.text}</p></div>
+    <ul class="grid grid--2 terms" role="list">
+      <li class="panel card" data-reveal><h3>{p.terms.billing.title}</h3><p>{p.terms.billing.text}</p></li>
+      <li class="panel card" data-reveal><h3>{p.terms.never.title}</h3><ul class="check-list" role="list">{NEVER_CHARGED.map((n) => <li>{n}</li>)}</ul></li>
+      <li class="panel card" data-reveal><h3>{p.terms.change.title}</h3><p>{p.terms.change.text}</p></li>
+      <li class="panel card" data-reveal><h3>{p.terms.excluded.title}</h3><p>{p.terms.excluded.text}</p></li>
+    </ul>
+    <p class="subtle small mt-21">{t('price.currencyNote')} <a class="text-link" href={href('terms', locale)}>{t('page.terms')}</a></p>
+  </div>
+</section>
+
+<Faq locale={locale} title={p.faq.title} intro={p.faq.intro} items={p.faq.items} />
+<CtaBand locale={locale} title={p.cta.title} text={p.cta.text} secondary={{ page: 'pilot', label: 'cta.pilot' }} />
+<style>
+  .section--tight { padding-block: 0 var(--s-34); }
+  .scoped { margin-top: var(--s-21); padding: var(--s-21) var(--s-34); display: flex; flex-wrap: wrap; gap: var(--s-21); justify-content: space-between; align-items: center; }
+  .scoped h3 { font-size: var(--fs-md); }
+  .pad { padding: var(--s-34); align-self: center; }
+  .terms { list-style: none; padding: 0; }
+  .terms .card { padding: var(--s-34); display: grid; gap: var(--s-13); align-content: start; height: 100%; }
+  .terms p { color: var(--text-muted); }
+  .small { font-size: var(--fs-sm); }
+</style>

@@ -1,0 +1,175 @@
+/* ==========================================================================
+   CATEGORY THEMES: design style per category (DESIGN-SYSTEM.md §5,
+   CATEGORY-THEMES.md). Set by Base.astro as <html data-category="…">;
+   core pages (home, book, legal, 404) carry no attribute and are untouched.
+
+   Rules kept: existing tokens only, gold stays the single accent; the one
+   colour variation is --cat-hair, an existing --spec-* token used as a 1px
+   decorative hairline (never the only state indicator, hidden in
+   forced-colors). Everything is scoped to <main> so the header, mega menu,
+   footer, mobile bar and locale switcher never change. Logical properties
+   throughout, so RTL mirrors automatically.
+
+   Hero compositions live in PageHero.astro (variant per category).
+   ========================================================================== */
+
+/* ---- Signature hairline (one --spec token per category) ------------------ */
+:root[data-category='capabilities'] { --cat-hair: var(--spec-7); }
+:root[data-category='solutions']    { --cat-hair: var(--spec-5); }
+:root[data-category='industries']   { --cat-hair: var(--spec-4); }
+:root[data-category='model']        { --cat-hair: var(--spec-6); }
+:root[data-category='pricing']      { --cat-hair: var(--spec-3); }
+:root[data-category='resources']    { --cat-hair: var(--spec-1); }
+:root[data-category='company']      { --cat-hair: var(--spec-2); }
+
+/* Featured rims (featured pod, CTA panel, key panels) use the category's single
+   hairline instead of the full spectrum; still a 1px outline at ≤ 0.85 opacity. */
+:root[data-category] main .spec-edge::before { background: var(--cat-hair); opacity: 0.7; }
+/* The sticky in-page nav carries the hairline along its bottom edge. */
+:root[data-category] main .lp-toc ul { border-bottom-color: color-mix(in srgb, var(--cat-hair) 60%, transparent); }
+
+/* ---- Layout primitives (used by category layouts) ------------------------- */
+/* Rounded panel: one large r-21 surface that frames a whole section's content. */
+.rpanel { background: rgb(var(--soma-rgb) / 0.02); border: 1px solid var(--line); border-radius: var(--r-21);
+  box-shadow: var(--edge-highlight); padding: clamp(var(--s-21), 4vw, var(--s-55)); }
+.rpanel--tight { padding-block: var(--s-21); }
+.container.rpanel { padding-inline: clamp(var(--s-21), 4vw, var(--s-55)); }
+@media (forced-colors: active) { .rpanel { border-color: CanvasText; } }
+
+/* ==========================================================================
+   CAPABILITIES: "Studio showcase"
+   ========================================================================== */
+/* Problem items as studio cards: big numerals, softer radius. */
+:root[data-category='capabilities'] main .numbered__item { border-radius: var(--r-13); padding: var(--s-34); }
+:root[data-category='capabilities'] main .numbered__n { font-size: var(--fs-3xl); }
+
+/* Deliverables as a bento showcase: a 1 : 1.618 feature cell + a grid of smaller cells. */
+@media (min-width: 1000px) {
+  :root[data-category='capabilities'] main #deliverables .tagged,
+  :root[data-category='capabilities'] main .hub-cards {
+    grid-template-columns: 1.618fr 1fr 1fr; grid-auto-flow: dense;
+  }
+  :root[data-category='capabilities'] main #deliverables .tagged > :first-child {
+    grid-row: span 2; grid-template-rows: 1fr auto auto; align-content: stretch; padding: var(--s-55) var(--s-34);
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgb(var(--soma-rgb) / 0.05), transparent 60%),
+      var(--surface-light, var(--void-2));
+  }
+  :root[data-category='capabilities'] main #deliverables .tagged > :first-child h3 { font-size: var(--fs-xl); }
+  :root[data-category='capabilities'] main #deliverables .tagged > :first-child .card__tag { align-self: start; }
+}
+:root[data-category='capabilities'] main :is(#deliverables .tagged__item, .hub-card) { border-radius: var(--r-13); }
+/* Oversized section headings (creative-showcase rhythm); phones keep the normal scale. */
+@media (min-width: 680px) {
+  :root[data-category='capabilities'] main .container > .section-head > h2,
+  :root[data-category='capabilities'] main .phi-grid > .stack > h2 { font-size: var(--fs-display); max-width: 14ch; letter-spacing: -0.03em; }
+}
+@media (min-width: 1000px) {
+  :root[data-category='capabilities'] main .hub-cards > :first-child { grid-row: span 2; }
+  :root[data-category='capabilities'] main .hub-cards > :first-child .hub-card { align-content: end; }
+  :root[data-category='capabilities'] main .hub-cards > :first-child .hub-card h3 { font-size: var(--fs-2xl); }
+}
+
+/* Hub track cards: taller studio cards. */
+:root[data-category='capabilities'] main .hub-card { min-block-size: 21rem; }
+:root[data-category='capabilities'] main .hub-card h3 { font-size: var(--fs-lg); }
+
+/* ==========================================================================
+   SOLUTIONS: "Clean enterprise" (split hero, rounded panels, tabs, tidy grids)
+   Card A = rounded panel card (problems, outcomes); card B = flat ruled item (tabs).
+   ========================================================================== */
+:root[data-category='solutions'] main .numbered__item { border-radius: var(--r-21); padding: var(--s-34); }
+:root[data-category='solutions'] main .numbered__n { font-family: var(--font-mono); font-size: var(--fs-xl); font-weight: 400; color: var(--text-subtle); }
+:root[data-category='solutions'] main .tabset .tagged__item {
+  background: none; box-shadow: none; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; padding-inline: 0;
+}
+:root[data-category='solutions'] main .hub-card { border-radius: var(--r-21); }
+
+/* ==========================================================================
+   INDUSTRIES: "Corporate editorial" (image band hero, alternating rows)
+   Card A = hairline row (lists inside rows); card B = deliverable card.
+   ========================================================================== */
+/* Hub fact strip: stats in one horizontal band with vertical dividers. */
+:root[data-category='industries'] main .hub-stats { padding-block: 0; }
+:root[data-category='industries'] main .hub-stats .stats {
+  gap: 0; border-block: 1px solid var(--line); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+:root[data-category='industries'] main .hub-stats .stat { border-top: 0; padding: var(--s-21); }
+:root[data-category='industries'] main .hub-stats .stat + .stat { border-inline-start: 1px solid var(--line); }
+:root[data-category='industries'] main .hub-stats + .section { padding-top: var(--section-y-tight); }
+
+/* Alternating rows: the value row puts its visual first (problem and how carry media first too). */
+@media (min-width: 960px) {
+  :root[data-category='industries'] main #value > .phi-grid { grid-template-columns: var(--col-major) var(--col-minor); }
+}
+/* Lists inside a row read as hairline rows, one column. */
+:root[data-category='industries'] main .altrow .numbered { grid-template-columns: 1fr; gap: 0; }
+:root[data-category='industries'] main .altrow .numbered__item {
+  background: none; box-shadow: none; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; padding: var(--s-21) 0;
+}
+:root[data-category='industries'] main .altrow .numbered__n { font-size: var(--fs-lg); }
+/* Steps inside a row run vertically. */
+:root[data-category='industries'] main .altrow .steps { grid-template-columns: 1fr; gap: var(--s-34); }
+:root[data-category='industries'] main .altrow .steps::before {
+  inset-inline: auto; inset-inline-start: 17px; top: 17px; bottom: 17px; inline-size: 1px; block-size: auto;
+  background: linear-gradient(180deg, rgb(var(--gold-rgb) / 0.7), rgb(var(--soma-rgb) / 0.12));
+}
+:root[data-category='industries'] main .altrow .steps__item { padding-inline-start: var(--s-55); }
+:root[data-category='industries'] main .altrow .steps__node { position: absolute; inset-inline-start: 0; }
+:root[data-category='industries'] main #deliverables .tagged__item { border-radius: var(--r-21); }
+
+/* ==========================================================================
+   MODEL: "Blueprint / systems"
+   ========================================================================== */
+:root[data-category='model'] main { counter-reset: fig; }
+:root[data-category='model'] main :is(.panel, .card, .glass, .gates) { border-radius: var(--r-3); }
+/* Diagram sections: faint construction grid + a "FIG. 0n" label after the eyebrow. */
+:root[data-category='model'] main .section:has(.gates, .steps, .art) { counter-increment: fig; }
+:root[data-category='model'] main .section:has(.gates, .steps, .art) .section-head > .eyebrow::after,
+:root[data-category='model'] main .section:has(.gates, .steps, .art) .stack > .eyebrow:first-child::after {
+  content: 'FIG. ' counter(fig, decimal-leading-zero);
+  content: 'FIG. ' counter(fig, decimal-leading-zero) / '';
+  font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.08em; color: var(--text-subtle);
+  padding-inline-start: var(--s-8); border-inline-start: 1px solid var(--line-strong);
+}
+:root[data-category='model'] main .gates {
+  border: 1px solid var(--line); padding: var(--s-21);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 34px 34px; background-position: -1px -1px;
+}
+
+:root[data-category='model'] main .stats .stat__value { font-family: var(--font-mono); letter-spacing: -0.02em; }
+
+/* ==========================================================================
+   PRICING: "Clarity"
+   ========================================================================== */
+:root[data-category='pricing'] main .phero + .section--tight { padding-top: 0; }
+/* Terms and notes as crisp hairline rows. */
+:root[data-category='pricing'] main :is(.terms .card, .numbered__item) {
+  background: none; box-shadow: none; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; padding-inline: 0;
+}
+:root[data-category='pricing'] main .numbered__n { font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 500; }
+
+/* ==========================================================================
+   RESOURCES: "Insight magazine" (featured story, magazine grid)
+   Card A = magazine card with a geometry image on top; card B = featured story.
+   ========================================================================== */
+:root[data-category='resources'] main .lib { border-radius: var(--r-21); overflow: hidden; }
+:root[data-category='resources'] main .lib h3 { font-size: var(--fs-md); }
+:root[data-category='resources'] main .note-photo { aspect-ratio: 16 / 9; }
+
+/* ==========================================================================
+   COMPANY: "Corporate statement"
+   ========================================================================== */
+:root[data-category='company'] { --section-y: clamp(68px, 11vw, 178px); }
+:root[data-category='company'] main .corp-seal { padding-top: var(--section-y-tight); border-bottom: 1px solid var(--line); }
+:root[data-category='company'] main .claim { padding: clamp(var(--s-55), 7vw, var(--s-89)); max-width: none; }
+:root[data-category='company'] main .claim h2 { font-size: var(--fs-3xl); max-width: 18ch; }
+:root[data-category='company'] main .claim .lead { font-size: var(--fs-lg); max-width: 40em; }
+:root[data-category='company'] main :is(.explore, .route) { padding: var(--s-55) var(--s-34); }
+
+/* ---- Accessibility ------------------------------------------------------- */
+@media (forced-colors: active) {
+  :root[data-category] main .lp-toc ul { border-bottom-color: CanvasText; }
+  :root[data-category='model'] main .gates { background-image: none; }
+}

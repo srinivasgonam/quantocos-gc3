@@ -1,0 +1,178 @@
+---
+/**
+ * Credit calculator.
+ *  A) Pool slider — the source's published control: 20–480 credits, step 20, at $25/credit.
+ *  B) Estimator (full mode) — adds published catalogue items (src/data/commercial.ts) and compares
+ *     the total with the published pools. Arithmetic only; never a quote.
+ * Server-renders correct initial values so it is meaningful without JS.
+ */
+import Icon from './Icon.astro';
+import CapGlyph from './geometry/CapGlyph.astro';
+import { CALCULATOR, CREDIT_RATE, CATALOGUE, PODS, TRACK_ORDER, PILOT, type TrackId } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, formatUSD, formatNumber } from '../i18n';
+interface Props { locale: string; mode?: 'compact' | 'full'; uid?: string }
+const { locale, mode = 'full', uid = 'calc' } = Astro.props;
+const t = useT(locale);
+const init = CALCULATOR.initial;
+const pools = [
+  { key: 'pilot', label: t('page.pilot').split(' —')[0], credits: PILOT.credits, price: PILOT.price },
+  ...(['creative', 'digital', 'strategy'] as TrackId[]).map((k) => ({ key: k, label: PODS[k].name, credits: PODS[k].credits!, price: PODS[k].monthly! })),
+];
+const pct = (c: number) => ((c - CALCULATOR.min) / (CALCULATOR.max - CALCULATOR.min)) * 100;
+const tracksWithItems = TRACK_ORDER.filter((tr) => CATALOGUE.some((i) => i.track === tr));
+const strings = {
+  fitPool: t('calc.fitPool'), fitNone: t('calc.fitNone'), credits: t('price.credits'), empty: t('calc.empty'),
+  perMonth: t('price.perMonth'),
+};
+---
+<div class="calc" data-calc data-rate={CREDIT_RATE} data-locale={locale} data-currency="USD" data-strings={JSON.stringify(strings)} data-pools={JSON.stringify(pools)} id={uid}>
+  <div class="calc__pool glass spec-edge">
+    <div class="calc__row">
+      <label for={uid + '-range'} class="calc__label">{t('calc.creditsPerMonth')}</label>
+      <output class="calc__credits num" for={uid + '-range'} data-calc-credits>{formatNumber(init, locale)}</output>
+    </div>
+    <div class="calc__track">
+      <input id={uid + '-range'} class="calc__range" type="range" min={CALCULATOR.min} max={CALCULATOR.max} step={CALCULATOR.step} value={init}
+        aria-describedby={uid + '-note'} aria-valuetext={`${init} ${t('price.credits')}, ${formatUSD(init * CREDIT_RATE, locale)}`} data-calc-range style={`--p:${pct(init)}%`} />
+      <div class="calc__ticks" aria-hidden="true">
+        {pools.map((p) => <span class="calc__tick" style={`inset-inline-start:${pct(p.credits)}%`}><i></i>{p.credits}</span>)}
+      </div>
+    </div>
+    <div class="calc__result">
+      <span class="calc__label">{t('calc.monthlyValue')}</span>
+      <output class="calc__value" data-calc-value aria-live="polite">{formatUSD(init * CREDIT_RATE, locale)}</output>
+    </div>
+    <fieldset class="calc__presets">
+      <legend class="calc__label">{t('calc.presets')}</legend>
+      <div class="cluster">
+        {pools.map((p) => (
+          <button type="button" class="chip calc__preset" data-calc-preset={p.credits} aria-pressed={p.credits === init ? 'true' : 'false'}>
+            {p.label} · {p.credits}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+    <p class="calc__note" id={uid + '-note'}>{t('calc.disclaimer')}</p>
+  </div>
+
+  {mode === 'full' && (
+    <div class="calc__est">
+      <div class="calc__est-head">
+        <h3>{t('calc.estimator')}</h3>
+        <p class="muted">{t('calc.estimatorNote')}</p>
+      </div>
+      <div class="calc__est-grid">
+        <div class="calc__groups">
+          {tracksWithItems.map((tr, gi) => (
+            <details class="calc__group panel" open={gi === 0}>
+              <summary>
+                <CapGlyph track={tr} size={34} />
+                <span class="calc__group-name">{PODS[tr].name}</span>
+                {!PODS[tr].published && <span class="calc__scoped">{t('price.scoped')}</span>}
+                <Icon name="plus" />
+              </summary>
+              {!PODS[tr].published && <p class="calc__scoped-note">{t('calc.scopedTrack')}</p>}
+              <ul role="list">
+                {CATALOGUE.filter((i) => i.track === tr).map((it) => (
+                  <li class="calc__item" data-calc-item data-credits={it.credits} data-name={it.name}>
+                    <span class="calc__item-name" id={uid + '-n-' + it.id}>{it.name}<span class="mono">{formatNumber(it.credits, locale)} {t('price.creditsShort')} · {formatUSD(it.credits * CREDIT_RATE, locale)}</span></span>
+                    <span class="calc__stepper" role="group" aria-labelledby={uid + '-n-' + it.id}>
+                      <button type="button" data-step="-1" aria-label={`${t('calc.decrease')}: ${it.name}`}><Icon name="minus" /></button>
+                      <input type="number" inputmode="numeric" min="0" max="99" step="1" value="0" aria-label={`${t('calc.qty')}: ${it.name}`} data-qty />
+                      <button type="button" data-step="1" aria-label={`${t('calc.increase')}: ${it.name}`}><Icon name="plus" /></button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+        <aside class="calc__summary glass" aria-labelledby={uid + '-sum'}>
+          <h4 id={uid + '-sum'} class="eyebrow eyebrow--plain">{t('calc.total')}</h4>
+          <p class="calc__total"><span class="num" data-est-credits>0</span> <small>{t('price.credits')}</small></p>
+          <p class="calc__label">{t('calc.totalValue')}</p>
+          <p class="calc__total-usd num" data-est-usd>{formatUSD(0, locale)}</p>
+          <div class="calc__meter" aria-hidden="true">
+            {pools.map((p) => <span class="calc__meter-mark" style={`inset-inline-start:${(p.credits / CALCULATOR.max) * 100}%`}></span>)}
+            <span class="calc__meter-fill" data-est-meter></span>
+          </div>
+          <p class="calc__label">{t('calc.fit')}</p>
+          <p class="calc__fit" data-est-fit aria-live="polite">{t('calc.empty')}</p>
+          <ul class="calc__lines" role="list" data-est-lines></ul>
+          <div class="cluster">
+            <button type="button" class="btn btn--ghost btn--sm" data-est-apply>{t('calc.useTotal')}</button>
+            <button type="button" class="btn btn--text btn--sm" data-est-reset>{t('calc.reset')}</button>
+          </div>
+          <a class="btn btn--gold" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+        </aside>
+      </div>
+    </div>
+  )}
+</div>
+
+<script>
+  import '../scripts/calculator';
+</script>
+
+<style>
+  .calc { display: grid; gap: var(--s-34); }
+  .calc__pool { padding: clamp(var(--s-21), 4vw, var(--s-55)); display: grid; gap: var(--s-21); border-radius: var(--r-21); }
+  .calc__row, .calc__result { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-13); flex-wrap: wrap; }
+  .calc__label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+  .calc__credits { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; }
+  .calc__value { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 600; color: var(--gold); font-feature-settings: 'tnum'; line-height: 1; }
+  .calc__track { position: relative; padding-bottom: var(--s-34); }
+  .calc__range { -webkit-appearance: none; appearance: none; inline-size: 100%; block-size: 34px; background: transparent; cursor: pointer; }
+  .calc__range::-webkit-slider-runnable-track { block-size: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--gold) var(--p), rgb(var(--soma-rgb) / 0.18) var(--p)); }
+  [dir='rtl'] .calc__range::-webkit-slider-runnable-track { background: linear-gradient(-90deg, var(--gold) var(--p), rgb(var(--soma-rgb) / 0.18) var(--p)); }
+  .calc__range::-moz-range-track { block-size: 4px; border-radius: 4px; background: rgb(var(--soma-rgb) / 0.18); }
+  .calc__range::-moz-range-progress { block-size: 4px; border-radius: 4px; background: var(--gold); }
+  .calc__range::-webkit-slider-thumb { -webkit-appearance: none; inline-size: 26px; block-size: 26px; margin-top: -11px; border-radius: 50%; background: var(--surface-light, var(--void)); border: 2px solid var(--gold-light); box-shadow: 0 0 0 5px rgb(var(--gold-rgb) / 0.18); }
+  .calc__range::-moz-range-thumb { inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--surface-light, var(--void)); border: 2px solid var(--gold-light); box-shadow: 0 0 0 5px rgb(var(--gold-rgb) / 0.18); }
+  .calc__range:focus-visible { box-shadow: none; }
+  .calc__range:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus); }
+  .calc__range:focus-visible::-moz-range-thumb { box-shadow: var(--focus); }
+  .calc__ticks { position: absolute; inset-inline: 13px; bottom: 0; block-size: 21px; }
+  .calc__tick { position: absolute; transform: translateX(-50%); font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-subtle); display: grid; justify-items: center; gap: 2px; }
+  [dir='rtl'] .calc__tick { transform: translateX(50%); }
+  .calc__tick i { inline-size: 1px; block-size: 6px; background: var(--line-ui); }
+  .calc__presets { border: 0; padding: 0; display: grid; gap: var(--s-8); }
+  .calc__preset { cursor: pointer; min-height: 40px; }
+  .calc__preset[aria-pressed='true'] { border-color: var(--gold); color: var(--gold-light); background: rgb(var(--gold-rgb) / 0.08); }
+  .calc__note { font-size: var(--fs-sm); color: var(--text-muted); border-top: 1px solid var(--line); padding-top: var(--s-13); }
+
+  .calc__est-head { display: grid; gap: var(--s-8); margin-bottom: var(--s-21); max-width: 46rem; }
+  .calc__est-head h3 { font-size: var(--fs-lg); }
+  .calc__est-grid { display: grid; gap: var(--s-21); align-items: start; }
+  @media (min-width: 1000px) { .calc__est-grid { grid-template-columns: var(--col-major) var(--col-minor); } }
+  .calc__groups { display: grid; gap: var(--s-13); }
+  .calc__group { padding: 0 var(--s-21); border-radius: var(--r-13); }
+  .calc__group summary { list-style: none; display: flex; align-items: center; gap: var(--s-13); min-height: 60px; cursor: pointer; }
+  .calc__group summary::-webkit-details-marker { display: none; }
+  .calc__group summary > :global(.icon) { margin-inline-start: auto; inline-size: 18px; block-size: 18px; color: var(--gold); transition: transform var(--t-base); }
+  .calc__group[open] summary > :global(.icon) { transform: rotate(45deg); }
+  .calc__group-name { font-weight: 600; }
+  .calc__scoped, .calc__scoped-note { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-subtle); }
+  .calc__scoped-note { padding-bottom: var(--s-8); }
+  .calc__group ul { list-style: none; padding: 0 0 var(--s-13); display: grid; }
+  .calc__item { display: flex; justify-content: space-between; align-items: center; gap: var(--s-13); padding-block: var(--s-8); border-top: 1px solid var(--line); }
+  .calc__item-name { display: grid; font-size: var(--fs-sm); }
+  .calc__item-name .mono { font-size: var(--fs-xs); color: var(--gold-light); }
+  .calc__stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-ui); border-radius: var(--r-pill); flex: none; }
+  .calc__stepper button { inline-size: 40px; block-size: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--gold-light); }
+  .calc__stepper button:hover { background: rgb(var(--soma-rgb) / 0.06); }
+  .calc__stepper :global(.icon) { inline-size: 16px; block-size: 16px; }
+  .calc__stepper input { inline-size: 2.6em; text-align: center; background: transparent; border: 0; font-family: var(--font-mono); -moz-appearance: textfield; appearance: textfield; min-height: 40px; }
+  .calc__stepper input::-webkit-inner-spin-button, .calc__stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .calc__summary { padding: var(--s-34); display: grid; gap: var(--s-8); position: sticky; top: calc(var(--header-h) + var(--s-21)); }
+  .calc__total { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 600; line-height: 1; }
+  .calc__total small { font-size: var(--fs-sm); color: var(--text-subtle); font-family: var(--font-body); font-weight: 400; }
+  .calc__total-usd { font-family: var(--font-display); font-size: var(--fs-xl); color: var(--gold); margin-bottom: var(--s-8); }
+  .calc__meter { position: relative; block-size: 6px; border-radius: 6px; background: rgb(var(--soma-rgb) / 0.12); margin-block: var(--s-8) var(--s-13); }
+  .calc__meter-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 0; border-radius: 6px; background: var(--gold-metal); transition: inline-size var(--t-base) var(--ease-out); }
+  .calc__meter-mark { position: absolute; top: -4px; inline-size: 1px; block-size: 14px; background: var(--line-ui); z-index: 1; }
+  .calc__fit { color: var(--text-muted); font-size: var(--fs-sm); margin-bottom: var(--s-8); }
+  .calc__lines { list-style: none; padding: 0; display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-subtle); max-block-size: 160px; overflow: auto; margin-bottom: var(--s-8); }
+  .calc__lines li { display: flex; justify-content: space-between; gap: var(--s-8); }
+</style>

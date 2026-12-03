@@ -1,0 +1,23 @@
+---
+/** Interactive credit calculator page. */
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Calculator from '../components/Calculator.astro';
+import type { ContentPack } from '../content';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const c = pack.calculator;
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={c.eyebrow} title={c.title} intro={c.intro} secondary={{ page: 'pricing', label: 'cta.pricing' }} />
+
+<section class="section calc-section" aria-label={c.eyebrow}>
+  <div class="container"><Calculator locale={locale} mode="full" uid="calc-page" /></div>
+</section>
+
+<section class="section section--band" aria-label={c.notes[0].title}>
+  <div class="container"><Blocks kind="numbered" items={c.notes} /></div>
+</section>
+
+<CtaBand locale={locale} title={c.cta.title} text={c.cta.text} secondary={{ page: 'pilot', label: 'cta.pilot' }} />
+<style>.calc-section { padding-top: 0; }</style>

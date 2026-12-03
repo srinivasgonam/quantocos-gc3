@@ -1,0 +1,200 @@
+---
+/**
+ * Crystal ball — a glass sphere with a softly crackling gold rim and settled gold
+ * dust that swirls around the cursor. Idea after React Bits' "Crystalized Ball";
+ * own canvas implementation in GC³ tokens.
+ *
+ * Fits behind the hero headline: the host section's veil darkens the centre so the
+ * copy stays readable. Performance: animates only while on screen and the tab is
+ * visible; DPR capped; fewer particles on small screens. Reduced motion: one static
+ * frame. Decorative (aria-hidden).
+ *
+ * Props (fractions of the host's height unless noted):
+ *   cx = centre x (fraction of width), cy = centre y, r = radius.
+ *   A centre below the host (cy > 1) with a large radius gives a rising "dome":
+ *   only the top arc shows, framing the copy, and dust settles on the host's floor.
+ */
+interface Props { cx?: number; cy?: number; r?: number; mcx?: number; mcy?: number; mr?: number; breakpoint?: number; maxR?: number; class?: string }
+const { cx = 0.5, cy = 0.5, r = 0.43, mcx, mcy, mr, breakpoint = 1000, maxR = 9999, class: cls } = Astro.props;
+---
+<div class:list={['cball', cls]} aria-hidden="true" data-cball data-cx={cx} data-cy={cy} data-r={r} data-mcx={mcx ?? cx} data-mcy={mcy ?? cy} data-mr={mr ?? r} data-bp={breakpoint} data-maxr={maxR}>
+  <canvas class="cball__c"></canvas>
+</div>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  type RGB = [number, number, number];
+  const parse = (v: string, fb: RGB): RGB => {
+    v = v.trim();
+    if (!v.startsWith('#')) return fb;
+    const n = v.length === 4 ? v.slice(1).split('').map((c) => c + c).join('') : v.slice(1);
+    return [parseInt(n.slice(0, 2), 16), parseInt(n.slice(2, 4), 16), parseInt(n.slice(4, 6), 16)];
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-cball]').forEach((root) => {
+    const canvas = root.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const host = (root.closest('section') ?? root) as HTMLElement;
+    const css = getComputedStyle(document.documentElement);
+    const GOLD = parse(css.getPropertyValue('--gold'), [201, 163, 91]);
+    const GOLD_L = parse(css.getPropertyValue('--gold-light'), [228, 199, 136]);
+    const SOMA = parse(css.getPropertyValue('--soma'), [243, 239, 230]);
+    const SPEC = ['--spec-1', '--spec-3', '--spec-5', '--spec-6', '--spec-7'].map((k) => parse(css.getPropertyValue(k), [125, 139, 255]));
+    const rgba = (c: RGB, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+    const d = root.dataset;
+    const geo = (w: number) => w >= +(d.bp || 1000) ? [+d.cx!, +d.cy!, +d.r!] : [+d.mcx!, +d.mcy!, +d.mr!];
+
+    let W = 0, H = 0, cx = 0, cy = 0, R = 0, dpr = 1;
+    let parts: { x: number; y: number; hx: number; hy: number; vx: number; vy: number; s: number; a: number; tw: number }[] = [];
+    let mx = -9999, my = -9999, mActive = 0;
+    let visible = false, raf = 0, t0 = performance.now();
+
+    const seed = () => {
+      const n = W < 700 ? 500 : 1400;
+      parts = [];
+      const floor = Math.min(H * 0.86, cy + R - 2);
+      const top = Math.max(0, cy - R);
+      let guard = 0;
+      for (let i = 0; i < n && guard < n * 30; guard++) {
+        // settled dust: denser toward the floor (bottom of the sphere, or of the host)
+        const ay = floor - (floor - top) * Math.pow(Math.random(), 3.2) * 0.95;
+        const ax = cx + (Math.random() * 2 - 1) * R;
+        const x = ax - cx, y = ay - cy;
+        if (x * x + y * y > (R * 0.95) ** 2 || ax < 0 || ax > W) continue;
+        i++;
+        parts.push({ x, y, hx: x, hy: y, vx: 0, vy: 0, s: Math.random() < 0.14 ? 2 : 0.8 + Math.random() * 1, a: 0.4 + Math.random() * 0.6, tw: Math.random() * 6.28 });
+      }
+    };
+
+    const resize = () => {
+      const r = root.getBoundingClientRect();
+      W = r.width; H = r.height;
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const [gx, gy, gr] = geo(W);
+      cx = W * gx; cy = H * gy;
+      R = Math.min(H * gr, +(d.maxr || 9999));
+      seed();
+    };
+
+    const rim = (t: number) => {
+      const N = Math.min(900, Math.round(R * 0.9));
+      const path = (amp: number) => {
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          const n = Math.sin(a * 13 + t * 2.1) * 0.5 + Math.sin(a * 29 - t * 3.3) * 0.35 + Math.sin(a * 61 + t * 5.7) * 0.15;
+          const crack = Math.random() < 0.02 ? (Math.random() - 0.5) * 6 : 0;
+          const rr = R + n * amp + crack;
+          const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.closePath();
+      };
+      // outer bloom
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      path(3.2); ctx.lineWidth = 14; ctx.strokeStyle = rgba(GOLD, 0.05); ctx.stroke();
+      path(2.6); ctx.lineWidth = 6; ctx.strokeStyle = rgba(GOLD, 0.12); ctx.stroke();
+      path(2.0); ctx.lineWidth = 2; ctx.strokeStyle = rgba(GOLD_L, 0.55); ctx.stroke();
+      path(1.2); ctx.lineWidth = 0.9; ctx.strokeStyle = rgba(SOMA, 0.7); ctx.stroke();
+      // a few spectrum glints travelling round the rim
+      for (let k = 0; k < SPEC.length; k++) {
+        const a = t * (0.18 + k * 0.03) + k * 1.26;
+        ctx.beginPath(); ctx.arc(cx, cy, R, a, a + 0.16);
+        ctx.lineWidth = 1.4; ctx.strokeStyle = rgba(SPEC[k], 0.55); ctx.stroke();
+      }
+      // occasional sparks off the rim
+      for (let k = 0; k < 3; k++) {
+        if (Math.random() > 0.35) continue;
+        const a = Math.random() * Math.PI * 2, len = 4 + Math.random() * 10;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+        ctx.lineTo(cx + Math.cos(a + (Math.random() - .5) * .04) * (R + len), cy + Math.sin(a + (Math.random() - .5) * .04) * (R + len));
+        ctx.lineWidth = 0.8; ctx.strokeStyle = rgba(GOLD_L, 0.6); ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const glass = () => {
+      // body of the sphere: faint inner tint + top-left highlight
+      const g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.45, R * 0.05, cx, cy, R);
+      g.addColorStop(0, 'rgba(255,255,255,0.05)');
+      g.addColorStop(0.45, 'rgba(201,163,91,0.025)');
+      g.addColorStop(0.92, 'rgba(201,163,91,0.06)');
+      g.addColorStop(1, 'rgba(201,163,91,0.0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      // floor glow where the dust settles
+      const fy = Math.min(H, cy + R * 0.55), fr = Math.min(R * 0.8, W * 0.45);
+      const f = ctx.createRadialGradient(cx, fy, 0, cx, fy, fr);
+      f.addColorStop(0, rgba(GOLD, 0.1)); f.addColorStop(1, rgba(GOLD, 0));
+      ctx.fillStyle = f; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    };
+
+    const dust = (t: number, dt: number) => {
+      const R2 = (R * 0.95) ** 2;
+      const lmx = mx - cx, lmy = my - cy;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of parts) {
+        if (!reduced) {
+          // drift back to each speck's resting place (a soft haze, no hard floor line)
+          p.vx += (p.hx - p.x) * 0.0016 * dt + Math.sin(t * 0.6 + p.tw) * 0.004 * dt;
+          p.vy += (p.hy - p.y) * 0.0016 * dt + Math.cos(t * 0.5 + p.tw) * 0.003 * dt;
+          // cursor vortex
+          if (mActive > 0) {
+            const dx = p.x - lmx, dy = p.y - lmy, d2 = dx * dx + dy * dy, rad = Math.min(R * 0.55, 220);
+            if (d2 < rad * rad) {
+              const d = Math.sqrt(d2) || 1, k = (1 - d / rad) * 0.35 * mActive;
+              p.vx += (-dy / d) * k * dt - (dx / d) * k * 0.15 * dt;
+              p.vy += (dx / d) * k * dt - (dy / d) * k * 0.15 * dt;
+            }
+          }
+          p.vx *= 0.95; p.vy *= 0.95;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          const d2 = p.x * p.x + p.y * p.y;
+          if (d2 > R2) { const s = Math.sqrt(R2 / d2); p.x *= s; p.y *= s; p.vx *= -0.3; p.vy *= -0.3; }
+          if (cy + p.y > H * 0.94) { p.y = H * 0.94 - cy; p.vy *= -0.2; }
+        }
+        const tw = 0.65 + 0.35 * Math.sin(t * 2 + p.tw);
+        const c = p.s > 1.4 ? GOLD_L : (p.tw > 4.5 ? SOMA : GOLD);
+        ctx.fillStyle = rgba(c, p.a * tw);
+        ctx.fillRect(cx + p.x, cy + p.y, p.s, p.s);
+      }
+      ctx.restore();
+    };
+
+    let last = performance.now();
+    const frame = (now: number) => {
+      const t = (now - t0) / 1000;
+      const dt = Math.min(3, (now - last) / 16.7); last = now;
+      mActive = Math.max(0, mActive - 0.01 * dt);
+      ctx.clearRect(0, 0, W, H);
+      glass();
+      dust(t, dt);
+      rim(t);
+      raf = visible && !reduced && !document.hidden ? requestAnimationFrame(frame) : 0;
+    };
+    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
+    resize();
+    new ResizeObserver(() => { resize(); if (reduced || !raf) requestAnimationFrame(frame); }).observe(root);
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) start(); }).observe(root);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible) start(); });
+    if (!reduced) {
+      host.addEventListener('pointermove', (e) => {
+        const r = root.getBoundingClientRect();
+        mx = e.clientX - r.left; my = e.clientY - r.top; mActive = 1;
+      });
+    }
+  });
+</script>
+
+<style>
+  .cball { position: absolute; inset: 0; pointer-events: none; }
+  .cball__c { display: block; }
+  @media (forced-colors: active) { .cball { display: none; } }
+</style>

@@ -1,0 +1,280 @@
+---
+/**
+ * Reusable high-conversion landing page (capabilities, solutions, industries).
+ *  1 headline · 2 problem · 3 value proposition · 4 visual story · 5 capabilities ·
+ *  6 how it works · 7 deliverables · 8 published commitments · 9 engagement/pricing ·
+ *  10 FAQ · 11 CTA — with contextual CTAs after value, after deliverables and at the end.
+ */
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Commitments from '../components/Commitments.astro';
+import LpEngagement from '../components/layout/LpEngagement.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import CapGlyph from '../components/geometry/CapGlyph.astro';
+import { PODS, catalogueFor, REMAU_DELIVERABLES, TRACK_ORDER } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, formatNumber, formatUSD, type UIKey } from '../i18n';
+import type { Landing } from '../content/types';
+import type { ContentPack } from '../content';
+import { categoryFor } from '../data/categories';
+import TabPanels from '../components/layout/TabPanels.astro';
+import AltRow from '../components/layout/AltRow.astro';
+import GoldenRect from '../components/geometry/GoldenRect.astro';
+
+interface Props { locale: string; pageId: string; page: Landing; pack: ContentPack }
+const { locale, pageId, page, pack } = Astro.props;
+const t = useT(locale);
+const category = categoryFor(pageId);
+// Layout system per category (CATEGORY-THEMES.md part 2).
+const tabbed = category === 'solutions';      // how · deliverables · engagement as tabs
+const alt = category === 'industries';        // alternating image/text rows
+const primary = page.tracks[0];
+const isCap = page.kind === 'capability';
+const trackLabels = Object.fromEntries(TRACK_ORDER.map((tr) => [tr, PODS[tr].name.replace(' Pod', '')]));
+const catalogue = isCap ? catalogueFor(primary) : [];
+const secondary = isCap && PODS[primary].published ? { page: 'pilot', label: 'cta.pilot' as UIKey } : { page: 'pricing', label: 'cta.pricing' as UIKey };
+const priceChip = isCap ? (PODS[primary].published ? `${formatUSD(PODS[primary].monthly!, locale)} ${t('price.perMonth')} · ${PODS[primary].credits} ${t('price.credits')}` : t('price.scoped')) : page.tracks.map((tr) => trackLabels[tr]).join(' · ');
+const sections = [
+  ['problem', t('sec.problem')], ['value', t('sec.value')], ['how', t('sec.how')], ['deliverables', t('sec.deliverables')],
+  ['proof', t('sec.proof')], ['engagement', t('sec.pricing')], ['faq', t('sec.faq')],
+];
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={page.eyebrow} title={page.title} intro={page.intro} chips={[priceChip]} secondary={secondary}>
+  <div slot="art" class="lp-art">
+    <PageArt variant="mix" tracks={page.tracks} labels={trackLabels} uid={'hero-' + pageId} title={undefined} />
+    {isCap && <div class="lp-art__glyph"><CapGlyph track={primary} size={89} /></div>}
+  </div>
+  {isCap && <div slot="mark"><CapGlyph track={primary} size={377} /></div>}
+</PageHero>
+
+{category === 'industries' && (
+  <div class="container lp-facts" role="group" aria-label={t('sec.capabilities')}>
+    <p class="lp-facts__label mono">{t('sec.capabilities')}</p>
+    <ul role="list">
+      {page.tracks.map((tr) => <li><a href={href('cap-' + tr, locale)}><CapGlyph track={tr} size={34} /><span>{PODS[tr].name}</span></a></li>)}
+    </ul>
+  </div>
+)}
+
+<nav class="lp-toc container" aria-label={t('sec.onThisPage')}>
+  <ul role="list">{sections.map(([id, l]) => <li><a href={'#' + id}>{l}</a></li>)}</ul>
+</nav>
+
+<!-- 2 · Problem -->
+<section class="section" id="problem" aria-labelledby="problem-h">
+  <div class="container">
+    {alt ? (
+      <AltRow class="lp-alt">
+        <svg slot="media" viewBox="0 0 377 233" fill="none" aria-hidden="true"><GoldenRect n={10} size={377} ox={0} oy={0} tone="faint" labels={false} /></svg>
+        <div class="stack" data-reveal>
+          <p class="eyebrow">{t('sec.problem')}</p>
+          <h2 id="problem-h">{page.friction.title}</h2>
+        </div>
+        <Blocks kind="numbered" items={page.friction.items} />
+      </AltRow>
+    ) : (
+      <>
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">{t('sec.problem')}</p>
+          <h2 id="problem-h">{page.friction.title}</h2>
+        </div>
+        <Blocks kind="numbered" items={page.friction.items} />
+      </>
+    )}
+  </div>
+</section>
+
+<!-- 3 · Value proposition + 4 · visual story + 5 · capabilities involved -->
+<section class:list={['section', !tabbed && 'section--band']} id="value" aria-labelledby="value-h">
+  <div class:list={['container phi-grid', tabbed && 'rpanel']}>
+    <div class="stack" data-reveal>
+      <p class="eyebrow">{t('sec.value')}</p>
+      <h2 id="value-h">{page.value ?? page.fit.title}</h2>
+      {page.problems && (
+        <div class="lp-problems">
+          <p class="eyebrow eyebrow--plain">{t('sec.problemsItSolves')}</p>
+          <ul role="list">{page.problems.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      )}
+      <div class="lp-fit">
+        <p class="eyebrow eyebrow--plain">{t('sec.fit')}</p>
+        {page.value && <h3>{page.fit.title}</h3>}
+        <p>{page.fit.text}</p>
+        <Blocks kind="checks" list={page.fit.list} />
+      </div>
+      {page.scenario && (
+        <div class="lp-scenario">
+          <p class="eyebrow eyebrow--plain">{page.scenario.label === 'month' ? t('sec.typicalMonth') : t('sec.typicalProject')} · {t('sec.illustrative')}</p>
+          <p>{page.scenario.text}</p>
+        </div>
+      )}
+      <div class="cluster mt-13">
+        <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+      </div>
+    </div>
+    <div class="lp-story glass" data-reveal>
+      <p class="eyebrow eyebrow--plain">{t('sec.capabilities')}</p>
+      <ul class="lp-tracks" role="list">
+        {page.tracks.map((tr) => (
+          <li>
+            <a href={href('cap-' + tr, locale)} aria-current={pageId === 'cap-' + tr ? 'page' : undefined}>
+              <CapGlyph track={tr} size={44} />
+              <span><strong>{PODS[tr].name}</strong><span class="subtle">{PODS[tr].summary}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {isCap && <p class="subtle lp-tracks__note">{pack.home.scene3.text}</p>}
+    </div>
+  </div>
+</section>
+
+<!-- 6 · How it works -->
+<TabPanels enabled={tabbed} uid={'tabs-' + pageId} label={t('sec.onThisPage')} tabs={[{ id: 'how', label: t('sec.how') }, { id: 'deliverables', label: t('sec.deliverables') }, { id: 'engagement', label: t('sec.pricing') }]}>
+<section class="section" id="how" aria-labelledby="how-h" data-tab-panel>
+  <div class="container">
+    {alt ? (
+      <AltRow class="lp-alt">
+        <div slot="media" class="lp-alt__art" aria-hidden="true"><PageArt variant="mix" tracks={page.tracks} labels={trackLabels} uid={'how-' + pageId} /></div>
+        <div class="stack" data-reveal>
+          <p class="eyebrow">{t('sec.how')}</p>
+          <h2 id="how-h">{page.process.title}</h2>
+          <p class="muted">{page.process.intro}</p>
+        </div>
+        <Blocks kind="steps" items={page.process.items} />
+      </AltRow>
+    ) : (
+      <>
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">{t('sec.how')}</p>
+          <h2 id="how-h">{page.process.title}</h2>
+          <p>{page.process.intro}</p>
+        </div>
+        <Blocks kind="steps" items={page.process.items} />
+      </>
+    )}
+  </div>
+</section>
+
+{isCap && (
+  <div class="lp-glyphband" aria-hidden="true">
+    <div class="container lp-glyphband__row">
+      {[21, 34, 55, 89, 55, 34, 21].map((s) => <CapGlyph track={primary} size={s} />)}
+    </div>
+  </div>
+)}
+
+<!-- 7 · Deliverables -->
+<section class:list={['section', !tabbed && 'section--band']} id="deliverables" aria-labelledby="del-h" data-tab-panel>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">{t('sec.deliverables')}</p>
+      <h2 id="del-h">{page.deliverables.title}</h2>
+      <p>{page.deliverables.intro}</p>
+    </div>
+    <Blocks kind="tagged" items={page.deliverables.items} />
+    {isCap && (
+      <details class="lp-cat panel" data-reveal>
+        <summary><span><strong>{t('sec.catalogue')}</strong><span class="subtle"> — {PODS[primary].name}</span></span><Icon name="plus" /></summary>
+        <p class="subtle">{t('sec.catalogueNote')}{!PODS[primary].published && ' ' + t('price.scopedNote') + '.'}</p>
+        <ul role="list">
+          {catalogue.length
+            ? catalogue.map((it) => <li><span>{it.name}</span><span class="mono gold">{formatNumber(it.credits, locale)} {t('price.creditsShort')} · {formatUSD(it.credits * 25, locale)}</span></li>)
+            : REMAU_DELIVERABLES.map((d) => <li><span>{d}</span><span class="mono subtle">{t('price.scoped')}</span></li>)}
+        </ul>
+      </details>
+    )}
+    <div class="cluster mt-34">
+      <a class="btn btn--gold" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+      <a class="btn btn--ghost" href={href('calculator', locale)}>{t('cta.calculator')}</a>
+    </div>
+  </div>
+</section>
+
+{tabbed && <LpEngagement locale={locale} tracks={page.tracks} kind={page.kind} pilotTerms={pack.pricing.pilotList.slice(0, 3)} />}
+</TabPanels>
+
+<!-- 8 · Published proof and commitments -->
+<section class="section" id="proof" aria-labelledby="proof-h">
+  <div class="container">
+    <Commitments items={pack.home.scene7.items} uid={'seal-' + pageId} eyebrow={t('sec.proof')} title={pack.home.scene7.title} text={pack.home.scene7.text} headingId="proof-h" />
+  </div>
+</section>
+
+<!-- 9 · Engagement (inside the tabs on solutions) -->
+{!tabbed && <LpEngagement locale={locale} tracks={page.tracks} kind={page.kind} pilotTerms={pack.pricing.pilotList.slice(0, 3)} band />}
+
+<!-- 10 · FAQ -->
+<Faq locale={locale} title={page.faq.title} intro={page.faq.intro} items={page.faq.items} />
+
+<!-- 11 · CTA -->
+<CtaBand locale={locale} title={page.cta.title} text={page.cta.text} secondary={secondary} />
+
+<nav class="container lp-pager" aria-label={t('sec.onThisPage')}>
+  <a href={href(page.back.page, locale)} class="lp-pager__link"><span class="subtle mono">{t('cta.back')}</span><span>{page.back.label}</span></a>
+  <a href={href(page.next.page, locale)} class="lp-pager__link lp-pager__link--next"><span class="subtle mono">{t('cta.next')}</span><span>{page.next.label}</span></a>
+</nav>
+
+<style>
+  .lp-art { position: relative; }
+  .lp-alt__art { inline-size: 78%; }
+  .lp-alt__art :global(svg) { inline-size: 100%; block-size: auto; }
+  /* Industries: sector fact strip under the panorama hero (tracks involved). */
+  .lp-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-13) var(--s-34); padding-block: var(--s-21); border-bottom: 1px solid var(--line); }
+  .lp-facts__label { font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-subtle); }
+  .lp-facts ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-34); }
+  .lp-facts li + li { padding-inline-start: var(--s-34); border-inline-start: 1px solid var(--line); }
+  .lp-facts a { display: inline-flex; align-items: center; gap: var(--s-13); min-height: 44px; text-decoration: none; font-weight: 500; font-size: var(--fs-sm); }
+  .lp-facts a:hover { color: var(--gold-light); }
+  /* Capabilities: the track glyph repeated along one construction line (in place of a second photo). */
+  .lp-glyphband { border-block: 1px solid var(--line); overflow: hidden; }
+  .lp-glyphband__row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s-21); padding-block: var(--s-34); opacity: 0.6; }
+  .lp-glyphband__row::before { content: ''; position: absolute; inset-inline: 0; top: 50%; block-size: 1px; background: var(--line-strong); }
+  .lp-glyphband__row :global(svg) { position: relative; background: var(--void); border-radius: 50%; }
+  @media (max-width: 680px) { .lp-glyphband__row :global(svg:nth-child(n + 6)) { display: none; } }
+  .lp-art__glyph { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .lp-art__glyph :global(svg) { background: var(--void); border-radius: 50%; }
+  .lp-toc { position: sticky; top: var(--header-h); z-index: 5; margin-block: 0; }
+  .lp-toc ul { list-style: none; padding: var(--s-8) 0; display: flex; gap: var(--s-21); overflow-x: auto; border-block: 1px solid var(--line); background: rgb(5 6 10 / 0.85); scrollbar-width: none; }
+  @supports (backdrop-filter: blur(1px)) { .lp-toc ul { background: rgb(5 6 10 / 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); } }
+  .lp-toc a { font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted); text-decoration: none; white-space: nowrap; display: inline-flex; min-height: 36px; align-items: center; padding-inline: var(--s-13); border-radius: var(--r-pill); transition: background-color var(--t-fast), color var(--t-fast); }
+  .lp-toc a:hover { color: var(--soma); background: rgb(var(--soma-rgb) / 0.07); }
+  .lp-toc ul { gap: var(--s-5); }
+  /* Solid, full-bleed bar so content never shows through while it is stuck. */
+  .lp-toc ul, .lp-toc ul:is(*) { background: var(--void); -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 0 0 100vmax var(--void); clip-path: inset(0 -100vmax); }
+  .lp-toc { max-inline-size: 100%; }
+  .lp-problems { display: grid; gap: var(--s-13); padding: var(--s-21); border-inline-start: 2px solid rgb(var(--gold-rgb) / 0.45); background: rgb(var(--soma-rgb) / 0.02); }
+  .lp-problems ul { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
+  .lp-problems li { position: relative; padding-inline-start: var(--s-21); color: var(--text-muted); }
+  .lp-problems li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.62em; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--gold); }
+  .lp-fit { display: grid; gap: var(--s-13); padding-top: var(--s-21); border-top: 1px solid var(--line); }
+  .lp-fit h3 { color: var(--soma); }
+  .lp-fit > p:not(.eyebrow) { color: var(--text-muted); }
+  .lp-scenario { padding: var(--s-13) var(--s-21); border-inline-start: 2px solid rgb(var(--gold-rgb) / 0.6); background: rgb(var(--soma-rgb) / 0.02); }
+  .lp-scenario p:last-child { color: var(--text-muted); margin-top: 4px; }
+  .lp-story { padding: var(--s-34); display: grid; gap: var(--s-21); }
+  .lp-tracks { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
+  .lp-tracks a { display: flex; gap: var(--s-13); align-items: center; padding: var(--s-13); border: 1px solid var(--line); border-radius: var(--r-13); text-decoration: none; }
+  .lp-tracks a:hover { border-color: var(--line-ui); }
+  .lp-tracks a[aria-current='page'] { border-color: var(--gold); background: rgb(var(--gold-rgb) / 0.05); }
+  .lp-tracks a > span:nth-child(2) { display: grid; font-size: var(--fs-sm); }
+  .lp-tracks .chip { margin-inline-start: auto; }
+  .lp-tracks__note { font-size: var(--fs-sm); }
+  .lp-cat { margin-top: var(--s-21); padding: 0 var(--s-21); }
+  .lp-cat summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 60px; cursor: pointer; }
+  .lp-cat summary::-webkit-details-marker { display: none; }
+  .lp-cat summary :global(.icon) { inline-size: 18px; block-size: 18px; color: var(--gold); transition: transform var(--t-base); }
+  .lp-cat[open] summary :global(.icon) { transform: rotate(45deg); }
+  .lp-cat > p { font-size: var(--fs-sm); padding-bottom: var(--s-13); }
+  .lp-cat ul { list-style: none; padding: 0 0 var(--s-21); display: grid; }
+  .lp-cat li { display: flex; justify-content: space-between; gap: var(--s-13); padding-block: var(--s-8); border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+  .lp-pager { display: grid; gap: var(--s-13); grid-template-columns: 1fr 1fr; margin-bottom: var(--s-34); }
+  .lp-pager__link { display: grid; gap: 4px; padding: var(--s-21); border: 1px solid var(--line); border-radius: var(--r-13); text-decoration: none; font-family: var(--font-display); font-weight: 500; }
+  .lp-pager__link:hover { border-color: var(--line-ui); }
+  .lp-pager__link--next { text-align: end; }
+  .lp-pager__link .mono { font-size: var(--fs-xs); font-family: var(--font-mono); }
+</style>

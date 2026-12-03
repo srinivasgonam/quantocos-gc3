@@ -1,0 +1,212 @@
+/* ==========================================================================
+   QUANTOCOS DESIGN TOKENS
+   Premium futuristic corporate minimalism · Fibonacci geometry · controlled light
+   Every value is documented in DESIGN-SYSTEM.md. Change values here only.
+   ========================================================================== */
+
+:root {
+  /* ---- φ ---------------------------------------------------------------- */
+  --phi: 1.6180339887;
+  --phi-inv: 0.6180339887;        /* 61.8 % */
+  --phi-minor: 0.3819660113;      /* 38.2 % */
+
+  /* ---- BUTTON EDGE GLOW (.btn-glow) — tune here ------------------------ */
+  /* "Gold aurora": brand gold leads, then the existing spectrum tokens only
+     (no new colours — DESIGN-SYSTEM §4). Blended in OKLCH, the loop reads
+     blue → purple → pink → orange → gold → green. See DESIGN-SYSTEM §2. */
+  --glow-c1: var(--gold-light);   /* brightest, rests on the bottom edge */
+  --glow-c2: var(--gold);
+  --glow-c3: var(--spec-1);       /* coral — warm bridge */
+  --glow-c4: var(--spec-7);       /* violet */
+  --glow-c5: var(--spec-6);       /* indigo — gold's complement */
+  --glow-c6: var(--spec-5);       /* cyan */
+
+  --glow-width: 1px;              /* spectrum is a 1px outline only (DESIGN-SYSTEM §1.2) */
+  --glow-ring-opacity: 0.85;      /* spectrum opacity cap (≤ 0.85) */
+  --glow-top-fade: 0.5;           /* ring strength at the TOP edge (bottom = 1) */
+  --glow-blur: 11px;              /* bloom softness (8–14px) */
+  --glow-spread: 16px;            /* room the bloom may spill into (≈ 1.5 × blur) */
+  --glow-drop: 3px;               /* pushes the bloom down → bottom-weighted */
+
+  --glow-opacity: 0.45;           /* resting bloom (0.3–0.5) */
+  --glow-opacity-hover: 0.75;     /* hover / keyboard focus (0.55–0.8) */
+  --glow-opacity-active: 0.22;    /* pressed */
+  --glow-scale-hover: 1.04;       /* how much wider the bloom grows on hover */
+  --glow-scale-active: 0.97;      /* bloom tightens when pressed */
+
+  /* Motion: static at rest (no continuous animation — DESIGN-SYSTEM §4).
+     The colours drift only while hovered/focused, and hold where they stop. */
+  --glow-speed: 6s;               /* one full colour loop while hovered (6–8s) */
+  --glow-duration: var(--t-base); /* 233ms; zeroed under reduced motion */
+  --glow-ease: var(--ease-out);
+  --glow-start: 180deg;           /* resting position: gold at the bottom */
+
+  /* ---- COLOUR: Void Black (background foundation) ----------------------- */
+  --void: #05060a;                /* page background */
+  --void-1: #090b11;              /* raised band */
+  --void-2: #0e1018;              /* surfaces, glass base */
+  --void-3: #151823;              /* hover surface */
+
+  /* ---- COLOUR: Soma White (type + light surfaces) ---------------------- */
+  --soma: #f3efe6;                /* primary text — 17.6:1 on --void */
+  --soma-rgb: 243 239 230;
+  --text: var(--soma);
+  --text-muted: rgb(var(--soma-rgb) / 0.74);   /* ≈ 9.9:1 on void — body secondary */
+  --text-subtle: rgb(var(--soma-rgb) / 0.6);   /* ≈ 6.5:1 — captions, labels */
+  --line: rgb(var(--soma-rgb) / 0.12);         /* decorative hairlines */
+  --line-strong: rgb(var(--soma-rgb) / 0.22);  /* separators */
+  --line-ui: rgb(var(--soma-rgb) / 0.44);      /* input borders, ≥ 3:1 non-text */
+
+  /* ---- COLOUR: Golden accents (restrained metallic) --------------------- */
+  /* The accent is themeable: every --gold* token reads the current theme's --t-* values
+     (see CATEGORY THEMES below). Default = brand gold. Names kept as --gold* so no
+     component had to change. */
+  --t-accent: #c9a35b;            /* 8.6:1 on void — buttons, prices, markers */
+  --t-accent-rgb: 201 163 91;
+  --t-accent-light: #e4c788;      /* 12.4:1 — hover, highlights */
+  --t-accent-deep: #9c7a3c;       /* gradient shadow stop (decorative only) */
+  --t-ink: #7d5e22;               /* accent for text on light surfaces (≥ 4.5:1) */
+  --t-ink-rgb: 125 94 34;
+  --t-ink-light: #6b4f1a;
+  --gold: var(--t-accent);
+  --gold-rgb: var(--t-accent-rgb);
+  --gold-light: var(--t-accent-light);
+  --gold-deep: var(--t-accent-deep);
+  --gold-metal: linear-gradient(135deg, var(--t-accent-light) 0%, var(--t-accent) 46%, var(--t-accent-deep) 100%);
+  --on-gold: #05060a;             /* text on gold — 8.6:1 */
+
+  /* ---- COLOUR: Light Spectrum Gradient Outline -------------------------- */
+  /* Desaturated (≈70 %) so the edge reads as refracted light, not neon. */
+  --spec-1: #ff6b6b; --spec-2: #ffb86b; --spec-3: #f2e06d; --spec-4: #6fe3a0;
+  --spec-5: #66d4f5; --spec-6: #7d8bff; --spec-7: #c27dff;
+  --spectrum: conic-gradient(from var(--spec-angle, 210deg),
+      var(--spec-1), var(--spec-2), var(--spec-3), var(--spec-4),
+      var(--spec-5), var(--spec-6), var(--spec-7), var(--spec-1));
+  --spectrum-linear: linear-gradient(90deg,
+      var(--spec-1), var(--spec-2), var(--spec-3), var(--spec-4),
+      var(--spec-5), var(--spec-6), var(--spec-7));
+  --spectrum-opacity: 0.8;
+
+  /* ---- COLOUR: Frosted glass ------------------------------------------- */
+  --glass-fill: rgb(14 16 24 / 0.66);          /* text passes AA with no backdrop */
+  --glass-fill-strong: rgb(14 16 24 / 0.86);   /* menus, drawers */
+  --glass-border: rgb(var(--soma-rgb) / 0.1);
+  --glass-blur: 16px;
+  --glass-sat: 140%;
+
+  /* ---- COLOUR: Edge light ---------------------------------------------- */
+  --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --edge-rim: inset 0 0 0 1px rgb(var(--soma-rgb) / 0.06);
+  --edge-shadow: 0 21px 55px -21px rgb(0 0 0 / 0.8), 0 2px 8px rgb(0 0 0 / 0.35);
+  --edge-glow-gold: 0 0 0 1px rgb(var(--gold-rgb) / 0.45), 0 8px 34px -8px rgb(var(--gold-rgb) / 0.35);
+
+  /* Focus: gold ring, 3:1+ against void and glass */
+  --focus: 0 0 0 2px var(--void), 0 0 0 4px var(--gold-light);
+
+  /* ---- SPACE: Fibonacci scale ------------------------------------------ */
+  --s-3: 3px;   --s-5: 5px;
+  --s-8: 8px;   --s-13: 13px;  --s-21: 21px;  --s-34: 34px;
+  --s-55: 55px; --s-89: 89px;  --s-144: 144px;
+  /* Responsive section rhythm: 55 → 89 → 144 */
+  --section-y: clamp(var(--s-55), 9vw, var(--s-144));
+  --section-y-tight: clamp(var(--s-34), 6vw, var(--s-89));
+  --gutter: clamp(var(--s-21), 4vw, var(--s-55));
+
+  /* ---- LAYOUT ---------------------------------------------------------- */
+  --container: 1220px;            /* ≈ 754 × φ */
+  --container-narrow: 754px;      /* reading measure ≈ 68ch at 17px */
+  --col-major: 1.618fr;           /* 61.8 % */
+  --col-minor: 1fr;               /* 38.2 % */
+  --header-h: 72px;
+
+  /* ---- TYPE ------------------------------------------------------------ */
+  --font-display: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* √φ (1.272) scale — every second step = φ. Base 17px. */
+  --fs-xs: 0.8125rem;   /* 13 */
+  --fs-sm: 0.9375rem;   /* 15 */
+  --fs-base: 1.0625rem; /* 17 */
+  --fs-md: 1.3125rem;   /* 21 ≈ 17 × 1.272 */
+  --fs-lg: clamp(1.4rem, 1.2rem + 0.8vw, 1.6875rem);      /* 27 ≈ 17 × φ */
+  --fs-xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.1875rem);     /* 35 */
+  --fs-2xl: clamp(2.1rem, 1.5rem + 2.4vw, 2.75rem);       /* 44 ≈ 27 × φ */
+  --fs-3xl: clamp(2.5rem, 1.6rem + 3.6vw, 3.5rem);        /* 56 */
+  --fs-display: clamp(2.75rem, 1.4rem + 5.6vw, 4.5rem);   /* 72 ≈ 44 × φ */
+
+  --lh-tight: 1.08;
+  --lh-snug: 1.236;               /* 2 × 0.618 */
+  --lh-body: 1.65;
+  --tracking-display: -0.015em;
+  --tracking-label: 0.14em;
+
+  /* ---- RADII (Fibonacci) ---------------------------------------------- */
+  --r-3: 3px; --r-8: 8px; --r-13: 13px; --r-21: 21px; --r-pill: 999px;
+
+  /* ---- MOTION ---------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-phi: cubic-bezier(0.382, 0, 0.236, 1);
+  --t-fast: 144ms;
+  --t-base: 233ms;
+  --t-slow: 610ms;
+  --t-scene: 987ms;
+
+  /* ---- Z ---------------------------------------------------------------- */
+  --z-header: 50; --z-menu: 60; --z-drawer: 70; --z-bar: 40;
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   THEMES
+   One brand accent for the whole site. Every page and every card now uses the
+   gold defined at :root so it matches the home page's palette and gradients.
+   Per-category accents are intentionally disabled; the data-theme attributes
+   that remain are harmless and simply resolve to the brand gold below.
+   ========================================================================== */
+
+/* Re-derive the accent tokens wherever a theme is set (custom properties resolve where
+   they are declared, so an element-level theme — e.g. a pod card — must re-declare them). */
+[data-theme] {
+  --gold: var(--t-accent);
+  --gold-rgb: var(--t-accent-rgb);
+  --gold-light: var(--t-accent-light);
+  --gold-deep: var(--t-accent-deep);
+  --gold-metal: linear-gradient(135deg, var(--t-accent-light) 0%, var(--t-accent) 46%, var(--t-accent-deep) 100%);
+  --edge-glow-gold: 0 0 0 1px rgb(var(--t-accent-rgb) / 0.45), 0 8px 34px -8px rgb(var(--t-accent-rgb) / 0.35);
+  --glow-c1: var(--t-accent-light);
+  --glow-c2: var(--t-accent);
+  --focus: 0 0 0 2px var(--void), 0 0 0 4px var(--t-accent-light);
+}
+
+/* Page-level theme: tint the dark background toward the accent (unsupported color-mix
+   → the untinted :root values stay). */
+:root[data-theme]:not([data-theme='brand']) {
+  --void: color-mix(in srgb, #05060a 94%, var(--t-accent));
+  --void-1: color-mix(in srgb, #090b11 93%, var(--t-accent));
+  --void-2: color-mix(in srgb, #0e1018 92%, var(--t-accent));
+  --void-3: color-mix(in srgb, #151823 91%, var(--t-accent));
+}
+
+/* Typed angle so the edge-glow gradient can rotate smoothly (see .btn-glow).
+   Browsers without @property simply see a static glow: 0deg → 360deg is the
+   same position, so the discrete fallback animation shows no jump. */
+@property --glow-angle { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+
+/* Arabic script: companion typeface, no negative tracking, slightly larger x-height compensation */
+:root[lang^='ar'] {
+  --font-display: 'IBM Plex Sans Arabic', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --tracking-display: 0;
+  --tracking-label: 0;
+  --lh-body: 1.75;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-fill: var(--void-2); --glass-fill-strong: var(--void-2); --glass-blur: 0px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-base: 0ms; --t-slow: 0ms; --t-scene: 0ms; }
+}

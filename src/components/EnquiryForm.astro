@@ -1,0 +1,93 @@
+---
+/**
+ * Lead enquiry form. Variants mirror the source forms:
+ *   brief   — contact page (name, email, brief, consent)
+ *   session — discovery call (name, email, company, outcome, deadline, constraints?, consent)
+ *   pod     — custom pod enquiry (session fields + track checkboxes)
+ * Delivery: FORMS.endpoint (JSON POST) when configured; otherwise a prepared email.
+ * Nothing pretends to send. See ARCHITECTURE.md §7 for the endpoint contract.
+ */
+import Icon from './Icon.astro';
+import { FORMS } from '../data/site';
+import { PODS, TRACK_ORDER } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT } from '../i18n';
+interface Props { locale: string; variant: 'brief' | 'session' | 'pod'; subject: string; uid?: string; plan?: string }
+const { locale, variant, subject, uid = 'f-' + variant } = Astro.props;
+const t = useT(locale);
+const submitKey = variant === 'brief' ? 'form.submitBrief' : variant === 'session' ? 'form.submitSession' : 'form.submitPod';
+const msgs = {
+  required: t('form.err.required'), email: t('form.err.email'), consent: t('form.err.consent'), summary: t('form.err.summary'),
+  mailReady: t('form.mailReady'), openMail: t('form.openMail'), sending: t('form.sending'), sent: t('form.sent'), failed: t('form.failed'),
+};
+type F = { name: string; label: string; type?: string; required?: boolean; area?: boolean; auto?: string };
+const fields: F[] = variant === 'brief'
+  ? [
+      { name: 'name', label: t('form.name'), required: true, auto: 'name' },
+      { name: 'email', label: t('form.email'), type: 'email', required: true, auto: 'email' },
+      { name: 'brief', label: t('form.brief'), area: true, required: true },
+    ]
+  : [
+      { name: 'name', label: t('form.name'), required: true, auto: 'name' },
+      { name: 'email', label: t('form.email'), type: 'email', required: true, auto: 'email' },
+      { name: 'company', label: t('form.company'), required: true, auto: 'organization' },
+      { name: 'outcome', label: t('form.outcome'), area: true, required: true },
+      { name: 'deadline', label: t('form.deadline'), required: true },
+      { name: 'constraints', label: t('form.constraints'), area: true },
+    ];
+---
+<form class="eform glass" novalidate data-eform data-endpoint={FORMS.endpoint ?? ''} data-mailto={FORMS.mailto} data-subject={subject} data-form={variant} data-msgs={JSON.stringify(msgs)} id={uid} aria-describedby={uid + '-note'}>
+  <div class="eform__summary form-status" role="alert" data-form-summary tabindex="-1"></div>
+  <div class="eform__grid">
+    {fields.map((f) => (
+      <div class:list={['field', f.area && 'field--wide']}>
+        <label for={`${uid}-${f.name}`}>{f.label}{!f.required && <span class="subtle"> ({t('form.optional')})</span>}</label>
+        {f.area
+          ? <textarea class="input" id={`${uid}-${f.name}`} name={f.name} required={f.required} aria-describedby={`${uid}-${f.name}-err`} maxlength="4000"></textarea>
+          : <input class="input" id={`${uid}-${f.name}`} name={f.name} type={(f.type ?? 'text') as 'text' | 'email'} required={f.required} autocomplete={f.auto} aria-describedby={`${uid}-${f.name}-err`} maxlength="200" />}
+        <p class="field-error" id={`${uid}-${f.name}-err`} data-err-for={f.name}></p>
+      </div>
+    ))}
+    {variant === 'pod' && (
+      <fieldset class="field field--wide eform__tracks">
+        <legend>{t('form.tracks')} <span class="subtle">({t('form.optional')})</span></legend>
+        <div class="eform__checks">
+          {TRACK_ORDER.map((tr) => (
+            <label class="check eform__check"><input type="checkbox" name="tracks" value={PODS[tr].name} /> {PODS[tr].name}</label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+    <input type="hidden" name="plan" data-plan-field />
+    <div class="field field--wide">
+      <label class="check" for={`${uid}-consent`}>
+        <input type="checkbox" id={`${uid}-consent`} name="consent" required aria-describedby={`${uid}-consent-err`} />
+        <span>{t('form.consent').replace(t('form.consentLink') + '.', '')}<a class="text-link" href={href('privacy', locale)}>{t('form.consentLink')}</a>.</span>
+      </label>
+      <p class="field-error" id={`${uid}-consent-err`} data-err-for="consent"></p>
+    </div>
+  </div>
+  <div class="eform__actions">
+    <button class="btn btn--gold" type="submit" data-submit>{t(submitKey)}<Icon name="mail" /></button>
+    <p class="eform__note" id={uid + '-note'}>{FORMS.endpoint ? '' : t('form.noEndpoint')}</p>
+  </div>
+  <div class="form-status" role="status" aria-live="polite" data-form-status></div>
+</form>
+
+<script>
+  import '../scripts/forms';
+</script>
+
+<style>
+  .eform { padding: clamp(var(--s-21), 4vw, var(--s-55)); display: grid; gap: var(--s-21); }
+  .eform__grid { display: grid; gap: var(--s-21); }
+  @media (min-width: 720px) { .eform__grid { grid-template-columns: 1fr 1fr; } .field--wide { grid-column: 1 / -1; } }
+  .eform__tracks { border: 0; padding: 0; }
+  .eform__checks { display: grid; gap: var(--s-8); margin-top: var(--s-8); }
+  @media (min-width: 720px) { .eform__checks { grid-template-columns: repeat(3, 1fr); } }
+  .eform__check { border: 1px solid var(--line); border-radius: var(--r-13); padding: var(--s-13); align-items: center; min-height: 48px; color: var(--soma); }
+  .eform__check:has(input:checked) { border-color: var(--gold); background: rgb(var(--gold-rgb) / 0.06); }
+  .eform__actions { display: flex; flex-wrap: wrap; gap: var(--s-13) var(--s-21); align-items: center; }
+  .eform__note { font-size: var(--fs-xs); color: var(--text-subtle); max-width: 44ch; }
+  .eform__summary:not(:empty) { border-color: #ff8a80; background: rgb(255 138 128 / 0.06); }
+</style>

@@ -1,0 +1,44 @@
+---
+/**
+ * Closing conversion band: one primary action, one contextual secondary,
+ * and the trust row (published commitments) beside the decision point.
+ */
+import Icon from './Icon.astro';
+import PageArt from './geometry/PageArt.astro';
+import { href } from '../i18n/routes';
+import { useT, type UIKey } from '../i18n';
+interface Props { locale: string; title: string; text: string; secondary?: { page: string; label: UIKey; hash?: string }; eyebrow?: string; id?: string }
+const { locale, title, text, secondary = { page: 'pricing', label: 'cta.pricing' }, eyebrow, id = 'next-step' } = Astro.props;
+const t = useT(locale);
+const trust: UIKey[] = ['trust.gates', 'trust.price', 'trust.ip', 'trust.fees'];
+---
+<section class="section cta" id={id} aria-labelledby={id + '-h'}>
+  <div class="container">
+    <div class="cta__panel glass spec-edge">
+      <div class="cta__art" aria-hidden="true"><PageArt variant="point" uid={'cta-' + id} /></div>
+      <div class="cta__copy">
+        <p class="eyebrow">{eyebrow ?? t('sec.next')}</p>
+        <h2 id={id + '-h'}>{title}</h2>
+        <p class="lead">{text}</p>
+        <div class="cluster mt-13">
+          <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href={href(secondary.page, locale, secondary.hash)}>{t(secondary.label)}</a>
+        </div>
+        <ul class="cta__trust" role="list">
+          {trust.map((k) => <li><Icon name="check" />{t(k)}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .cta__panel { border-radius: var(--r-21); padding: clamp(var(--s-34), 6vw, var(--s-89)); display: grid; gap: var(--s-34); align-items: center; overflow: hidden; }
+  @media (min-width: 960px) { .cta__panel { grid-template-columns: var(--col-minor) var(--col-major); } }
+  .cta__art { max-width: 320px; inline-size: 100%; justify-self: center; }
+  @media (max-width: 959px) { .cta__art { max-width: 144px; justify-self: start; } }
+  .cta__copy { display: grid; gap: var(--s-21); justify-items: start; }
+  .cta__trust { list-style: none; padding: var(--s-21) 0 0; margin-top: var(--s-8); border-top: 1px solid var(--line); display: grid; gap: var(--s-8) var(--s-21); font-size: var(--fs-sm); color: var(--text-muted); inline-size: 100%; }
+  @media (min-width: 680px) { .cta__trust { grid-template-columns: 1fr 1fr; } }
+  .cta__trust li { display: flex; gap: var(--s-8); align-items: flex-start; }
+  .cta__trust :global(.icon) { color: var(--gold); inline-size: 18px; block-size: 18px; flex: none; margin-top: 2px; }
+</style>

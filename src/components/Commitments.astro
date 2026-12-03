@@ -1,0 +1,40 @@
+---
+/** Published commitments rendered as a "seal" grid — verifiable statements in place of testimonials. */
+import PageArt from './geometry/PageArt.astro';
+import type { TitledText } from '../content/types';
+interface Props { items: TitledText[]; uid?: string; eyebrow?: string; title?: string; text?: string; headingId?: string }
+const { items, uid = 'commit', eyebrow, title, text, headingId } = Astro.props;
+---
+<div class="commit">
+  <div class="commit__seal" aria-hidden="true"><PageArt variant="seal" uid={uid} /></div>
+  <div>
+    {(eyebrow || title) && (
+      <div class="section-head" data-reveal>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        {title && <h2 id={headingId}>{title}</h2>}
+        {text && <p>{text}</p>}
+      </div>
+    )}
+    <ul class="commit__list" role="list">
+      {items.map((it, i) => (
+        <li class="commit__item" data-reveal>
+          <span class="commit__n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{it.title}</h3>
+          <p>{it.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+<style>
+  .commit { display: grid; gap: var(--s-55); align-items: center; }
+  @media (min-width: 1000px) { .commit { grid-template-columns: var(--col-minor) var(--col-major); } }
+  .commit__seal { max-inline-size: 360px; inline-size: 100%; justify-self: center; }
+  @media (max-width: 999px) { .commit__seal { max-inline-size: 200px; justify-self: start; } }
+  .commit__list { list-style: none; padding: 0; display: grid; gap: 0 var(--s-34); }
+  @media (min-width: 680px) { .commit__list { grid-template-columns: 1fr 1fr; } }
+  .commit__item { padding-block: var(--s-21); border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 4px var(--s-13); }
+  .commit__n { grid-row: span 2; color: var(--gold); font-size: var(--fs-xs); padding-top: 4px; }
+  .commit__item h3 { font-size: var(--fs-base); }
+  .commit__item p { color: var(--text-muted); font-size: var(--fs-sm); grid-column: 2; }
+</style>

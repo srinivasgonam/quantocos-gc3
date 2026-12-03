@@ -1,0 +1,177 @@
+---
+/** Resources, insights, FAQ. */
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import GoldenRect from '../components/geometry/GoldenRect.astro';
+import Photo from '../components/Photo.astro';
+import { insightPhoto, HERO_PHOTOS } from '../data/photos';
+import { href } from '../i18n/routes';
+import { useT } from '../i18n';
+import type { ContentPack } from '../content';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const t = useT(locale);
+const r = pack.resources, ins = pack.insights, f = pack.faq;
+const page = { resources: r, insights: ins, faq: f }[pageId as 'resources'] as unknown as { eyebrow: string; title: string; intro: string; cta: { title: string; text: string } };
+const allFaq = f.groups.flatMap((g) => g.items);
+// Magazine layout: the page photo leads a featured card that opens the first story/item.
+const heroPhoto = HERO_PHOTOS[pageId];
+const lead0 = r.library.items[0];
+const featured = pageId === 'resources'
+  ? { tag: lead0.tag, title: lead0.title, text: lead0.text, action: lead0.action, link: 'page' in lead0 && lead0.page ? href(lead0.page, locale) : lead0.href }
+  : pageId === 'insights'
+    ? { tag: ins.notes[0].tag, title: ins.notes[0].title, text: ins.notes[0].paras[0], action: t('misc.readNote'), link: '#' + ins.notes[0].id }
+    : { tag: f.groups[0].index + ' · ' + f.groups[0].label, title: f.groups[0].title, text: f.groups[0].items[0].q, action: t('nav.overview'), link: '#' + f.groups[0].id };
+const libItems = r.library.items.slice(1);
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={page.eyebrow} title={page.title} intro={page.intro} secondary={pageId === 'faq' ? { page: 'pricing', label: 'cta.pricing' } : { page: 'calculator', label: 'cta.calculator' }}>
+  {pageId !== 'faq' && <div slot="art"><PageArt variant={pageId === 'resources' ? 'tiles' : 'spiral'} uid={'lib-' + pageId} /></div>}
+</PageHero>
+
+{heroPhoto && (
+  <section class="section section--tight mag" aria-label={featured.title}>
+    <div class="container">
+      <a class="mag__card spec-edge" href={featured.link}>
+        <figure class="mag__photo"><Photo photo={heroPhoto} sizes="(min-width: 1280px) 1220px, 100vw" /></figure>
+        <span class="mag__body">
+          <span class="card__tag">{featured.tag}</span>
+          <span class="mag__title">{featured.title}</span>
+          <span class="mag__text">{featured.text}</span>
+          <span class="mag__go">{featured.action}<Icon name="arrow" /></span>
+        </span>
+      </a>
+    </div>
+  </section>
+)}
+
+{pageId === 'resources' && (
+  <>
+    <section class="section section--tight" aria-label={r.eyebrow}><div class="container"><Blocks kind="stats" stats={r.stats} /></div></section>
+    <section class="section" aria-labelledby="lib-h">
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{r.library.eyebrow}</p><h2 id="lib-h">{r.library.title}</h2><p>{r.library.text}</p></div>
+        <ul class="grid grid--3 mag-grid" role="list">
+          {libItems.map((it, i) => (
+            <li data-reveal>
+              <a class="panel card card-link lib" href={'page' in it && it.page ? href(it.page, locale) : it.href}>
+                <span class="lib__art" aria-hidden="true"><svg viewBox="0 0 233 144" fill="none"><GoldenRect n={6 + (i % 4)} size={233} ox={0} oy={0} tone="faint" labels={false} /></svg></span>
+                <span class="card__tag">{it.tag}</span><h3>{it.title}</h3><p>{it.text}</p>
+                <span class="gold lib__go">{it.action}<Icon name="arrow" /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+    <section class="section section--band" id="checklists" aria-labelledby="ck-h">
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{r.checklists.eyebrow}</p><h2 id="ck-h">{r.checklists.title}</h2></div>
+        <Blocks kind="numbered" items={r.checklists.items} cols={4} />
+      </div>
+    </section>
+    <section class="section" id="glossary" aria-labelledby="gl-h">
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{r.glossary.eyebrow}</p><h2 id="gl-h">{r.glossary.title}</h2><p>{r.glossary.text}</p></div>
+        <dl class="glossary">
+          {r.glossary.items.map((g) => <div data-reveal><dt>{g.term}</dt><dd>{g.def}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+    <section class="section section--band" aria-labelledby="nt-h">
+      <div class="container"><div class="panel spec-edge note" data-reveal><h2 id="nt-h">{r.note.title}</h2><p class="lead">{r.note.text}</p></div></div>
+    </section>
+    <Faq locale={locale} title={r.faq.title} intro={r.faq.intro} items={r.faq.items} />
+  </>
+)}
+
+{pageId === 'insights' && (
+  <>
+    <section class="section section--tight" aria-label={ins.eyebrow}><div class="container"><Blocks kind="stats" stats={ins.stats} /></div></section>
+    <nav class="container mag-stories" aria-label={t('misc.contents')}>
+      <ol class="grid grid--3 mag-grid" role="list">
+        {ins.notes.map((n, i) => (
+          <li>
+            <a class="panel card card-link lib" href={'#' + n.id}>
+              <span class="lib__art" aria-hidden="true"><svg viewBox="0 0 233 144" fill="none"><GoldenRect n={6 + (i % 4)} size={233} ox={0} oy={0} tone="faint" labels={false} /></svg></span>
+              <span class="card__tag"><span class="mono">{String(i + 1).padStart(2, '0')}</span> · {n.tag}</span>
+              <span class="lib__title">{n.title}</span>
+              <span class="gold lib__go">{t('misc.readNote')}<Icon name="arrow" /></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    {ins.notes.map((n, i) => (
+      <article class:list={['section', i % 2 === 1 && 'section--band']} id={n.id} aria-labelledby={n.id + '-h'}>
+        <div class="container phi-grid note-grid">
+          <header data-reveal>
+            {insightPhoto(n.id) && <figure class="note-photo"><Photo photo={insightPhoto(n.id)!} sizes="(min-width: 960px) 460px, 100vw" /></figure>}
+            <p class="eyebrow">{n.tag}</p><h2 id={n.id + '-h'}>{n.title}</h2>
+          </header>
+          <div class="prose" data-reveal>{n.paras.map((p) => <p>{p}</p>)}</div>
+        </div>
+      </article>
+    ))}
+    <Faq locale={locale} title={ins.faq.title} intro={ins.faq.intro} items={ins.faq.items} />
+  </>
+)}
+
+{pageId === 'faq' && (
+  <>
+    <nav class="container toc" aria-label={t('misc.contents')}>
+      <ol role="list">{f.groups.map((g) => <li><a href={'#' + g.id}><span class="mono gold">{g.index}</span>{g.label}</a></li>)}</ol>
+    </nav>
+    {f.groups.map((g, i) => (
+      <div id={g.id}>
+        <Faq locale={locale} title={g.title} intro={g.label} items={g.items} schema={false} id={'faq-' + g.id} surface={i % 2 === 0 ? 'light' : 'dark'} />
+      </div>
+    ))}
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: allFaq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } })) })} />
+  </>
+)}
+
+<CtaBand locale={locale} title={page.cta.title} text={page.cta.text} />
+
+<style>
+  .section--tight { padding-block: 0 var(--s-34); }
+  /* Featured story card (magazine): 16:9 photo on top, title and meta below. */
+  .mag { padding-block: 0 var(--s-55); }
+  .mag__card { display: grid; border-radius: var(--r-21); overflow: hidden; text-decoration: none; background: rgb(var(--soma-rgb) / 0.02); border: 1px solid var(--line); transition: border-color var(--t-base); }
+  .mag__card:hover { border-color: var(--line-ui); }
+  .mag__photo { margin: 0; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--void-2); }
+  .mag__photo :global(img) { position: absolute; inset: 0; block-size: 100%; object-fit: cover; }
+  .mag__body { display: grid; gap: var(--s-13); padding: var(--s-34); }
+  .mag__title { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-xl); line-height: 1.15; letter-spacing: -0.015em; max-width: 24em; }
+  .mag__text { color: var(--text-muted); max-width: 46em; }
+  .mag__go { display: inline-flex; gap: var(--s-8); align-items: center; color: var(--gold-light); font-weight: 600; font-size: var(--fs-sm); }
+  @media (min-width: 960px) {
+    .mag__card { grid-template-columns: var(--col-major) var(--col-minor); }
+    .mag__photo { aspect-ratio: 16 / 9; }
+    .mag__body { align-content: center; padding: var(--s-55) var(--s-34); }
+  }
+  .lib { display: grid; gap: var(--s-13); align-content: start; padding: var(--s-34); height: 100%; }
+  .lib p { color: var(--text-muted); font-size: var(--fs-sm); }
+  /* Magazine grid card: geometry "image" on top (no extra photos), tag, title. */
+  .lib__art { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: calc(-1 * var(--s-34)) calc(-1 * var(--s-34)) var(--s-8); border-bottom: 1px solid var(--line); border-radius: var(--r-21) var(--r-21) 0 0; background: rgb(var(--soma-rgb) / 0.02); overflow: hidden; }
+  .lib__art svg { inline-size: 72%; block-size: auto; }
+  .lib__title { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-md); line-height: 1.25; }
+  .mag-stories { padding-block: 0 var(--s-55); }
+  .mag-stories ol { list-style: none; padding: 0; }
+  .lib__go { display: inline-flex; gap: var(--s-8); align-items: center; font-size: var(--fs-sm); margin-top: auto; }
+  .glossary { display: grid; gap: 0 var(--s-34); }
+  @media (min-width: 760px) { .glossary { grid-template-columns: 1fr 1fr; } }
+  .glossary > div { padding-block: var(--s-21); border-top: 1px solid var(--line); display: grid; gap: 4px; }
+  .glossary dt { font-family: var(--font-display); font-weight: 600; color: var(--gold-light); }
+  .glossary dd { color: var(--text-muted); font-size: var(--fs-sm); }
+  .note { padding: clamp(var(--s-34), 5vw, var(--s-55)); display: grid; gap: var(--s-13); max-width: 54rem; }
+  .toc ol { list-style: none; padding: var(--s-13) 0; display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-34); border-block: 1px solid var(--line); }
+  .toc a { display: inline-flex; gap: var(--s-8); align-items: center; min-height: 44px; text-decoration: none; font-size: var(--fs-sm); color: var(--text-muted); }
+  .toc a:hover { color: var(--soma); }
+  .note-grid { align-items: start; }
+  .note-photo { margin: 0 0 var(--s-21); aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-13); border: 1px solid rgb(var(--soma-rgb) / 0.08); background: var(--void-2); }
+  .note-photo :global(img) { block-size: 100%; object-fit: cover; }
+</style>

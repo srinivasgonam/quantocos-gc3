@@ -1,0 +1,102 @@
+/* Source: index.html (CONTENT-INVENTORY §1). Scene structure per brief Part 4. */
+
+export const home = {
+  meta: {
+    title: 'Monthly communications team for US SMBs | Quantocos',
+    description: 'One monthly subscription for internal and external communications: staff updates, customer emails, social posts, web pages and decks. From $3,000 a month.',
+  },
+  hero: {
+    eyebrow: 'GC³ · Global Cloud Capability Center',
+    title: ['Your communications team.', 'One monthly subscription.'],
+    intro: 'Creative, marketing, digital and everyday business communications, planned and produced by one named pod.',
+    chips: ['From $3,000 a month', '$25 a credit, one rate', 'Five approval gates'],
+  },
+  scene1: {
+    index: '01',
+    eyebrow: 'The fragmented business environment',
+    title: 'Stop coordinating vendors. Start directing one team.',
+    text: 'A designer, a writer, a web shop and a freelancer each deliver something. The coordination between them is your job.',
+    scatteredLabel: 'Scattered today',
+    connectedLabel: 'With GC³',
+    rows: [
+      { a: 'Vendors', av: 'Four or five suppliers, each with its own contact', b: 'Team', bv: 'One pod, one named manager' },
+      { a: 'Ownership', av: 'Whoever has time that week', b: 'Ownership', bv: 'The manager owns the month' },
+      { a: 'Standard', av: 'Each vendor applies its own', b: 'Standard', bv: 'Five approval gates on every job' },
+      { a: 'Cost', av: 'Quotes, retainers and change orders', b: 'Cost', bv: 'One monthly price and a credit pool' },
+      { a: 'Status', av: 'Spread across five inboxes', b: 'Status', bv: 'One workspace, one monthly review' },
+    ],
+    nodes: ['Designer', 'Writer', 'Web shop', 'Freelancer', 'Agency', 'Tools', 'Inboxes'],
+  },
+  scene2: {
+    index: '02',
+    eyebrow: 'Everything connects',
+    title: 'One connected team. One coordinated workflow. One predictable monthly subscription.',
+    text: 'GC³ stands for Global Cloud Capability Center. It is the operating model behind every track: a named pod, a published credit rate and five gates that approve each deliverable.',
+  },
+  scene3: {
+    index: '03',
+    eyebrow: 'Six capability tracks',
+    title: 'What the team delivers, capability by capability.',
+    text: 'Six pods. Choose the one that matches the work this quarter, or combine pods when a program needs more than one discipline.',
+  },
+  scene4: {
+    index: '04',
+    eyebrow: 'The operating model',
+    title: 'A named manager, specialists, and agents that carry the repeatable work.',
+    text: 'A pod is assembled once against the brief and stays together while the engagement runs. The manager holds the context, the specialists produce, and AI agents handle the repeatable steps under review.',
+    pillars: [
+      { title: 'One named pod manager', text: 'One person owns your month and answers your questions.' },
+      { title: 'Human specialists', text: 'Specialists from the tracks you bought, assembled into one pod.' },
+      { title: 'AI-powered acceleration', text: 'AI agents carry repeatable steps inside a documented workflow, with human review at the gates. They do not approve work or replace the named manager.' },
+      { title: 'One workspace', text: 'One workspace and one monthly review instead of five inboxes.' },
+      { title: 'One credit pool', text: 'Every deliverable draws from one pool at a published rate, with the balance visible.' },
+      { title: 'Accountable delivery', text: 'Scope is agreed at Gate 1 and reported against each month.' },
+    ],
+    path: [
+      { title: 'Business need', text: 'You describe what this month has to achieve.' },
+      { title: 'Capabilities', text: 'We match one or more pods to the work.' },
+      { title: 'Delivery team', text: 'A named manager, specialists and AI agents.' },
+      { title: 'Five gates', text: 'Brief, direction, QA, your review, go-live.' },
+      { title: 'Deliverables', text: 'Files, pages, campaigns and reports handed over.' },
+    ],
+  },
+  scene5: {
+    index: '05',
+    eyebrow: 'The five approval gates',
+    title: 'From business need to finished work.',
+    text: 'One path, the same five gates on every job. You always know which gate the work is sitting at.',
+  },
+  scene6: {
+    index: '06',
+    eyebrow: 'Transparent commercials',
+    title: 'Pick the team that matches this quarter.',
+    text: 'Three pods publish their price. Three are scoped in writing before work starts. Every pod runs on the same $25 credit rate.',
+    needs: [
+      { need: 'Brand and everyday content', detail: 'Posts, emails, decks, campaigns', track: 'creative' },
+      { need: 'Website, search and demand', detail: 'SEO, content engine, lead flow', track: 'digital' },
+      { need: 'Positioning and research', detail: 'Messaging, market, competitors', track: 'strategy' },
+      { need: 'Immersive, automation or real estate', detail: 'Scoped pods', track: 'scoped' },
+    ],
+    pilot: 'Pilot Sprint: $1,500 for 60 credits. Subscribe to any pod within 14 days of the pilot ending and the $1,500 comes off your first month. Unused pilot credits are refunded.',
+  },
+  scene7: {
+    index: '07',
+    eyebrow: 'Trust and accountability',
+    title: 'Built on commitments, not adjectives.',
+    text: 'Every statement in this section is drawn from the published commercial terms.',
+    items: [
+      { title: 'A named pod manager', text: 'One person owns your month and answers your questions.' },
+      { title: 'Five approval gates', text: 'Nothing ships without brief approval, direction selection, QA, your review and go-live.' },
+      { title: 'Published pricing', text: 'Three pods publish their monthly price. Every pod uses the same $25 credit rate.' },
+      { title: 'IP assignment', text: 'Included in the contract pack, not negotiated per project.' },
+      { title: 'DPA and security pack', text: 'Available before you sign, on request.' },
+      { title: 'Pilot credit-back', text: 'The $1,500 pilot is credited against your first month, and unused pilot credits are refunded.' },
+    ],
+  },
+  scene8: {
+    index: '08',
+    eyebrow: 'Next step',
+    title: 'Your next communications team is already within reach.',
+    text: 'Tell us what the next ninety days have to deliver. We will map it to pods, estimate the credits and put the scope in writing.',
+  },
+};

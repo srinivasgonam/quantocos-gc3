@@ -1,0 +1,257 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import LocaleSwitcher from './LocaleSwitcher.astro';
+import CapGlyph from './geometry/CapGlyph.astro';
+import PageArt from './geometry/PageArt.astro';
+import { MAIN_NAV } from '../data/navigation';
+import { PODS } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, formatUSD, type UIKey } from '../i18n';
+import { PAGE_BY_ID } from '../data/pages';
+
+interface Props { locale: string; pageId: string }
+const { locale, pageId } = Astro.props;
+const t = useT(locale);
+const label = (l: { page: string; label?: UIKey }) => t(l.label ?? (`page.${l.page}` as UIKey));
+const activeTop = (() => {
+  // which top-level item contains the current page (for aria-current on the trigger)
+  for (const item of MAIN_NAV) {
+    if (item.page === pageId) return item.id;
+    if (item.groups.some((g) => g.links.some((l) => l.page === pageId))) return item.id;
+  }
+  const parent = PAGE_BY_ID[pageId]?.parent;
+  return MAIN_NAV.find((i) => i.page === parent)?.id;
+})();
+const artVariant = { capabilities: 'pod', solutions: 'outcomes', industries: 'sectors', model: 'gates', pricing: 'tiles', resources: 'spiral', company: 'seal' } as const;
+const desc = (l: { page: string; track?: string }) => l.track ? trackPrice(l.track as keyof typeof PODS) : t(`navd.${l.page}` as UIKey);
+const trackPrice = (track: keyof typeof PODS) => {
+  const p = PODS[track];
+  return p.published && p.monthly ? `${formatUSD(p.monthly, locale)} ${t('price.perMonth')}` : t('price.scoped');
+};
+---
+<header class="site-header" data-header>
+  <div class="site-header__inner container">
+    <Logo href={href('home', locale)} label={`Quantocos — ${t('home')}`} />
+
+    <nav class="mega" aria-label={t('nav.primary')}>
+      <ul class="mega__list" role="list">
+        {MAIN_NAV.map((item) => (
+          <li class="mega__item" data-mega-item>
+            <button class="mega__trigger" type="button" aria-expanded="false" aria-controls={`mega-${item.id}`} data-mega-trigger aria-current={activeTop === item.id ? 'true' : undefined}>
+              {t(item.label)}<Icon name="chevron" class="mega__chev" />
+            </button>
+            <div class="mega__panel" id={`mega-${item.id}`} data-mega-panel hidden>
+              <div class="mega__grid container">
+                <div class="mega__intro">
+                  <p class="mega__eyebrow">{t(item.label)}</p>
+                  <p class="mega__title">{t(`page.${item.page}` as UIKey)}</p>
+                  <p class="mega__blurb">{t(item.blurb)}</p>
+                  <a class="mega__overview" href={href(item.page, locale)}>{t('nav.overview')}<Icon name="arrow" /></a>
+                </div>
+                <div class="mega__groups" style={`--cols:${item.groups.length}`}>
+                  {item.groups.map((g) => (
+                    <div class="mega__group">
+                      <p class="mega__heading" id={`mh-${item.id}-${g.heading}`}>{t(g.heading)}</p>
+                      <ul role="list" aria-labelledby={`mh-${item.id}-${g.heading}`}>
+                        {g.links.map((l) => (
+                          <li>
+                            <a class="mega__link" href={href(l.page, locale, l.hash)} aria-current={l.page === pageId ? 'page' : undefined}>
+                              {l.track && <span class="mega__glyph"><CapGlyph track={l.track} size={28} /></span>}
+                              <span class="mega__text">
+                                <span class="mega__link-label">{label(l)}</span>
+                                <span class="mega__link-meta">{desc(l)}</span>
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                {item.featured && (
+                  <a class="mega__featured" href={href(item.featured.page, locale, item.featured.hash)}>
+                    <span class="mega__featured-art" aria-hidden="true"><PageArt variant={artVariant[item.art]} uid={`nav-${item.id}`} /></span>
+                    <span class="mega__featured-body">
+                      <span class="mega__eyebrow">{t('nav.featured')}</span>
+                      <span class="mega__featured-title">{t(item.featured.label)}</span>
+                      <span class="mega__featured-go">{t('nav.explore')}<Icon name="arrow" /></span>
+                    </span>
+                  </a>
+                )}
+              </div>
+              <div class="mega__foot">
+                <div class="container mega__foot-inner">
+                  <a href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+                  <a href={href('pilot', locale)}>{t('cta.pilot')}<Icon name="arrow" /></a>
+                  <a href={href('calculator', locale)}>{t('cta.calculator')}<Icon name="arrow" /></a>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="mega-scrim" data-mega-scrim hidden></div>
+
+    <div class="site-header__actions">
+      <LocaleSwitcher locale={locale} pageId={pageId} />
+      <a class="btn btn--gold btn--sm header-cta" href={href('book', locale)}>{t('cta.book')}</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-nav" data-drawer-open>
+        <Icon name="menu" /><span class="visually-hidden">{t('nav.open')}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="drawer" id="mobile-nav" data-drawer hidden>
+    <div class="drawer__scrim" data-drawer-close></div>
+    <div class="drawer__panel" role="dialog" aria-modal="true" aria-label={t('nav.menu')} tabindex="-1">
+      <div class="drawer__top">
+        <Logo href={href('home', locale)} label={`Quantocos — ${t('home')}`} size={26} />
+        <button class="burger" type="button" data-drawer-close><Icon name="close" /><span class="visually-hidden">{t('nav.close')}</span></button>
+      </div>
+      <a class="btn btn--gold drawer__cta" href={href('book', locale)}>{t('cta.book')}</a>
+      <a class="btn btn--ghost drawer__cta" href={href('pilot', locale)}>{t('cta.pilot')}</a>
+      <nav aria-label={t('nav.primary')}>
+        <ul class="drawer__list" role="list">
+          {MAIN_NAV.map((item) => (
+            <li>
+              <details class="drawer__group">
+                <summary>{t(item.label)}<Icon name="plus" /></summary>
+                <ul role="list">
+                  <li><a href={href(item.page, locale)}>{t('nav.overview')}: {t(`page.${item.page}` as UIKey)}</a></li>
+                  {item.groups.flatMap((g) => g.links).filter((l) => l.page !== item.page).map((l) => (
+                    <li><a href={href(l.page, locale, l.hash)} aria-current={l.page === pageId ? 'page' : undefined}>{label(l)}</a></li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="drawer__foot"><LocaleSwitcher locale={locale} pageId={pageId} variant="inline" /></div>
+    </div>
+  </div>
+</header>
+
+<script>
+  import '../scripts/nav';
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: var(--z-header);
+    background: rgb(5 6 10 / 0.9); border-bottom: 1px solid var(--line);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .site-header { backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
+  }
+  .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--s-13); min-height: var(--header-h); }
+  .site-header__actions { display: flex; align-items: center; gap: var(--s-13); }
+
+  .mega { display: none; }
+  .mega__list { list-style: none; padding: 0; display: flex; gap: var(--s-3); }
+  .mega__trigger {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 0.7rem;
+    font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted); border-radius: var(--r-pill); white-space: nowrap;
+    transition: color var(--t-fast), background-color var(--t-fast);
+  }
+  .mega__trigger:hover, .mega__trigger[aria-expanded='true'] { color: var(--soma); background: rgb(var(--soma-rgb) / 0.06); }
+  .mega__trigger[aria-current='true'] { color: var(--soma); box-shadow: inset 0 -1px 0 var(--gold); border-radius: 0; }
+  .mega__trigger[aria-current='true']:focus-visible { box-shadow: var(--focus); border-radius: var(--r-3); }
+  :global(.mega__chev) { inline-size: 14px; block-size: 14px; transition: transform var(--t-base) var(--ease-out); }
+  .mega__trigger[aria-expanded='true'] :global(.mega__chev) { transform: rotate(180deg); }
+
+  /* ---- Mega panel: solid full-width sheet (nothing behind it shows through) ---- */
+  .site-header.is-mega-open { background: var(--void-1); }
+  .mega__panel {
+    position: absolute; inset-inline: 0; top: 100%; z-index: var(--z-menu);
+    background: var(--void-1); border-bottom: 1px solid var(--line);
+    box-shadow: 0 34px 55px -21px rgb(0 0 0 / .7);
+    animation: megaIn var(--t-base) var(--ease-out);
+  }
+  .mega__panel::before { content: ''; position: absolute; inset-inline: 0; top: 0; block-size: 1px; background: var(--spectrum); opacity: .35; }
+  @keyframes megaIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .mega-scrim { position: fixed; inset: var(--header-h) 0 0; z-index: calc(var(--z-menu) - 1); background: rgb(2 3 6 / .62); animation: scrimIn var(--t-base) var(--ease-out); }
+  @keyframes scrimIn { from { opacity: 0; } }
+
+  .mega__grid {
+    display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr) minmax(220px, 0.9fr);
+    gap: var(--s-34); align-items: stretch; padding-block: var(--s-34);
+  }
+  .mega__intro { display: grid; gap: var(--s-8); align-content: start; padding-inline-end: var(--s-34); border-inline-end: 1px solid var(--line); }
+  .mega__eyebrow { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--gold); }
+  .mega__title { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; line-height: var(--lh-snug); letter-spacing: -0.01em; }
+  .mega__blurb { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.55; }
+  .mega__overview { display: inline-flex; align-items: center; gap: var(--s-8); margin-top: var(--s-13); min-height: 44px; font-size: var(--fs-sm); font-weight: 600; color: var(--soma); text-decoration: none; justify-self: start; }
+  .mega__overview :global(.icon) { inline-size: 16px; block-size: 16px; color: var(--gold); transition: transform var(--t-fast) var(--ease-out); }
+  .mega__overview:hover :global(.icon) { transform: translateX(3px); }
+
+  .mega__groups { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--s-21) var(--s-34); align-content: start; }
+  .mega__heading { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-subtle); padding-bottom: var(--s-13); margin-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+  .mega__group ul { list-style: none; padding: 0; display: grid; gap: 2px; }
+  .mega__groups[style*='--cols:1'] .mega__group ul { grid-template-columns: 1fr 1fr; column-gap: var(--s-34); }
+  .mega__link { display: flex; gap: var(--s-13); align-items: flex-start; padding: var(--s-8) var(--s-13); margin-inline: calc(-1 * var(--s-13)); border-radius: var(--r-13); text-decoration: none; min-height: 44px; transition: background-color var(--t-fast); }
+  .mega__link:hover { background: rgb(var(--soma-rgb) / 0.05); }
+  .mega__link:hover .mega__link-label { color: var(--gold-light); }
+  .mega__glyph { flex: none; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: var(--r-8, 10px); background: var(--void-2); border: 1px solid var(--line); }
+  .mega__text { display: grid; gap: 2px; }
+  .mega__link[aria-current='page'] .mega__link-label { color: var(--gold-light); }
+  .mega__link-label { font-weight: 600; font-size: var(--fs-sm); color: var(--soma); transition: color var(--t-fast); }
+  .mega__link-meta { font-size: var(--fs-xs); line-height: 1.45; color: var(--text-muted); }
+
+  .mega__featured { position: relative; overflow: hidden; display: grid; grid-template-rows: 1fr auto; border-radius: var(--r-21); text-decoration: none; background: var(--void-2); border: 1px solid var(--line); transition: border-color var(--t-base); }
+  .mega__featured:hover { border-color: rgb(var(--gold-rgb) / .45); }
+  .mega__featured-art { display: grid; place-items: center; padding: var(--s-21) var(--s-21) 0; min-block-size: 120px; background: radial-gradient(70% 80% at 50% 40%, rgb(var(--gold-rgb) / .1), transparent 70%); }
+  .mega__featured-art :global(svg) { inline-size: 120px; block-size: auto; }
+  .mega__featured-body { display: grid; gap: 6px; padding: var(--s-21); }
+  .mega__featured-title { font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; line-height: var(--lh-snug); color: var(--soma); }
+  .mega__featured-go { display: inline-flex; align-items: center; gap: var(--s-8); font-size: var(--fs-sm); color: var(--gold-light); margin-top: 4px; }
+  .mega__featured-go :global(.icon) { inline-size: 16px; block-size: 16px; transition: transform var(--t-fast) var(--ease-out); }
+  .mega__featured:hover .mega__featured-go :global(.icon) { transform: translateX(3px); }
+
+  .mega__foot { border-top: 1px solid var(--line); background: rgb(var(--soma-rgb) / .02); }
+  .mega__foot-inner { display: flex; gap: var(--s-34); min-height: 52px; align-items: center; }
+  .mega__foot a { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; font-size: var(--fs-sm); color: var(--text-muted); text-decoration: none; }
+  .mega__foot a:hover { color: var(--soma); }
+  .mega__foot :global(.icon) { inline-size: 14px; block-size: 14px; color: var(--gold); }
+  [dir='rtl'] .mega__overview :global(.icon), [dir='rtl'] .mega__featured-go :global(.icon), [dir='rtl'] .mega__foot :global(.icon) { transform: scaleX(-1); }
+  @media (prefers-reduced-motion: reduce) { .mega__panel, .mega-scrim { animation: none; } }
+  @media (forced-colors: active) { .mega__panel { border: 1px solid CanvasText; } .mega-scrim { display: none; } }
+
+  .header-cta { display: none; }
+  .burger { display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; border: 1px solid var(--line-strong); }
+  .burger :global(.icon) { inline-size: 21px; block-size: 21px; }
+
+  @media (min-width: 1180px) {
+    .mega { display: block; }
+    .burger { display: none; }
+    .header-cta { display: inline-flex; }
+  }
+  @media (min-width: 640px) and (max-width: 1179px) { .header-cta { display: inline-flex; } }
+
+  /* Drawer */
+  .drawer { position: fixed; inset: 0; z-index: var(--z-drawer); }
+  .drawer__scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.6); }
+  .drawer__panel {
+    position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: min(420px, 100%);
+    background: var(--void-1); border-inline-start: 1px solid var(--line); overflow-y: auto;
+    padding: var(--s-13) var(--s-21) var(--s-34); display: grid; gap: var(--s-13); align-content: start;
+    animation: drawerIn var(--t-base) var(--ease-out);
+  }
+  [dir='rtl'] .drawer__panel { animation-name: drawerInRtl; }
+  @keyframes drawerIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes drawerInRtl { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .drawer__top { display: flex; justify-content: space-between; align-items: center; min-height: 56px; }
+  .drawer__cta { inline-size: 100%; }
+  .drawer__list { list-style: none; padding: 0; margin-top: var(--s-13); }
+  .drawer__group { border-bottom: 1px solid var(--line); }
+  .drawer__group summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 56px; font-family: var(--font-display); font-size: var(--fs-md); cursor: pointer; }
+  .drawer__group summary::-webkit-details-marker { display: none; }
+  .drawer__group summary :global(.icon) { inline-size: 18px; block-size: 18px; color: var(--gold); transition: transform var(--t-base); }
+  .drawer__group[open] summary :global(.icon) { transform: rotate(45deg); }
+  .drawer__group ul { list-style: none; padding: 0 0 var(--s-13); display: grid; }
+  .drawer__group a { display: flex; align-items: center; min-height: 44px; padding-inline-start: var(--s-13); color: var(--text-muted); text-decoration: none; border-inline-start: 1px solid var(--line); }
+  .drawer__group a[aria-current='page'] { color: var(--gold-light); border-color: var(--gold); }
+  .drawer__foot { margin-top: var(--s-21); }
+</style>

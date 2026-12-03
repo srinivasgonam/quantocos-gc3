@@ -1,0 +1,29 @@
+---
+import { trail, href } from '../i18n/routes';
+import { useT, type UIKey } from '../i18n';
+interface Props { locale: string; pageId: string }
+const { locale, pageId } = Astro.props;
+const t = useT(locale);
+const ids = trail(pageId);
+---
+{ids.length > 1 && (
+  <nav class="crumbs" aria-label={t('breadcrumb')}>
+    <ol role="list">
+      {ids.map((id, i) => (
+        <li>
+          {i < ids.length - 1
+            ? <a href={href(id, locale)}>{t(('page.' + id) as UIKey)}</a>
+            : <span aria-current="page">{t(('page.' + id) as UIKey)}</span>}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+<style>
+  .crumbs ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-8); font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-subtle); }
+  .crumbs li { display: inline-flex; align-items: center; gap: var(--s-8); }
+  .crumbs li + li::before { content: '/'; color: rgb(var(--soma-rgb) / 0.3); }
+  .crumbs a { color: var(--text-muted); text-decoration: none; min-height: 24px; display: inline-flex; align-items: center; }
+  .crumbs a:hover { color: var(--soma); text-decoration: underline; }
+  .crumbs [aria-current] { color: var(--gold-light); }
+</style>

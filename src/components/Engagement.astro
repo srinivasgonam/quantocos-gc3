@@ -1,0 +1,66 @@
+---
+/**
+ * Engagement / pricing block for landing pages: the page's track mix with published price
+ * or "scoped per client", the Pilot Sprint, and links to the calculator and custom pod.
+ */
+import Icon from './Icon.astro';
+import CapGlyph from './geometry/CapGlyph.astro';
+import { PODS, PILOT, CREDIT_RATE, type TrackId } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, formatUSD } from '../i18n';
+interface Props { locale: string; tracks: TrackId[]; kind: 'capability' | 'solution' | 'industry'; pilotTerms: string[] }
+const { locale, tracks, kind, pilotTerms } = Astro.props;
+const t = useT(locale);
+const multi = tracks.length > 1;
+---
+<div class="eng">
+  <div class="eng__tracks glass">
+    <p class="eyebrow eyebrow--plain">{multi ? t('misc.tracks') : t('misc.track')}</p>
+    <ul role="list">
+      {tracks.map((tr) => {
+        const p = PODS[tr];
+        return (
+          <li>
+            <a href={href('cap-' + tr, locale)} class="eng__row">
+              <CapGlyph track={tr} size={40} />
+              <span class="eng__name">{p.name}</span>
+              <span class="eng__price">
+                {p.published
+                  ? <><strong>{formatUSD(p.monthly!, locale)}</strong> <span class="subtle">{t('price.perMonth')} · {p.credits} {t('price.credits')}</span></>
+                  : <span class="subtle">{t('price.scoped')}</span>}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="eng__note">{formatUSD(CREDIT_RATE, locale)} {t('price.perCredit')} · {t('price.scopedNote')}.</p>
+    <div class="cluster">
+      <a class="btn btn--ghost btn--sm" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a>
+      {kind !== 'capability' && <a class="btn btn--text btn--sm" href={href('custom-pod', locale)}>{t('cta.customPod')}<Icon name="arrow" /></a>}
+    </div>
+  </div>
+  <div class="eng__pilot panel spec-edge">
+    <p class="eyebrow">{t('page.pilot')}</p>
+    <p class="eng__pilot-fig"><span class="price">{formatUSD(PILOT.price, locale)}</span> <span class="mono subtle">· {PILOT.credits} {t('price.credits')} · {PILOT.days}d</span></p>
+    <ul class="check-list" role="list">{pilotTerms.map((p) => <li>{p}</li>)}</ul>
+    <a class="btn btn--gold" href={href('pilot', locale)}>{t('cta.pilot')}<Icon name="arrow" /></a>
+  </div>
+</div>
+<style>
+  .eng { display: grid; gap: var(--s-21); align-items: stretch; }
+  .eng > *, .eng__row > * { min-width: 0; }
+  @media (max-width: 599px) { .eng__tracks, .eng__pilot { padding: var(--s-21); } }
+  @media (min-width: 960px) { .eng { grid-template-columns: var(--col-major) var(--col-minor); } }
+  .eng__tracks, .eng__pilot { padding: var(--s-34); display: grid; gap: var(--s-21); align-content: start; border-radius: var(--r-21); }
+  .eng__tracks ul { list-style: none; padding: 0; display: grid; }
+  .eng__row { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--s-13); align-items: center; padding-block: var(--s-13); border-bottom: 1px solid var(--line); text-decoration: none; }
+  @media (min-width: 600px) { .eng__row { grid-template-columns: auto 1fr auto; } }
+  .eng__row:hover .eng__name { color: var(--gold-light); }
+  .eng__name { font-weight: 600; }
+  .eng__price { font-size: var(--fs-sm); grid-column: 2; }
+  @media (min-width: 600px) { .eng__price { grid-column: auto; text-align: end; } }
+  .eng__price strong { font-family: var(--font-display); font-size: var(--fs-md); }
+  .eng__note { font-size: var(--fs-sm); color: var(--text-muted); }
+  .eng__pilot-fig { display: flex; align-items: baseline; gap: var(--s-8); flex-wrap: wrap; }
+</style>

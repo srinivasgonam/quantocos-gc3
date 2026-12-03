@@ -1,0 +1,27 @@
+---
+/**
+ * Alternating image/text row (category layouts: industries, company). Pattern: corporate
+ * editorial story rows. `media` slot = a photo from photos.ts or a geometry tile; the
+ * default slot is the text. `flip` puts the media on the end side. Logical properties, so
+ * RTL mirrors; at < 960px the media stacks above the text.
+ */
+interface Props { flip?: boolean; class?: string }
+const { flip = false, class: cls } = Astro.props;
+---
+<div class:list={['altrow', flip && 'altrow--flip', cls]}>
+  <div class="altrow__media"><slot name="media" /></div>
+  <div class="altrow__body"><slot /></div>
+</div>
+<style>
+  .altrow { display: grid; gap: var(--s-34); align-items: center; }
+  .altrow > * { min-width: 0; }
+  .altrow__media { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-21); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; background: rgb(var(--soma-rgb) / 0.015); }
+  .altrow__media :global(img) { position: absolute; inset: 0; block-size: 100%; object-fit: cover; }
+  .altrow__media :global(svg) { inline-size: 78%; block-size: auto; max-block-size: 86%; }
+  .altrow__body { display: grid; gap: var(--s-21); align-content: center; }
+  @media (min-width: 960px) {
+    .altrow { grid-template-columns: var(--col-minor) var(--col-major); gap: var(--s-89); }
+    .altrow--flip { grid-template-columns: var(--col-major) var(--col-minor); }
+    .altrow--flip > .altrow__media { order: 2; }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+/** Table of published catalogue line items (ids → CATALOGUE), with optional quantities and a total. */
+import { CATALOGUE, CREDIT_RATE } from '../data/commercial';
+import { useT, formatUSD, formatNumber } from '../i18n';
+interface Props { locale: string; items: { id: string; qty?: number }[]; caption: string; total?: boolean; captionVisible?: boolean }
+const { locale, items, caption, total = false, captionVisible = false } = Astro.props;
+const t = useT(locale);
+const rows = items.map(({ id, qty = 1 }) => {
+  const c = CATALOGUE.find((x) => x.id === id);
+  if (!c) throw new Error(`Unknown catalogue id: ${id}`);
+  return { ...c, qty, sum: c.credits * qty };
+});
+const sum = rows.reduce((a, r) => a + r.sum, 0);
+const showQty = items.some((i) => (i.qty ?? 1) !== 1);
+---
+<div class="table-wrap li" tabindex="0" role="region" aria-label={caption}>
+  <table>
+    <caption class:list={[!captionVisible && 'visually-hidden']}>{caption}</caption>
+    <thead><tr>
+      <th scope="col">{t('misc.lineItem')}</th>
+      {showQty && <th scope="col" class="num">{t('calc.qty')}</th>}
+      <th scope="col" class="num">{t('misc.credits')}</th>
+      <th scope="col" class="num">{t('misc.value')}</th>
+    </tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row">{r.name}</th>
+          {showQty && <td class="num mono">× {r.qty}</td>}
+          <td class="num mono">{formatNumber(r.sum, locale)}</td>
+          <td class="num mono">{formatUSD(r.sum * CREDIT_RATE, locale)}</td>
+        </tr>
+      ))}
+    </tbody>
+    {total && (
+      <tfoot><tr>
+        <th scope="row">{t('misc.total')}</th>
+        {showQty && <td></td>}
+        <td class="num mono">{formatNumber(sum, locale)}</td>
+        <td class="num mono">{formatUSD(sum * CREDIT_RATE, locale)}</td>
+      </tr></tfoot>
+    )}
+  </table>
+</div>
+<style>
+  .li table { min-width: 0; }
+  .li .num { text-align: end; white-space: nowrap; }
+  .li tfoot th, .li tfoot td { color: var(--gold-light); border-top: 1px solid var(--line-strong); font-weight: 600; }
+  .li caption { text-align: start; font-family: var(--font-display); font-weight: 600; padding-bottom: var(--s-13); }
+</style>

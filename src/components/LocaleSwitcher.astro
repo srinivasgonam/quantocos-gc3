@@ -1,0 +1,82 @@
+---
+/**
+ * Region & language selector. Lists only locales built in this deployment
+ * (approved locales in production; all locales in preview builds) and links to
+ * the equivalent page in each. No IP redirects, and no preference is stored
+ * (the published privacy policy limits browser storage to the reduced-motion setting).
+ */
+import Icon from './Icon.astro';
+import { BUILT_LOCALES, getLocale, isPublished } from '../i18n/locales';
+import { equivalents } from '../i18n/routes';
+import { useT } from '../i18n';
+
+interface Props { locale: string; pageId: string; variant?: 'popover' | 'inline' }
+const { locale, pageId, variant = 'popover' } = Astro.props;
+const t = useT(locale);
+const cur = getLocale(locale);
+const list = equivalents(pageId === '404' ? 'home' : pageId);
+const id = `locale-${variant}`;
+const onlyOne = BUILT_LOCALES.length === 1;
+---
+<div class:list={['loc', `loc--${variant}`]} data-locale-switch>
+  {variant === 'popover' && (
+    <button class="loc__btn" type="button" aria-expanded="false" aria-controls={id} data-locale-trigger>
+      <Icon name="globe" />
+      <span class="loc__code">{cur.code}</span>
+      <span class="visually-hidden">{t('locale.button')}</span>
+    </button>
+  )}
+  <div class:list={['loc__panel', variant === 'popover' && 'glass']} id={id} hidden={variant === 'popover'} data-locale-panel>
+    <p class="loc__heading" id={`${id}-h`}>{t('locale.heading')}</p>
+    <ul role="list" aria-labelledby={`${id}-h`}>
+      {list.map(({ locale: l, href }) => (
+        <li>
+          <a href={href} lang={l.code} hreflang={l.code} aria-current={l.code === cur.code ? 'true' : undefined} class="loc__link">
+            <span class="loc__lang">{l.language}</span>
+            <span class="loc__region">{l.region}</span>
+            {l.code === cur.code && <span class="loc__tag">{t('locale.current')}</span>}
+            {!isPublished(l) && <span class="loc__tag loc__tag--preview">{t('locale.previewTag')} · {l.status}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+    {onlyOne && <p class="loc__note">{t('locale.more')}</p>}
+    {!onlyOne && <p class="loc__note">{t('price.currencyNote')}</p>}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-locale-switch]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('[data-locale-trigger]');
+    const panel = root.querySelector<HTMLElement>('[data-locale-panel]');
+    if (!btn || !panel) return;
+    const set = (open: boolean, focusBack = false) => {
+      btn.setAttribute('aria-expanded', String(open)); panel.hidden = !open;
+      if (open) panel.querySelector<HTMLElement>('a')?.focus();
+      else if (focusBack) btn.focus();
+    };
+    btn.addEventListener('click', () => set(Boolean(panel.hidden)));
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); set(false, true); } });
+    document.addEventListener('click', (e) => { if (!panel.hidden && !root.contains(e.target as Node)) set(false); });
+    root.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node | null; if (!panel.hidden && to && !root.contains(to)) set(false); });
+  });
+</script>
+
+<style>
+  .loc { position: relative; }
+  .loc__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 0.75rem; border-radius: var(--r-pill); border: 1px solid var(--line-strong); color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-xs); white-space: nowrap; }
+  .loc__btn:hover, .loc__btn[aria-expanded='true'] { color: var(--soma); border-color: var(--line-ui); }
+  .loc__btn :global(.icon) { inline-size: 17px; block-size: 17px; }
+  .loc--popover .loc__panel { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); inline-size: min(320px, 86vw); padding: var(--s-21); background: var(--glass-fill-strong); z-index: var(--z-menu); }
+  .loc__heading { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--gold); margin-bottom: var(--s-13); }
+  .loc ul { list-style: none; padding: 0; display: grid; gap: var(--s-3); }
+  .loc__link { display: grid; grid-template-columns: 1fr auto; column-gap: var(--s-8); padding: var(--s-8) var(--s-13); border-radius: var(--r-8); text-decoration: none; min-height: 44px; }
+  .loc__link:hover { background: rgb(var(--soma-rgb) / 0.06); }
+  .loc__link[aria-current='true'] { box-shadow: inset 2px 0 0 var(--gold); }
+  [dir='rtl'] .loc__link[aria-current='true'] { box-shadow: inset -2px 0 0 var(--gold); }
+  .loc__lang { font-weight: 500; font-size: var(--fs-sm); }
+  .loc__region { grid-column: 1; font-size: var(--fs-xs); color: var(--text-subtle); }
+  .loc__tag { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--font-mono); font-size: 0.6875rem; color: var(--gold-light); }
+  .loc__tag--preview { color: var(--text-subtle); }
+  .loc__note { margin-top: var(--s-13); font-size: var(--fs-xs); color: var(--text-subtle); line-height: 1.5; }
+</style>

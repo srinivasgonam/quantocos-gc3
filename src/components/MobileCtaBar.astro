@@ -1,0 +1,35 @@
+---
+/** Dismissible mobile conversion bar. Appears after the first viewport; dismissal lasts for the page view only (nothing stored). */
+import Icon from './Icon.astro';
+import { href } from '../i18n/routes';
+import { useT } from '../i18n';
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = useT(locale);
+---
+<div class="mbar" data-mbar hidden>
+  <p class="mbar__text">{t('cta.mobileBar')}</p>
+  <a class="btn btn--gold btn--sm" href={href('book', locale)}>{t('cta.book')}</a>
+  <button type="button" class="mbar__close" data-mbar-close><Icon name="close" /><span class="visually-hidden">{t('cta.dismiss')}</span></button>
+</div>
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mbar]');
+  if (bar && window.matchMedia('(max-width: 759px)').matches) {
+    let dismissed = false;
+    const update = () => { if (!dismissed) bar.hidden = window.scrollY < window.innerHeight * 0.8; };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+    bar.querySelector('[data-mbar-close]')?.addEventListener('click', () => { dismissed = true; bar.hidden = true; });
+  }
+</script>
+<style>
+  .mbar { position: fixed; inset-inline: var(--s-8); bottom: var(--s-8); z-index: var(--z-bar); display: flex; align-items: center; gap: var(--s-8); padding: var(--s-8); padding-inline-start: var(--s-13); border-radius: var(--r-pill); background: var(--glass-fill-strong); border: 1px solid var(--glass-border); box-shadow: var(--edge-shadow); }
+  .mbar[hidden] { display: none; }
+  @supports (backdrop-filter: blur(1px)) { .mbar { backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); } }
+  .mbar__text { flex: 1; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.3; }
+  .mbar__close { inline-size: 40px; block-size: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--text-muted); flex: none; }
+  .mbar__close :global(.icon) { inline-size: 18px; block-size: 18px; }
+  @media (min-width: 760px) { .mbar { display: none !important; } }
+  /* Reserve space for the fixed bar so it never covers the last footer line. */
+  @media (max-width: 759px) { :global(body) { padding-bottom: calc(89px + var(--s-8)); } }
+</style>

@@ -1,0 +1,122 @@
+---
+/**
+ * Device mockups of real catalogue deliverables, drawn in HTML/CSS (no photos).
+ * Content is abstract (bars, blocks, swatches): it shows the *kind* of thing a pod
+ * ships without pretending to be a client's work. Decorative: aria-hidden.
+ *   laptop → Landing page · phone → Social carousel · spread → Brand guidelines
+ */
+interface Props { variant: 'laptop' | 'phone' | 'spread'; label: string }
+const { variant, label } = Astro.props;
+---
+<div class:list={['dm', `dm--${variant}`]} aria-hidden="true">
+  {variant === 'laptop' && (
+    <div class="lap">
+      <div class="lap__screen">
+        <div class="lp">
+          <div class="lp__nav"><span class="lp__logo"></span><span class="lp__links"><i></i><i></i><i></i></span><span class="lp__cta"></span></div>
+          <div class="lp__hero">
+            <div class="lp__copy"><span class="t t--xl"></span><span class="t t--xl t--70"></span><span class="t t--sm"></span><span class="t t--sm t--60"></span><span class="lp__btn"></span></div>
+            <div class="lp__img"><span class="lp__orb"></span></div>
+          </div>
+          <div class="lp__row"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="lap__base"></div>
+    </div>
+  )}
+  {variant === 'phone' && (
+    <div class="ph-wrap">
+      <div class="ph ph--back"><div class="ph__screen"><div class="post post--b"></div></div></div>
+      <div class="ph">
+        <div class="ph__screen">
+          <div class="ph__bar"><span class="ph__av"></span><span class="t t--xs"></span></div>
+          <div class="post">
+            <span class="post__k">01 / 05</span>
+            <span class="post__t"></span><span class="post__t post__t--s"></span>
+            <span class="post__ring"></span>
+          </div>
+          <div class="ph__dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          <div class="ph__meta"><span class="t t--xs"></span><span class="t t--xs t--60"></span></div>
+        </div>
+      </div>
+    </div>
+  )}
+  {variant === 'spread' && (
+    <div class="bk">
+      <div class="bk__page bk__page--l">
+        <span class="bk__k">02 — Colour</span>
+        <span class="t t--md"></span><span class="t t--sm"></span><span class="t t--sm t--70"></span>
+        <div class="bk__sw"><i style="--c:var(--void)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold-light)"></i><i style="--c:var(--soma)"></i></div>
+      </div>
+      <div class="bk__page bk__page--r">
+        <span class="bk__mark"></span>
+        <span class="bk__k">Aa — Type</span>
+        <span class="bk__aa">Aa</span>
+        <span class="t t--sm"></span><span class="t t--sm t--60"></span>
+      </div>
+    </div>
+  )}
+  <span class="dm__label">{label}</span>
+</div>
+
+<style>
+  .dm { position: relative; inline-size: 100%; block-size: 100%; display: grid; place-items: center; }
+  .dm__label { position: absolute; inset-inline-start: 14px; bottom: 12px; font: 500 0.6875rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+    color: rgb(243 239 230 / .72); padding: 4px 9px; border-radius: 999px; background: rgb(5 6 10 / .55); border: 1px solid rgb(243 239 230 / .12); }
+  /* text bars */
+  .t { display: block; block-size: 6px; border-radius: 3px; background: rgb(243 239 230 / .22); inline-size: 100%; }
+  .t--xl { block-size: 11px; background: rgb(243 239 230 / .85); }
+  .t--md { block-size: 9px; background: rgb(243 239 230 / .8); inline-size: 70%; }
+  .t--sm { block-size: 5px; } .t--xs { block-size: 4px; inline-size: 50%; }
+  .t--70 { inline-size: 70%; } .t--60 { inline-size: 60%; }
+
+  .dm > :first-child { transition: transform var(--t-slow) var(--ease-out); }
+  :global(.ecard:hover) .dm > :first-child { transform: translateY(-4px) scale(1.02); }
+
+  /* ---- Laptop / landing page ---- */
+  .lap { inline-size: 78%; filter: drop-shadow(0 24px 30px rgb(0 0 0 / .55)); }
+  .lap__screen { aspect-ratio: 16 / 10; border-radius: 10px 10px 2px 2px; padding: 6px; background: #1b1e29; border: 1px solid rgb(243 239 230 / .14); }
+  .lap__base { block-size: 9px; margin-inline: -7%; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, #2a2d39, #14161f); border-top: 1px solid rgb(243 239 230 / .2); }
+  .lp { block-size: 100%; border-radius: 4px; overflow: hidden; background: linear-gradient(160deg, #0d0f17, #07080d); display: grid; grid-template-rows: auto 1fr auto; padding: 7% 7% 6%; gap: 7%; }
+  .lp__nav { display: flex; align-items: center; gap: 8px; }
+  .lp__logo { inline-size: 12px; block-size: 12px; border-radius: 50%; border: 2px solid var(--gold); }
+  .lp__links { display: flex; gap: 6px; flex: 1; } .lp__links i { block-size: 4px; inline-size: 18px; border-radius: 2px; background: rgb(243 239 230 / .25); }
+  .lp__cta { inline-size: 30px; block-size: 9px; border-radius: 5px; background: var(--gold-metal); }
+  .lp__hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8%; align-items: center; }
+  .lp__copy { display: grid; gap: 7px; }
+  .lp__btn { inline-size: 46%; block-size: 12px; border-radius: 6px; background: var(--gold-metal); margin-top: 4px; }
+  .lp__img { aspect-ratio: 1; border-radius: 8px; background: radial-gradient(circle at 40% 40%, #2b2414, #0b0c12 70%); border: 1px solid rgb(var(--gold-rgb) / .3); display: grid; place-items: center; }
+  .lp__orb { inline-size: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3e1b3, var(--gold) 45%, #6b4f1a); box-shadow: 0 0 24px rgb(var(--gold-rgb) / .45); }
+  .lp__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .lp__row span { block-size: 16px; border-radius: 4px; background: rgb(243 239 230 / .06); border: 1px solid rgb(243 239 230 / .08); }
+
+  /* ---- Phone / social carousel ---- */
+  .ph-wrap { position: relative; block-size: 84%; aspect-ratio: 0.9; display: grid; place-items: center; }
+  .ph { position: relative; z-index: 1; block-size: 100%; aspect-ratio: 9 / 18.5; border-radius: 22px; padding: 6px; background: #1b1e29; border: 1px solid rgb(243 239 230 / .16); filter: drop-shadow(0 24px 30px rgb(0 0 0 / .55)); }
+  .ph--back { position: absolute; z-index: 0; transform: translateX(46%) rotate(8deg) scale(.9); opacity: .55; }
+  .ph__screen { block-size: 100%; border-radius: 17px; overflow: hidden; background: #08090e; display: grid; grid-template-rows: auto auto auto 1fr; gap: 8px; padding: 12px 9px; }
+  .ph__bar { display: flex; align-items: center; gap: 6px; } .ph__av { inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--gold-metal); flex: none; }
+  .post { position: relative; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; padding: 12px 10px; display: grid; align-content: start; gap: 6px;
+    background: radial-gradient(120% 80% at 100% 100%, #3a2c12, #0d0f17 60%); border: 1px solid rgb(var(--gold-rgb) / .25); }
+  .post--b { background: radial-gradient(120% 80% at 0% 100%, #1d2440, #0d0f17 60%); block-size: 60%; margin-top: 30%; }
+  .post__k { font: 500 7px var(--font-mono); color: var(--gold-light); letter-spacing: .08em; }
+  .post__t { block-size: 9px; border-radius: 3px; background: rgb(243 239 230 / .9); } .post__t--s { inline-size: 64%; }
+  .post__ring { position: absolute; inset-inline-end: -18%; bottom: -14%; inline-size: 70%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgb(var(--gold-rgb) / .7); box-shadow: inset 0 0 0 10px rgb(var(--gold-rgb) / .08); }
+  .ph__dots { display: flex; justify-content: center; gap: 4px; } .ph__dots i { inline-size: 4px; block-size: 4px; border-radius: 50%; background: rgb(243 239 230 / .25); } .ph__dots .on { background: var(--gold); inline-size: 10px; border-radius: 2px; }
+  .ph__meta { display: grid; gap: 5px; align-content: start; }
+
+  /* ---- Open book / brand guidelines spread ---- */
+  .bk { inline-size: 82%; aspect-ratio: 1.6; display: grid; grid-template-columns: 1fr 1fr; transform: perspective(900px) rotateX(16deg); filter: drop-shadow(0 26px 30px rgb(0 0 0 / .6)); }
+  .bk__page { position: relative; padding: 9% 9% 8%; display: grid; align-content: start; gap: 7px; }
+  .bk__page--l { background: linear-gradient(90deg, #ece6d9, #f6f2ea 88%, #d9d1c1); border-radius: 6px 0 0 6px; }
+  .bk__page--r { background: linear-gradient(90deg, #cfc6b5, #14161f 6%, #0d0f17); border-radius: 0 6px 6px 0; }
+  .bk__page--l .t { background: rgb(11 13 20 / .2); } .bk__page--l .t--md { background: rgb(11 13 20 / .82); }
+  .bk__k { font: 500 7px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #7d5e22; }
+  .bk__page--r .bk__k { color: var(--gold-light); }
+  .bk__sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; } .bk__sw i { aspect-ratio: 1; border-radius: 3px; background: var(--c); border: 1px solid rgb(11 13 20 / .15); }
+  .bk__aa { font: 400 clamp(1.6rem, 3.4vw, 2.6rem)/1 var(--font-display); letter-spacing: -0.03em; background: var(--gold-metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bk__mark { position: absolute; inset-inline-end: 10%; top: 10%; inline-size: 16px; block-size: 16px; border-radius: 50%; border: 2px solid transparent; background: conic-gradient(from 210deg, var(--spec-1), var(--spec-3), var(--spec-5), var(--spec-7), var(--spec-1)) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+
+  @media (prefers-reduced-motion: reduce) { .dm > :first-child { transition: none; } :global(.ecard:hover) .dm > :first-child { transform: none; } }
+  @media (forced-colors: active) { .dm { forced-color-adjust: none; } }
+</style>

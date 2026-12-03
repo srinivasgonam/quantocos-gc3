@@ -1,0 +1,59 @@
+---
+/** Pod vs agency vs freelancer vs in-house. */
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import CompareTable from '../components/CompareTable.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import Photo from '../components/Photo.astro';
+import { PHOTOS } from '../data/photos';
+import { href } from '../i18n/routes';
+import { useT } from '../i18n';
+import type { ContentPack } from '../content';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const t = useT(locale);
+const w = pack.why;
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={w.eyebrow} title={w.title} intro={w.intro}>
+  <div slot="art"><PageArt variant="outcomes" uid="why-hero" /></div>
+</PageHero>
+
+<section class="section section--tight" aria-label={w.eyebrow}><div class="container"><div class="rpanel rpanel--tight"><Blocks kind="stats" stats={w.stats} /></div></div></section>
+
+<section class="section" id="compare" aria-labelledby="c-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{w.compare.eyebrow}</p><h2 id="c-h">{w.compare.title}</h2><p>{w.compare.text}</p></div>
+    <div class="rpanel"><CompareTable caption={w.compare.caption} columns={w.compare.columns} rows={w.compare.rows} focusLabel={w.compare.focusLabel} allLabel={t('misc.allTerms')} /></div>
+  </div>
+</section>
+
+<section class="section section--band" aria-labelledby="e-h">
+  <div class="container phi-grid">
+    <div class="stack" data-reveal>
+      <p class="eyebrow">{w.economics.eyebrow}</p>
+      <h2 id="e-h">{w.economics.title}</h2>
+      <p class="lead">{w.economics.text}</p>
+      <div class="cluster mt-13"><a class="btn btn--ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a></div>
+    </div>
+    <div class="panel spec-edge pad" data-reveal><Blocks kind="checks" list={w.economics.list} /></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="k-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{w.conditions.eyebrow}</p><h2 id="k-h">{w.conditions.title}</h2></div>
+    <figure class="block-photo" data-reveal><Photo photo={PHOTOS.rightBuy} sizes="(min-width: 860px) 800px, 100vw" /></figure>
+    <Blocks kind="tagged" items={w.conditions.items} />
+  </div>
+</section>
+
+<Faq locale={locale} title={w.faq.title} intro={w.faq.intro} items={w.faq.items} />
+<CtaBand locale={locale} title={w.cta.title} text={w.cta.text} />
+<style>
+  .section--tight { padding-block: 0 var(--s-34); }
+  .pad { padding: var(--s-34); align-self: center; }
+  .block-photo { margin: 0 0 var(--s-34); max-inline-size: 50rem; overflow: hidden; border-radius: var(--r-13); border: 1px solid rgb(var(--soma-rgb) / 0.08); background: var(--void-2); }
+</style>

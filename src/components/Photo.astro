@@ -1,0 +1,27 @@
+---
+/**
+ * Self-hosted Unsplash photo (see src/data/photos.ts). Large + 768px WebP via srcset.
+ * `eager` marks the first visible image on a page (eager + high fetch priority); everything else lazy-loads.
+ * The only treatment allowed on these photos is the shared colour filter below (no retouching).
+ */
+import type { Photo } from '../data/photos';
+interface Props { photo: Photo; sizes: string; eager?: boolean; class?: string }
+const { photo, sizes, eager = false, class: cls } = Astro.props;
+const src = `/images/${photo.file}.webp`;
+---
+<img
+  class:list={['photo', cls]}
+  src={src}
+  srcset={`/images/${photo.file}-768.webp 768w, ${src} ${photo.w}w`}
+  sizes={sizes}
+  width={photo.w}
+  height={photo.h}
+  alt={photo.alt}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  decoding={eager ? 'auto' : 'async'}
+  style={photo.pos ? `object-position: ${photo.pos}` : undefined}
+/>
+<style>
+  .photo { inline-size: 100%; block-size: auto; filter: brightness(0.9) saturate(0.9); }
+</style>

@@ -1,0 +1,47 @@
+---
+/**
+ * Simple plan comparison (pricing layout). Re-presents figures that already exist in
+ * src/data/commercial.ts: no new numbers, labels are existing UI strings.
+ */
+import { PODS, TRACK_ORDER, CREDIT_RATE } from '../../data/commercial';
+import { useT, formatUSD, formatNumber } from '../../i18n';
+interface Props { locale: string; caption: string }
+const { locale, caption } = Astro.props;
+const t = useT(locale);
+---
+<div class="pcmp" role="region" aria-label={caption} tabindex="0">
+  <table>
+    <caption class="visually-hidden">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{t('misc.track')}</th>
+        <th scope="col">{t('misc.credits')}</th>
+        <th scope="col">{t('misc.value')}</th>
+        <th scope="col">{t('price.perCredit')}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {TRACK_ORDER.map((tr) => {
+        const p = PODS[tr];
+        return (
+          <tr>
+            <th scope="row">{p.name}</th>
+            {p.published
+              ? <><td class="mono">{formatNumber(p.credits!, locale)}</td><td class="mono">{formatUSD(p.monthly!, locale)} {t('price.perMonth')}</td><td class="mono">{formatUSD(CREDIT_RATE, locale)}</td></>
+              : <td colspan="3" class="subtle">{t('price.scoped')}</td>}
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+<style>
+  .pcmp { margin-top: var(--s-55); overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-21); }
+  .pcmp:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  table { inline-size: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th, td { text-align: start; padding: var(--s-13) var(--s-21); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  thead th { font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-subtle); font-weight: 500; }
+  tbody th { font-weight: 600; color: var(--soma); }
+  td.mono { font-family: var(--font-mono); }
+</style>

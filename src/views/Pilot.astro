@@ -1,0 +1,60 @@
+---
+/** Pilot Sprint — $1,500, 60 credits, 14 days. */
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import GateStepper from '../components/GateStepper.astro';
+import LineItems from '../components/LineItems.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import { useT } from '../i18n';
+import type { ContentPack } from '../content';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const t = useT(locale);
+const p = pack.pilot;
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={p.eyebrow} title={p.title} intro={p.intro} secondary={{ page: 'pricing', label: 'cta.pricing' }}>
+  <div slot="art"><PageArt variant="point" uid="pilot-hero" /></div>
+</PageHero>
+
+<section class="section section--tight" aria-label={p.eyebrow}><div class="container"><Blocks kind="stats" stats={p.facts} /></div></section>
+
+<section class="section section--band" aria-labelledby="t-h">
+  <div class="container phi-grid">
+    <div class="section-head" data-reveal><p class="eyebrow">{p.terms.eyebrow}</p><h2 id="t-h">{p.terms.title}</h2></div>
+    <div class="panel spec-edge pad" data-reveal><Blocks kind="checks" list={p.terms.list} /></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="w-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{p.whyHead.eyebrow}</p><h2 id="w-h">{p.whyHead.title}</h2></div>
+    <Blocks kind="numbered" items={p.why} />
+  </div>
+</section>
+
+<section class="section section--band" aria-labelledby="f-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{p.flowHead.eyebrow}</p><h2 id="f-h">{p.flowHead.title}</h2><p>{p.flowHead.text}</p></div>
+    <GateStepper locale={locale} uid="pilot-gates" />
+  </div>
+</section>
+
+<section class="section" aria-labelledby="e-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{p.examplesHead.eyebrow} · {t('sec.illustrative')}</p><h2 id="e-h">{p.examplesHead.title}</h2><p>{p.examplesHead.text}</p></div>
+    <div class="grid grid--3 sets">
+      {p.exampleSets.map((s) => <div class="panel set" data-reveal><LineItems locale={locale} items={s.items} caption={s.title} captionVisible total /></div>)}
+    </div>
+  </div>
+</section>
+
+<Faq locale={locale} title={p.faq.title} intro={p.faq.intro} items={p.faq.items} />
+<CtaBand locale={locale} title={p.cta.title} text={p.cta.text} secondary={{ page: 'calculator', label: 'cta.calculator' }} />
+<style>
+  .section--tight { padding-block: 0 var(--s-34); }
+  .pad { padding: var(--s-34); align-self: center; }
+  .set { padding: var(--s-21); }
+  .sets :global(table) { font-size: var(--fs-sm); }
+</style>

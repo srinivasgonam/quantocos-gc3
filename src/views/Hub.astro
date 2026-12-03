@@ -1,0 +1,209 @@
+---
+/** Overview hubs: capabilities, solutions, industries. */
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PodCards from '../components/PodCards.astro';
+import GateStepper from '../components/GateStepper.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import CapGlyph from '../components/geometry/CapGlyph.astro';
+import TabPanels from '../components/layout/TabPanels.astro';
+import AltRow from '../components/layout/AltRow.astro';
+import { PODS, TRACK_ORDER, type TrackId } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, formatUSD } from '../i18n';
+import type { ContentPack } from '../content';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const t = useT(locale);
+const name = (tr: TrackId) => PODS[tr].name.replace(' Pod', '');
+const labels = Object.fromEntries(TRACK_ORDER.map((tr) => [tr, name(tr)]));
+
+const caps = pack.capabilitiesHub, sols = pack.solutionsHub, inds = pack.industriesHub;
+const hub = pageId === 'capabilities' ? caps : pageId === 'solutions' ? sols : inds;
+const art = pageId === 'capabilities' ? 'pod' : pageId === 'solutions' ? 'outcomes' : 'sectors';
+type Card = { page: string; title: string; text: string; tracks: TrackId[] };
+const cards: Card[] = pageId === 'capabilities'
+  ? caps.cards.map((c) => ({ ...c, tracks: [c.track as TrackId] }))
+  : (hub as typeof sols).cards.map((c) => ({ ...c, tracks: c.tracks as TrackId[] }));
+const head = pageId === 'capabilities' ? caps.tracksHead : (hub as typeof sols).head;
+const openKey = pageId === 'capabilities' ? 'cta.openTrack' : pageId === 'solutions' ? 'cta.openSolution' : 'cta.openSector';
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={hub.eyebrow} title={hub.title} intro={hub.intro}>
+  <div slot="art"><PageArt variant={art} labels={labels} uid={'hub-' + pageId} /></div>
+  {pageId === 'capabilities' && <div slot="mark"><PageArt variant="pod" labels={labels} uid="hub-mark" /></div>}
+</PageHero>
+
+<section class="section section--tight hub-stats" aria-label={hub.eyebrow}>
+  <div class="container"><Blocks kind="stats" stats={hub.stats} /></div>
+</section>
+
+<section class="section" id="overview" aria-labelledby="hub-cards-h">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">{head.eyebrow}</p>
+      <h2 id="hub-cards-h">{head.title}</h2>
+      <p>{head.text}</p>
+    </div>
+    {pageId === 'industries' ? (
+      <ul class="hub-rows" role="list">
+        {cards.map((c, i) => (
+          <li data-reveal>
+            <AltRow flip={i % 2 === 1}>
+              <div slot="media" class="hub-rows__art" aria-hidden="true"><CapGlyph track={c.tracks[0]} size={144} /></div>
+              <span class="card__index mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="hub-rows__title">{c.title}</h3>
+              <p class="muted">{c.text}</p>
+              <span class="hub-card__tracks">{c.tracks.map((tr, j) => <span class:list={['chip', j === 0 && 'chip--gold']}>{name(tr)}</span>)}</span>
+              <a class="hub-rows__go" href={href(c.page, locale)}>{t(openKey)}<span class="visually-hidden">: {c.title}</span><Icon name="arrow" /></a>
+            </AltRow>
+          </li>
+        ))}
+      </ul>
+    ) : (
+    <ul class:list={['grid', pageId === 'capabilities' ? 'grid--3' : 'grid--2', 'hub-cards']} role="list">
+      {cards.map((c, i) => {
+        const lead = c.tracks[0];
+        const pod = PODS[lead];
+        return (
+          <li data-reveal data-theme={pageId === 'capabilities' ? lead : undefined}>
+            <a class="card card-link panel hub-card" href={href(c.page, locale)}>
+              <span class="hub-card__top">
+                <CapGlyph track={lead} size={55} />
+                <span class="card__index mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              </span>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+              <span class="hub-card__meta">
+                {pageId === 'capabilities'
+                  ? (pod.published ? <span class="mono gold">{formatUSD(pod.monthly!, locale)} {t('price.perMonth')} · {pod.credits} {t('price.credits')}</span> : <span class="mono subtle">{t('price.scoped')}</span>)
+                  : <span class="hub-card__tracks">{c.tracks.map((tr, j) => <span class:list={['chip', j === 0 && 'chip--gold']}>{name(tr)}</span>)}</span>}
+              </span>
+              <span class="hub-card__go">{t(openKey)}<Icon name="arrow" /></span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    )}
+  </div>
+</section>
+
+{pageId === 'capabilities' && (
+  <>
+    <section class="section section--band" aria-labelledby="model-h">
+      <div class="container phi-grid">
+        <div class="stack" data-reveal>
+          <p class="eyebrow">{caps.model.eyebrow}</p>
+          <h2 id="model-h">{caps.model.title}</h2>
+          <p class="lead">{caps.model.text}</p>
+          <h3 class="mt-13">{caps.model.subTitle}</h3>
+          <p class="muted">{caps.model.subText}</p>
+        </div>
+        <div class="panel spec-edge hub-panel" data-reveal><Blocks kind="checks" list={caps.model.list} /></div>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="pods-h">
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{pack.pricing.podsHead.eyebrow}</p><h2 id="pods-h">{pack.pricing.podsHead.title}</h2><p>{pack.pricing.podsHead.text}</p></div>
+        <PodCards locale={locale} text={pack.pricing.podText} />
+      </div>
+    </section>
+    <section class="section section--band" aria-labelledby="shared-h">
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{caps.shared.eyebrow}</p><h2 id="shared-h">{caps.shared.title}</h2></div>
+        <Blocks kind="tagged" items={caps.shared.items} />
+      </div>
+    </section>
+    <section class="section" aria-labelledby="month-h">
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{caps.month.eyebrow}</p><h2 id="month-h">{caps.month.title}</h2><p>{caps.month.text}</p></div>
+        <GateStepper locale={locale} uid="hub-gates" details={caps.month.items} />
+      </div>
+    </section>
+  </>
+)}
+
+{pageId === 'solutions' && (
+  <TabPanels uid="tabs-solutions" label={hub.eyebrow} tabs={[{ id: 'scoping', label: sols.scoping.eyebrow }, { id: 'credits', label: sols.credits.eyebrow }, { id: 'shared', label: sols.shared.eyebrow }]}>
+    <section class="section" id="scoping" aria-labelledby="scope-h" data-tab-panel>
+      <div class="container phi-grid">
+        <div class="stack" data-reveal>
+          <p class="eyebrow">{sols.scoping.eyebrow}</p>
+          <h2 id="scope-h">{sols.scoping.title}</h2>
+          <p class="lead">{sols.scoping.text}</p>
+          <div class="cluster mt-13"><a class="btn btn--ghost" href={href('custom-pod', locale)}>{t('cta.customPod')}<Icon name="arrow" /></a></div>
+        </div>
+        <div class="panel spec-edge hub-panel" data-reveal><Blocks kind="checks" list={sols.scoping.list} /></div>
+      </div>
+    </section>
+    <section class="section" id="credits" aria-labelledby="credits-h" data-tab-panel>
+      <div class="container phi-grid phi-grid--rev">
+        <div class="panel hub-panel" data-reveal><Blocks kind="checks" list={sols.credits.list} /></div>
+        <div class="stack" data-reveal>
+          <p class="eyebrow">{sols.credits.eyebrow}</p>
+          <h2 id="credits-h">{sols.credits.title}</h2>
+          <p class="lead">{sols.credits.text}</p>
+          <div class="cluster mt-13"><a class="btn btn--ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="shared" aria-labelledby="shared-h" data-tab-panel>
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{sols.shared.eyebrow}</p><h2 id="shared-h">{sols.shared.title}</h2></div>
+        <Blocks kind="tagged" items={sols.shared.items} />
+      </div>
+    </section>
+  </TabPanels>
+)}
+
+{pageId === 'industries' && (
+  <>
+    <section class="section section--band" aria-labelledby="who-h">
+      <div class="container phi-grid">
+        <div class="stack" data-reveal>
+          <p class="eyebrow">{inds.who.eyebrow}</p>
+          <h2 id="who-h">{inds.who.title}</h2>
+          <p class="lead">{inds.who.text}</p>
+        </div>
+        <div class="panel spec-edge hub-panel" data-reveal><Blocks kind="checks" list={inds.who.list} /></div>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="cond-h">
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{inds.conditions.eyebrow}</p><h2 id="cond-h">{inds.conditions.title}</h2><p>{inds.conditions.text}</p></div>
+        <Blocks kind="numbered" items={inds.conditions.items} cols={4} />
+      </div>
+    </section>
+    <section class="section section--band" aria-labelledby="out-h">
+      <div class="container">
+        <div class="section-head" data-reveal><p class="eyebrow">{inds.outside.eyebrow}</p><h2 id="out-h">{inds.outside.title}</h2></div>
+        <Blocks kind="numbered" items={inds.outside.items} cols={2} />
+      </div>
+    </section>
+  </>
+)}
+
+<Faq locale={locale} title={hub.faq.title} intro={hub.faq.intro} items={hub.faq.items} />
+<CtaBand locale={locale} title={hub.cta.title} text={hub.cta.text} secondary={pageId === 'capabilities' ? { page: 'pricing', label: 'cta.pricing' } : { page: 'pilot', label: 'cta.pilot' }} />
+
+<style>
+  .hub-card { display: grid; gap: var(--s-13); align-content: start; height: 100%; padding: var(--s-34); }
+  .hub-card__top { display: flex; justify-content: space-between; align-items: start; }
+  .hub-card p { color: var(--text-muted); }
+  .hub-card__meta { font-size: var(--fs-sm); }
+  .hub-card__tracks { display: flex; flex-wrap: wrap; gap: var(--s-8); }
+  .hub-card__go { display: inline-flex; align-items: center; gap: var(--s-8); color: var(--gold-light); font-weight: 500; font-size: var(--fs-sm); margin-top: auto; padding-top: var(--s-8); }
+  .hub-card:hover .hub-card__go :global(.icon) { transform: translateX(3px); }
+  .hub-panel { padding: var(--s-34); align-self: center; }
+  .section--tight { padding-block: 0 var(--s-34); }
+  /* Industries hub: sectors as alternating rows (geometry media, no extra photos). */
+  .hub-rows { list-style: none; padding: 0; display: grid; gap: var(--s-89); }
+  .hub-rows__art { display: grid; place-items: center; inline-size: 100%; block-size: 100%; }
+  .hub-rows__art :global(svg) { inline-size: 144px; block-size: 144px; }
+  .hub-rows__title { font-size: var(--fs-2xl); max-width: 20ch; }
+  .hub-rows__go { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; color: var(--gold-light); font-weight: 600; font-size: var(--fs-sm); text-decoration: none; }
+  .hub-rows__go:hover { text-decoration: underline; }
+</style>

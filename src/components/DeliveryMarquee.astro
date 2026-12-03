@@ -1,0 +1,135 @@
+---
+/**
+ * Delivery marquee (home, under the hero). A slow, endless strip of what a pod
+ * actually ships — every label comes from the published catalogue in
+ * data/commercial.ts (no client names or logos: see Trust "No invented results").
+ *
+ * Motion: CSS-only infinite translate of two identical tracks (seamless loop).
+ * Pauses on hover/focus and via the pause button (WCAG 2.2.2). Under
+ * prefers-reduced-motion it renders as a static, wrapped list.
+ */
+import CapGlyph from './geometry/CapGlyph.astro';
+import { CATALOGUE, REMAU_DELIVERABLES, TRACK_ORDER, type TrackId } from '../data/commercial';
+import { useT } from '../i18n';
+interface Props { locale: string; uid?: string }
+const { locale, uid = 'delivers' } = Astro.props;
+const t = useT(locale);
+
+// Short display labels for catalogue items (ids must exist in CATALOGUE).
+const PICKS: Record<string, string> = {
+  'brand-guidelines': 'Brand guidelines',
+  'monthly-social-pack': 'Monthly social packs',
+  'explainer-video': 'Explainer videos',
+  'landing-page': 'Landing pages',
+  'seo-article': 'SEO articles',
+  'technical-seo-audit': 'Technical SEO audits',
+  'messaging-framework': 'Messaging frameworks',
+  'brand-strategy': 'Brand strategy & positioning',
+  'market-research': 'Market research',
+  '3d-render-set': '3D product renders',
+  'social-ar-filter': 'Social AR filters',
+  'webar-experience': 'WebAR experiences',
+  'standard-workflow': 'Workflow automation',
+  'automation-discovery': 'Automation audits',
+};
+const byTrack = new Map<TrackId, string[]>(TRACK_ORDER.map((tr) => [tr, []]));
+for (const item of CATALOGUE) if (PICKS[item.id]) byTrack.get(item.track)!.push(PICKS[item.id]);
+byTrack.set('remau', REMAU_DELIVERABLES.slice(0, 3));
+
+// Round-robin across tracks so neighbouring items come from different pods.
+const items: { track: TrackId; label: string }[] = [];
+const longest = Math.max(...[...byTrack.values()].map((l) => l.length));
+for (let i = 0; i < longest; i++) for (const tr of TRACK_ORDER) { const l = byTrack.get(tr)![i]; if (l) items.push({ track: tr, label: l }); }
+---
+<section class="dm-band" aria-labelledby={`${uid}-h`}>
+  <div class="container dm-head">
+    <h2 id={`${uid}-h`} class="dm-title">{t('marquee.title')}</h2>
+    <button type="button" class="dm-toggle" aria-pressed="false" data-dm-toggle>
+      <span class="dm-toggle__pause">{t('marquee.pause')}</span><span class="dm-toggle__play">{t('marquee.play')}</span>
+    </button>
+  </div>
+  <div class="dm" data-dm>
+    {[0, 1].map((copy) => (
+      <ul class="dm-track" role={copy ? undefined : 'list'} aria-hidden={copy ? 'true' : undefined}>
+        {items.map((it) => (
+          <li class="dm-item"><CapGlyph track={it.track} size={30} class="dm-glyph" /><span>{it.label}</span></li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.dm-band').forEach((band) => {
+    const btn = band.querySelector<HTMLButtonElement>('[data-dm-toggle]');
+    const strip = band.querySelector<HTMLElement>('[data-dm]');
+    if (!btn || !strip) return;
+    btn.addEventListener('click', () => {
+      const paused = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(paused));
+      strip.classList.toggle('is-paused', paused);
+    });
+  });
+</script>
+
+<style>
+  .dm-band { padding-block: var(--s-21) 0; position: relative; }
+  .dm-head { display: flex; align-items: center; justify-content: center; gap: var(--s-21); margin-bottom: var(--s-34); position: relative; }
+  .dm-title {
+    font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--tracking-label);
+    text-transform: uppercase; color: var(--text-subtle); text-align: center;
+    display: flex; align-items: center; gap: var(--s-13);
+  }
+  .dm-title::before, .dm-title::after { content: ''; inline-size: var(--s-34); block-size: 1px; background: var(--line-strong); }
+  .dm-toggle {
+    position: absolute; inset-inline-end: 0; min-block-size: 32px; padding: 4px 12px; border-radius: var(--r-pill);
+    border: 1px solid var(--line); color: var(--text-subtle); font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: .06em;
+    transition: border-color var(--t-base), color var(--t-base);
+  }
+  .dm-toggle:hover { border-color: var(--line-ui); color: var(--soma); }
+  .dm-toggle:focus-visible { border-radius: var(--r-pill); }
+  .dm-toggle__play, .dm-toggle[aria-pressed='true'] .dm-toggle__pause { display: none; }
+  .dm-toggle[aria-pressed='true'] .dm-toggle__play { display: inline; }
+
+  /* The strip: two identical tracks slide together; when one has moved its own
+     width the other is exactly where it began, so the loop is seamless. */
+  .dm {
+    --dm-gap: clamp(var(--s-34), 4vw, var(--s-55));
+    --dm-speed: 70s;                       /* one full loop — calm, "moving slightly" */
+    display: flex; overflow: hidden; user-select: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .dm-track {
+    flex: none; display: flex; align-items: center; gap: var(--dm-gap); padding-inline-end: var(--dm-gap);
+    list-style: none; margin: 0; padding-block: var(--s-8);
+    animation: dm-scroll var(--dm-speed) linear infinite;
+  }
+  .dm:hover .dm-track, .dm:focus-within .dm-track, .dm.is-paused .dm-track { animation-play-state: paused; }
+  @keyframes dm-scroll { to { transform: translateX(-100%); } }
+  :global([dir='rtl']) .dm-track { animation-name: dm-scroll-rtl; }
+  @keyframes dm-scroll-rtl { to { transform: translateX(100%); } }
+
+  .dm-item {
+    display: inline-flex; align-items: center; gap: var(--s-13); white-space: nowrap;
+    font-family: var(--font-display); font-weight: 600; font-size: var(--fs-md); letter-spacing: -0.01em;
+    color: rgb(var(--soma-rgb) / .62);
+    transition: color var(--t-base);
+  }
+  .dm-item:hover { color: var(--soma); }
+  .dm-item :global(.dm-glyph) { color: rgb(var(--soma-rgb) / .5); flex: none; transition: color var(--t-base); }
+  .dm-item:hover :global(.dm-glyph) { color: var(--gold-light); }
+
+  @media (max-width: 680px) {
+    .dm-head { flex-direction: column; gap: var(--s-13); }
+    .dm-toggle { position: static; }
+    .dm-item { font-size: var(--fs-base); }
+  }
+
+  /* Reduced motion: no movement — one static, wrapped list. */
+  @media (prefers-reduced-motion: reduce) {
+    .dm { -webkit-mask-image: none; mask-image: none; justify-content: center; }
+    .dm-track { animation: none; flex-wrap: wrap; justify-content: center; padding-inline: var(--gutter); row-gap: var(--s-13); flex: 1; }
+    .dm-track[aria-hidden='true'], .dm-toggle { display: none; }
+  }
+</style>

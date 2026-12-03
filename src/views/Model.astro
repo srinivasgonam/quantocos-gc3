@@ -1,0 +1,86 @@
+---
+/** What GC³ is — the operating model. */
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import CapabilityTabs from '../components/CapabilityTabs.astro';
+import GateStepper from '../components/GateStepper.astro';
+import TabPanels from '../components/layout/TabPanels.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import Photo from '../components/Photo.astro';
+import { PHOTOS } from '../data/photos';
+import { href } from '../i18n/routes';
+import { useT } from '../i18n';
+import type { ContentPack } from '../content';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const t = useT(locale);
+const g = pack.gc3;
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={g.eyebrow} title={g.title} intro={g.intro} chips={g.chips} secondary={{ page: 'how', label: 'page.how' }}>
+  <div slot="art"><PageArt variant="spiral" uid="gc3-hero" /></div>
+</PageHero>
+
+<section class="section section--tight" aria-label={g.eyebrow}><div class="container"><div class="rpanel rpanel--tight"><Blocks kind="stats" stats={g.stats} /></div></div></section>
+
+<TabPanels uid="tabs-gc3" label={g.eyebrow} tabs={[{ id: "pod", label: g.pod.eyebrow }, { id: "tracks", label: g.tracksHead.eyebrow }, { id: "ledger", label: g.ledger.eyebrow }, { id: "not", label: g.not.eyebrow }]}>
+<section class="section" id="pod" aria-labelledby="pod-h" data-tab-panel>
+  <div class="container phi-grid">
+    <div class="stack" data-reveal>
+      <p class="eyebrow">{g.pod.eyebrow}</p>
+      <h2 id="pod-h">{g.pod.title}</h2>
+      <p class="lead">{g.pod.text}</p>
+      <Blocks kind="checks" list={g.pod.list} />
+      <figure class="block-photo"><Photo photo={PHOTOS.podStaffed} sizes="(min-width: 960px) 680px, 100vw" /></figure>
+    </div>
+    <div data-reveal><PageArt variant="pod" uid="gc3-pod" /></div>
+  </div>
+</section>
+
+<section class="section" id="tracks" aria-labelledby="tracks-h" data-tab-panel>
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{g.tracksHead.eyebrow}</p><h2 id="tracks-h">{g.tracksHead.title}</h2><p>{g.tracksHead.text}</p></div>
+    <CapabilityTabs locale={locale} caps={pack.capabilities} uid="gc3-caps" />
+  </div>
+</section>
+
+<section class="section" id="ledger" aria-labelledby="ledger-h" data-tab-panel>
+  <div class="container phi-grid phi-grid--rev">
+    <div data-reveal><PageArt variant="tiles" uid="gc3-tiles" /></div>
+    <div class="stack" data-reveal>
+      <p class="eyebrow">{g.ledger.eyebrow}</p>
+      <h2 id="ledger-h">{g.ledger.title}</h2>
+      <p class="lead">{g.ledger.text}</p>
+      <Blocks kind="checks" list={g.ledger.list} />
+      <div class="cluster mt-13">
+        <a class="btn btn--ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a>
+        <a class="btn btn--text" href={href('pricing', locale)}>{t('cta.pricing')}<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="not" aria-labelledby="not-h" data-tab-panel>
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{g.not.eyebrow}</p><h2 id="not-h">{g.not.title}</h2></div>
+    <Blocks kind="tagged" items={g.not.items} />
+  </div>
+</section>
+</TabPanels>
+
+<section class="section" aria-labelledby="gates-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{g.gatesHead.eyebrow}</p><h2 id="gates-h">{g.gatesHead.title}</h2><p>{g.gatesHead.text}</p></div>
+    <div class="rpanel"><GateStepper locale={locale} uid="gc3-gates" /></div>
+  </div>
+</section>
+
+
+<Faq locale={locale} title={g.faq.title} intro={g.faq.intro} items={g.faq.items} />
+<CtaBand locale={locale} title={g.cta.title} text={g.cta.text} secondary={{ page: 'pilot', label: 'cta.pilot' }} />
+<style>
+  .section--tight { padding-block: 0 var(--s-34); }
+  .block-photo { margin: var(--s-13) 0 0; overflow: hidden; border-radius: var(--r-13); border: 1px solid rgb(var(--soma-rgb) / 0.08); background: var(--void-2); }
+</style>

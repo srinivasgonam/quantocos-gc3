@@ -1,0 +1,246 @@
+---
+/**
+ * Inner-page hero. Primary CTA is always "Book a Discovery Call"; secondary is contextual.
+ *
+ * `variant` sets the composition per category (src/data/categories.ts, CATEGORY-THEMES.md).
+ * It defaults to the page's category, so views only pass it to override.
+ *   default    golden split: copy 61.8 / geometry or photo 38.2 (core pages; unchanged)
+ *   showcase   capabilities: photo bleeds to the end edge (61.8%) under a scrim; glyph watermark
+ *   split      solutions: headline start / intro end, wide rounded photo panel below
+ *   editorial  (spare) tall portrait photo on the start side, copy on the end side
+ *   panorama   industries: 21:9 banner, copy in a glass panel overlapping its bottom edge
+ *   blueprint  model: geometry-led on a construction grid; wide rounded photo panel below
+ *   compact    pricing: centred hero; wide rounded photo panel below (never a circle)
+ *   magazine   resources: text masthead; the view shows the photo as a featured card
+ *   statement  company: statement type; golden-rectangle mosaic (photo + geometry tiles)
+ * Photos come only from src/data/photos.ts; a variant that needs a photo falls back to
+ * `default` when the page has none.
+ */
+import Icon from './Icon.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Photo from './Photo.astro';
+import GoldenRect from './geometry/GoldenRect.astro';
+import { HERO_PHOTOS } from '../data/photos';
+import { heroVariantFor, type HeroVariant } from '../data/categories';
+import { href } from '../i18n/routes';
+import { useT, type UIKey } from '../i18n';
+
+interface Props {
+  locale: string; pageId: string; eyebrow: string; title: string; intro: string;
+  chips?: string[]; secondary?: { page: string; label: UIKey; hash?: string } | null; primary?: boolean;
+  variant?: HeroVariant;
+  /** statement only: false when the page shows its photo in an image band instead. */
+  mosaicPhoto?: boolean;
+}
+const { locale, pageId, eyebrow, title, intro, chips = [], secondary = { page: 'pricing', label: 'cta.pricing' }, primary = true, mosaicPhoto = true } = Astro.props;
+const t = useT(locale);
+const photo = HERO_PHOTOS[pageId];
+const wanted = Astro.props.variant ?? heroVariantFor(pageId);
+const needsPhoto: HeroVariant[] = ['showcase', 'split', 'editorial', 'panorama'];
+const v: HeroVariant = needsPhoto.includes(wanted) && !photo ? 'default' : wanted;
+const mosaicImg = v === 'statement' && mosaicPhoto && photo ? photo : null;
+const isDefault = v === 'default';
+const hasArtSlot = Astro.slots.has('art');
+// Which visual sits beside the copy.
+const artCol = hasArtSlot && ((isDefault && !photo) || v === 'blueprint');
+const photoCol = isDefault && photo;
+const heroSizes = '(min-width: 1280px) 520px, (min-width: 960px) 42vw, 100vw';
+---
+<section class:list={['phero', !isDefault && `phero--${v}`]}>
+  {v === 'showcase' && photo && (
+    <div class="phero__bleed"><Photo photo={photo} eager sizes="(min-width: 960px) 62vw, 100vw" /></div>
+  )}
+  <div class="container">
+    <Breadcrumbs locale={locale} pageId={pageId} />
+    {v === 'panorama' && photo && (
+      <div class="phero__banner"><Photo photo={photo} eager sizes="100vw" /></div>
+    )}
+    <div class:list={['phero__grid', artCol && 'phi-grid', photoCol && 'phero__grid--photo']}>
+      {v === 'showcase' && Astro.slots.has('mark') && <div class="phero__mark" aria-hidden="true"><slot name="mark" /></div>}
+      {v === 'editorial' && photo && (
+        <div class="phero__portrait"><Photo photo={photo} eager sizes="(min-width: 960px) 38vw, 100vw" /></div>
+      )}
+      <div class="phero__copy">
+        <p class="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <p class="lead">{intro}</p>
+        {chips.length > 0 && <ul class="cluster phero__chips" role="list">{chips.map((c) => <li class="chip"><span class="dot"></span>{c}</li>)}</ul>}
+        <slot name="extra" />
+        {(primary || secondary) && (
+          <div class="cluster phero__ctas">
+            {primary && <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>}
+            {secondary && <a class="btn btn--ghost" href={href(secondary.page, locale, secondary.hash)}>{t(secondary.label)}</a>}
+          </div>
+        )}
+      </div>
+      {artCol && <div class="phero__art"><slot name="art" /></div>}
+      {photoCol && (
+        <div class="phero__photo">
+          <Photo photo={photo} eager sizes={heroSizes} />
+        </div>
+      )}
+      {v === 'statement' && (
+        <div class="phero__mosaic">
+          {mosaicImg
+            ? <div class="phero__tile phero__tile--photo"><Photo photo={mosaicImg} eager sizes="(min-width: 960px) 30vw, 62vw" /></div>
+            : <div class="phero__tile phero__tile--photo phero__tile--geo" aria-hidden="true"><svg viewBox="0 0 377 233" fill="none"><GoldenRect n={10} size={377} ox={0} oy={0} tone="faint" labels={false} /></svg></div>}
+          <div class="phero__tile phero__tile--rect" aria-hidden="true">
+            <svg viewBox="0 0 233 144" fill="none"><GoldenRect n={8} size={233} ox={0} oy={0} tone="faint" labels={false} /></svg>
+          </div>
+          <div class="phero__tile phero__tile--art" aria-hidden="true">{hasArtSlot ? <slot name="art" /> : <svg viewBox="0 0 89 89" fill="none"><circle cx="44.5" cy="44.5" r="34" class="phero__ring" /><circle cx="44.5" cy="44.5" r="3" class="phero__dot" /></svg>}</div>
+        </div>
+      )}
+    </div>
+    {(v === 'split' || v === 'compact' || v === 'blueprint') && photo && (
+      <div class="phero__panel"><Photo photo={photo} eager sizes="(min-width: 1280px) 1220px, 100vw" /></div>
+    )}
+  </div>
+</section>
+<style>
+  .phero { padding-block: var(--s-34) var(--section-y-tight); position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+    background: radial-gradient(900px 520px at 88% -12%, rgb(var(--gold-rgb) / 0.07), transparent 66%); }
+  .phero__grid { margin-top: var(--s-55); }
+  .phero__copy h1 { font-size: clamp(2.5rem, 1.5rem + 3.8vw, 3.9rem); }
+  .phero__copy { display: grid; gap: var(--s-21); justify-items: start; }
+  .phero__copy h1 { max-width: 16em; }
+  .phero__chips { list-style: none; padding: 0; }
+  .phero__ctas { margin-top: var(--s-8); }
+  .phero__art { max-width: 420px; inline-size: 100%; justify-self: center; }
+  @media (max-width: 959px) { .phero__art { max-width: 280px; order: -1; justify-self: start; opacity: 0.9; } }
+
+  /* Photo hero: copy left, photo right (~43%) on desktop; photo under the copy on mobile. */
+  .phero__grid--photo { display: grid; gap: var(--s-34); align-items: center; }
+  .phero__grid--photo > * { min-width: 0; }
+  .phero__photo { position: relative; overflow: hidden; border-radius: var(--r-21); border: 1px solid rgb(var(--soma-rgb) / 0.08); aspect-ratio: 16 / 10; background: var(--void-2); }
+  .phero__photo :global(img) { position: absolute; inset: 0; block-size: 100%; object-fit: cover; }
+  /* Soft dark gradient on the edge that faces the copy (top on mobile, start edge on desktop). */
+  .phero__photo::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--void) 55%, transparent), transparent 32%); }
+  @media (min-width: 960px) {
+    .phero__grid--photo { grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr); gap: var(--s-55); }
+    .phero__photo { aspect-ratio: 5 / 4; }
+    .phero__photo::after { background: linear-gradient(90deg, color-mix(in srgb, var(--void) 60%, transparent), transparent 34%); }
+    [dir='rtl'] .phero__photo::after { background: linear-gradient(270deg, color-mix(in srgb, var(--void) 60%, transparent), transparent 34%); }
+  }
+
+  /* Shared: photos that fill a framed box. */
+  :is(.phero__bleed, .phero__banner, .phero__portrait, .phero__tile--photo, .phero__panel) { position: relative; overflow: hidden; background: var(--void-2); }
+  :is(.phero__bleed, .phero__banner, .phero__portrait, .phero__tile--photo, .phero__panel) :global(img) { position: absolute; inset: 0; block-size: 100%; object-fit: cover; }
+
+  /* ---- showcase (capabilities) ------------------------------------------ */
+  .phero--showcase .phero__bleed { aspect-ratio: 4 / 3; margin-block: 0 var(--s-34); }
+  .phero--showcase .phero__bleed::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(0deg, var(--void), transparent 40%); }
+  .phero--showcase .phero__grid { position: relative; margin-top: var(--s-34); }
+  .phero--showcase .phero__copy { position: relative; z-index: 1; }
+  .phero--showcase .phero__copy h1 { font-size: var(--fs-display); max-width: 13em; }
+  .phero__mark { position: absolute; inset-block-start: 50%; inset-inline-start: -8%; translate: 0 -50%; inline-size: min(377px, 60vw); opacity: 0.07; pointer-events: none; }
+  .phero__mark :global(svg) { inline-size: 100%; block-size: auto; }
+  @media (min-width: 960px) {
+    .phero--showcase { min-block-size: clamp(520px, 40vw, 620px); display: grid; align-items: center; padding-block: var(--s-34) var(--s-89); }
+    .phero--showcase .phero__bleed { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 61.8%; aspect-ratio: auto; margin: 0; }
+    .phero--showcase .phero__bleed::after {
+      background:
+        linear-gradient(90deg, var(--void) 0%, color-mix(in srgb, var(--void) 82%, transparent) 22%, transparent 62%),
+        linear-gradient(0deg, var(--void) 0%, transparent 26%); }
+    [dir='rtl'] .phero--showcase .phero__bleed::after {
+      background:
+        linear-gradient(270deg, var(--void) 0%, color-mix(in srgb, var(--void) 82%, transparent) 22%, transparent 62%),
+        linear-gradient(0deg, var(--void) 0%, transparent 26%); }
+    .phero--showcase .phero__copy { max-inline-size: 36rem; }
+    .phero--showcase .phero__grid { margin-top: var(--s-55); }
+  }
+
+  /* ---- split (solutions): headline start, intro end; rounded photo panel below ---- */
+  .phero--split { background: none; }
+  .phero--split .phero__copy h1 { font-size: var(--fs-display); max-width: 12em; }
+  .phero__panel { margin-top: var(--s-55); aspect-ratio: 16 / 9; border-radius: var(--r-21); border: 1px solid var(--line); }
+  .phero__tile--geo svg { inline-size: 92%; block-size: auto; }
+  @media (min-width: 960px) {
+    .phero--split .phero__copy { grid-template-columns: var(--col-major) var(--col-minor); column-gap: var(--s-89); row-gap: var(--s-21); align-items: end; }
+    .phero--split .phero__copy > * { grid-column: 1; }
+    .phero--split .phero__copy > .lead { grid-column: 2; grid-row: 2; align-self: end; font-size: var(--fs-md); }
+    .phero--split .phero__copy > .phero__chips { grid-column: 2; grid-row: 3; align-self: center; }
+    .phero--split .phero__copy > .phero__ctas { grid-row: 3; margin-top: 0; }
+    .phero__panel { aspect-ratio: 21 / 8; }
+  }
+
+  /* ---- editorial (spare) ---------------------------------------------- */
+  .phero--editorial .phero__grid { display: grid; gap: var(--s-34); }
+  .phero--editorial .phero__grid > * { min-width: 0; }
+  .phero__portrait { aspect-ratio: 4 / 3; border-radius: var(--r-13); }
+  @media (min-width: 960px) {
+    .phero--editorial .phero__grid { grid-template-columns: var(--col-minor) var(--col-major); gap: 0; align-items: stretch; }
+    .phero__portrait { aspect-ratio: 4 / 5; border-radius: var(--r-3); }
+    .phero--editorial .phero__copy { align-content: center; padding-inline-start: var(--s-55); margin-inline-start: var(--s-55); border-inline-start: 1px solid var(--line); }
+  }
+
+  /* ---- panorama (industries) ---------------------------------------------- */
+  .phero--panorama { padding-top: var(--s-34); }
+  .phero__banner { margin-top: var(--s-21); aspect-ratio: 16 / 9; border-radius: var(--r-13); }
+  .phero__banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--void) 70%, transparent), transparent 45%); }
+  .phero--panorama .phero__grid { margin-top: calc(-1 * var(--s-34)); position: relative; z-index: 1; }
+  .phero--panorama .phero__copy { background: var(--glass-fill-strong); border: 1px solid var(--glass-border); border-radius: var(--r-21);
+    box-shadow: var(--edge-highlight), var(--edge-shadow); padding: var(--s-34) var(--s-21); }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .phero--panorama .phero__copy { backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
+  }
+  @media (min-width: 960px) {
+    .phero__banner { aspect-ratio: 21 / 9; max-block-size: min(460px, 52vh); inline-size: 100vw; border-radius: 0; margin-inline: calc(50% - 50vw); }
+    .phero--panorama .phero__grid { margin-top: calc(-1 * var(--s-89)); }
+    .phero--panorama .phero__copy { max-inline-size: 61.8%; padding: var(--s-55); }
+  }
+
+  /* ---- blueprint (model) -------------------------------------------------- */
+  .phero--blueprint { background:
+      radial-gradient(900px 520px at 88% -12%, rgb(var(--gold-rgb) / 0.05), transparent 66%); }
+  .phero--blueprint::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 34px 34px; opacity: 0.55;
+    -webkit-mask: radial-gradient(70% 80% at 72% 55%, #000 10%, transparent 75%); mask: radial-gradient(70% 80% at 72% 55%, #000 10%, transparent 75%); }
+  .phero--blueprint .phero__grid { position: relative; }
+  @media (min-width: 960px) { .phero--blueprint .phero__art { max-width: 520px; } }
+
+  /* ---- compact (pricing) -------------------------------------------------- */
+  .phero--compact { background: none; padding-bottom: var(--s-55); }
+  .phero--compact .phero__grid { margin-top: var(--s-34); }
+  .phero--compact .phero__copy { justify-items: center; text-align: center; max-inline-size: 46rem; margin-inline: auto; }
+  .phero--compact .phero__copy h1 { font-size: var(--fs-3xl); }
+  .phero--compact .phero__copy .lead { margin-inline: auto; }
+  .phero--compact .phero__chips, .phero--compact .phero__ctas { justify-content: center; }
+
+  /* ---- magazine (resources) ----------------------------------------------- */
+  .phero--magazine { background: none; border-bottom: 0; padding-bottom: var(--s-34); }
+  .phero--magazine .phero__copy { gap: var(--s-21); }
+  .phero--magazine .eyebrow { inline-size: 100%; padding-bottom: var(--s-13); border-bottom: 1px solid var(--line-strong); }
+  .phero--magazine .phero__copy h1 { font-size: var(--fs-display); max-width: 18em; }
+
+  /* ---- statement (company) ------------------------------------------------ */
+  .phero--statement { background: none; padding-bottom: var(--s-89); }
+  .phero--statement .phero__grid { display: grid; gap: var(--s-55); }
+  .phero--statement .phero__grid > * { min-width: 0; }
+  .phero--statement .phero__copy h1 { font-size: var(--fs-display); max-width: 14em; }
+  .phero--statement .phero__copy .lead { font-size: var(--fs-lg); line-height: 1.45; padding-inline-start: var(--s-21); border-inline-start: 1px solid var(--line-strong); }
+  .phero__mosaic { display: grid; grid-template-columns: 1.618fr 1fr; grid-template-rows: 1.618fr 1fr; gap: var(--s-8); aspect-ratio: 1.618 / 1; }
+  .phero__tile { border: 1px solid var(--line); border-radius: var(--r-13); overflow: hidden; display: grid; place-items: center; background: rgb(var(--soma-rgb) / 0.015); }
+  .phero__tile--photo { grid-row: 1 / span 2; }
+  .phero__tile--rect svg { inline-size: 88%; block-size: auto; }
+  .phero__tile--art { padding: var(--s-8); }
+  .phero__tile--art :global(svg) { inline-size: 100%; block-size: 100%; max-block-size: 100%; }
+  .phero__ring { stroke: rgb(var(--soma-rgb) / 0.22); stroke-width: 1; }
+  .phero__dot { fill: rgb(var(--soma-rgb) / 0.4); }
+  @media (min-width: 960px) {
+    .phero--statement .phero__grid { grid-template-columns: var(--col-major) var(--col-minor); align-items: end; gap: var(--s-89); }
+    .phero__mosaic { aspect-ratio: 1 / 1.1; grid-template-columns: 1fr 0.618fr; grid-template-rows: 1fr 0.618fr; }
+    .phero__tile--photo { grid-column: 1 / span 2; grid-row: 1; }
+  }
+  @media (max-width: 959px) { .phero__tile--art { display: none; } .phero__mosaic { grid-template-columns: 1.618fr 1fr; grid-template-rows: auto; } .phero__tile--photo { grid-row: auto; } }
+
+  @media (forced-colors: active) {
+    .phero--panorama .phero__copy { border: 1px solid CanvasText; }
+    .phero--blueprint::before { display: none; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .phero--panorama .phero__copy { background: var(--void-2); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+</style>

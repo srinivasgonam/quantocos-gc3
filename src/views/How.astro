@@ -1,0 +1,59 @@
+---
+/** How GC³ works — stages, gates, monthly rhythm, onboarding. */
+import PageHero from '../components/PageHero.astro';
+import Blocks from '../components/Blocks.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import GateStepper from '../components/GateStepper.astro';
+import TabPanels from '../components/layout/TabPanels.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import type { ContentPack } from '../content';
+import { useT } from '../i18n';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const h = pack.how;
+const t = useT(locale);
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={h.eyebrow} title={h.title} intro={h.intro} chips={h.chips} secondary={{ page: 'pilot', label: 'cta.pilot' }}>
+  <div slot="art"><PageArt variant="gates" uid="how-hero" /></div>
+</PageHero>
+
+<section class="section section--tight" aria-label={h.eyebrow}><div class="container"><div class="rpanel rpanel--tight"><Blocks kind="stats" stats={h.stats} /></div></div></section>
+
+<TabPanels uid="tabs-how" label={h.eyebrow} tabs={[{ id: "frame", label: t("sec.problem") }, { id: "stages", label: h.stages.eyebrow }, { id: "month", label: h.month.eyebrow }, { id: "onboarding", label: h.onboarding.eyebrow }]}>
+<section class="section" id="frame" aria-labelledby="fr-h" data-tab-panel>
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{t('sec.problem')}</p><h2 id="fr-h">{h.friction.title}</h2></div>
+    <Blocks kind="numbered" items={h.friction.items} />
+  </div>
+</section>
+<section class="section" id="stages" aria-labelledby="st-h" data-tab-panel>
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{h.stages.eyebrow}</p><h2 id="st-h">{h.stages.title}</h2><p>{h.stages.text}</p></div>
+    <Blocks kind="steps" items={h.stages.items} />
+  </div>
+</section>
+<section class="section" id="month" aria-labelledby="m-h" data-tab-panel>
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{h.month.eyebrow}</p><h2 id="m-h">{h.month.title}</h2></div>
+    <Blocks kind="tagged" items={h.month.items} />
+  </div>
+</section>
+<section class="section" id="onboarding" aria-labelledby="o-h" data-tab-panel>
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{h.onboarding.eyebrow}</p><h2 id="o-h">{h.onboarding.title}</h2><p>{h.onboarding.text}</p></div>
+    <Blocks kind="steps" items={h.onboarding.items} />
+  </div>
+</section>
+</TabPanels>
+
+<section class="section" aria-labelledby="g-h">
+  <div class="container">
+    <div class="section-head" data-reveal><p class="eyebrow">{h.gatesHead.eyebrow}</p><h2 id="g-h">{h.gatesHead.title}</h2><p>{h.gatesHead.text}</p></div>
+    <div class="rpanel"><GateStepper locale={locale} uid="how-gates" /></div>
+  </div>
+</section>
+
+<Faq locale={locale} title={h.faq.title} intro={h.faq.intro} items={h.faq.items} />
+<CtaBand locale={locale} title={h.cta.title} text={h.cta.text} />
+<style>.section--tight { padding-block: 0 var(--s-34); }</style>

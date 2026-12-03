@@ -1,0 +1,61 @@
+---
+/**
+ * Pod comparison. Full semantic table (works without JS). The segmented control narrows the
+ * view to "GC³ pod vs one alternative" — on small screens this removes horizontal scrolling.
+ */
+interface Props { caption: string; columns: string[]; rows: string[][]; focusLabel: string; allLabel?: string; uid?: string }
+const { caption, columns, rows, focusLabel, allLabel = 'All four', uid = 'compare' } = Astro.props;
+const last = columns.length - 1;
+---
+<div class="cmp" data-compare id={uid}>
+  <div class="cmp__controls" role="group" aria-labelledby={uid + '-lbl'} data-compare-controls hidden>
+    <span id={uid + '-lbl'} class="cmp__label">{focusLabel}</span>
+    <div class="cmp__seg">
+      {columns.slice(0, last).map((c, i) => <button type="button" aria-pressed={i === 1 ? 'true' : 'false'} data-col={i}>{c}</button>)}
+      <button type="button" aria-pressed="false" data-col="all">{allLabel}</button>
+    </div>
+  </div>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby={uid + '-cap'}>
+    <table>
+      <caption id={uid + '-cap'} class="visually-hidden">{caption}</caption>
+      <thead><tr><th scope="col"><span class="visually-hidden">Question</span></th>{columns.map((c, i) => <th scope="col" data-c={i} class:list={[i === last && 'is-pod']}>{c}</th>)}</tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr><th scope="row">{r[0]}</th>{r.slice(1).map((cell, i) => <td data-c={i} class:list={[i === last && 'is-pod']}>{cell}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
+    const controls = root.querySelector<HTMLElement>('[data-compare-controls]');
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-col]'));
+    if (!controls) return;
+    controls.hidden = false;
+    const apply = (col: string) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.col === col)));
+      root.classList.toggle('is-focused', col !== 'all');
+      root.querySelectorAll<HTMLElement>('[data-c]').forEach((cell) => {
+        const c = cell.dataset.c!;
+        const keep = col === 'all' || cell.classList.contains('is-pod') || c === col;
+        cell.classList.toggle('is-hidden', !keep);
+      });
+    };
+    btns.forEach((b) => b.addEventListener('click', () => apply(b.dataset.col!)));
+    apply('1');
+  });
+</script>
+<style>
+  .cmp__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-13); margin-bottom: var(--s-21); }
+  .cmp__controls[hidden] { display: none; }
+  .cmp__label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+  .cmp__seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); }
+  .cmp__seg button { min-height: 40px; padding: 0 var(--s-13); border-radius: var(--r-pill); font-size: var(--fs-sm); color: var(--text-muted); }
+  .cmp__seg button[aria-pressed='true'] { background: rgb(var(--soma-rgb) / 0.1); color: var(--soma); }
+  .cmp table .is-pod { color: var(--soma); background: rgb(var(--gold-rgb) / 0.06); }
+  .cmp thead .is-pod { color: var(--gold-light); }
+  .cmp .is-hidden { display: none; }
+  .cmp.is-focused table { min-width: 0; }
+  .cmp.is-focused td, .cmp.is-focused thead th { inline-size: 40%; }
+</style>

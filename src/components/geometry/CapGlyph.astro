@@ -1,0 +1,76 @@
+---
+/**
+ * Capability glyphs — one per track, all built from the same parts:
+ * an outer ring (the pod), nodes (people/work), and one gold accent node.
+ * The varying inner figure makes each track identifiable at a glance.
+ */
+import { fibSpiral, ring, polar } from '../../lib/geometry';
+import type { TrackId } from '../../data/commercial';
+interface Props { track: TrackId; size?: number; class?: string; title?: string }
+const { track, size = 55, class: cls, title } = Astro.props;
+const C = 44.5;
+const spiral = fibSpiral(7, 50, 19.5, 28);
+const hex = ring(C, C, 24, 6, 0);
+---
+<svg class:list={['glyph', `glyph--${track}`, cls]} width={size} height={size} viewBox="0 0 89 89" fill="none" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} focusable="false">
+  <circle cx={C} cy={C} r="42" class="g-ring" />
+  {track === 'creative' && (
+    <g>
+      {spiral.squares.map((s) => <rect x={s.x} y={s.y} width={s.s} height={s.s} class="g-faint" />)}
+      <path d={spiral.d} class="g-line" />
+      <circle cx={spiral.eye[0]} cy={spiral.eye[1]} r="2.6" class="g-gold" />
+    </g>
+  )}
+  {track === 'digital' && (
+    <g>
+      <circle cx={C} cy={C} r="13" class="g-line" />
+      <circle cx={C} cy={C} r="21" class="g-faint" />
+      <circle cx={C} cy={C} r="29" class="g-faint" />
+      <path d={`M${C - 34} ${C}H${C + 34}M${C} ${C - 34}V${C + 34}`} class="g-faint" />
+      {[0, 90, 180, 270].map((a) => { const p = polar(C, C, 21, a + 45); return <circle cx={p.x} cy={p.y} r="2.2" class="g-node" />; })}
+      <circle cx={C} cy={C} r="3" class="g-gold" />
+    </g>
+  )}
+  {track === 'strategy' && (
+    <g>
+      <circle cx={C} cy={C} r="26" class="g-faint" />
+      <path d={`M${C - 34} ${C - 34 * 0.236}H${C + 34}M${C - 34 * 0.236} ${C - 34}V${C + 34}`} class="g-line" />
+      <circle cx={C - 34 * 0.236} cy={C - 34 * 0.236} r="8" class="g-line" />
+      <circle cx={C - 34 * 0.236} cy={C - 34 * 0.236} r="3" class="g-gold" />
+      <circle cx={C + 20} cy={C + 18} r="2.2" class="g-node" /><circle cx={C - 18} cy={C + 22} r="2.2" class="g-node" />
+    </g>
+  )}
+  {track === 'interactive' && (
+    <g>
+      <circle cx={C} cy={C} r="25" class="g-line" />
+      <ellipse cx={C} cy={C} rx="25" ry="9" class="g-faint" />
+      <ellipse cx={C} cy={C} rx="9" ry="25" class="g-faint" />
+      <ellipse cx={C} cy={C} rx="25" ry="15.5" class="g-faint" transform={`rotate(-38 ${C} ${C})`} />
+      <circle cx={C + 17.7} cy={C - 17.7} r="3" class="g-gold" />
+    </g>
+  )}
+  {track === 'automation' && (
+    <g>
+      <polygon points={hex.map((p) => `${p.x},${p.y}`).join(' ')} class="g-faint" />
+      <circle cx={C} cy={C} r="24" class="g-line" stroke-dasharray="3 5" />
+      {hex.map((p, i) => <circle cx={p.x} cy={p.y} r={i === 0 ? 3 : 2.2} class={i === 0 ? 'g-gold' : 'g-node'} />)}
+      <path d={`M${C - 9} ${C}h18M${C + 4} ${C - 5}l5 5-5 5`} class="g-line" />
+    </g>
+  )}
+  {track === 'remau' && (
+    <g>
+      <rect x={C - 26} y={C - 16} width="52" height="32" class="g-line" />
+      <path d={`M${C - 26 + 32} ${C - 16}V${C + 16}M${C - 26 + 32} ${C - 16 + 20}H${C + 26}M${C + 26 - 12} ${C - 16 + 20}V${C - 16}`} class="g-faint" />
+      <path d={`M${C - 26} ${C - 16}L${C} ${C - 30}L${C + 26} ${C - 16}`} class="g-faint" />
+      <circle cx={C - 10} cy={C} r="3" class="g-gold" />
+    </g>
+  )}
+</svg>
+<style>
+  .glyph { color: var(--soma); }
+  .g-ring { stroke: rgb(var(--soma-rgb) / 0.28); stroke-width: 1; }
+  .g-line { stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
+  .g-faint { stroke: rgb(var(--soma-rgb) / 0.3); stroke-width: 0.8; }
+  .g-node { fill: var(--soma); }
+  .g-gold { fill: var(--gold); }
+</style>

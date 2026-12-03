@@ -1,0 +1,512 @@
+---
+/**
+ * Home — one continuous story in eight scenes, each a state of the same geometry:
+ *   hero spiral → 1 scattered nodes → 2 one ring → 3 six tracks → 4 pod layers →
+ *   5 gate arc → 6 Fibonacci credit pools → 7 seal of commitments → 8 one gold point.
+ * Every scene is complete static content; motion only enhances it.
+ */
+import Icon from '../components/Icon.astro';
+import StoryStage from '../components/geometry/StoryStage.astro';
+import CapabilityTabs from '../components/CapabilityTabs.astro';
+import GateStepper from '../components/GateStepper.astro';
+import PodCards from '../components/PodCards.astro';
+import Commitments from '../components/Commitments.astro';
+import DeliveryMarquee from '../components/DeliveryMarquee.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import CapGlyph from '../components/geometry/CapGlyph.astro';
+import GoldenRect from '../components/geometry/GoldenRect.astro';
+import MagicBento from '../components/MagicBento.astro';
+import DeliverableMock from '../components/DeliverableMock.astro';
+import { fibSpiral, ring } from '../lib/geometry';
+import { PODS, PILOT, CREDIT_RATE, TRACK_ORDER, CATALOGUE, type TrackId } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, formatUSD } from '../i18n';
+import type { ContentPack } from '../content';
+import EarthHero from '../components/EarthHero.astro';
+import Photo from '../components/Photo.astro';
+import { PHOTOS } from '../data/photos';
+interface Props { locale: string; pack: ContentPack }
+const { locale, pack } = Astro.props;
+const h = pack.home;
+const t = useT(locale);
+
+// Hero geometry
+const HS = 610, HC = 305;
+const heroSpiral = fibSpiral(10, 560, 25, 130);
+const heroDust = [[60, 90], [140, 40], [520, 70], [575, 210], [560, 470], [470, 575], [120, 560], [40, 400], [250, 25], [330, 590]];
+// Scene 4 pod model
+const PM = 377 / 2;
+const specialists = ring(PM, PM, 100, 6, 0);
+const agents = ring(PM, PM, 150, 13, 14);
+// Scene 6 pools
+const pools = [
+  { label: t('page.pilot').split(' —')[0], credits: PILOT.credits, price: PILOT.price, note: `${PILOT.days} days` },
+  ...(['creative', 'digital', 'strategy'] as TrackId[]).map((k) => ({ label: PODS[k].name, credits: PODS[k].credits!, price: PODS[k].monthly!, note: t('price.perMonth') })),
+];
+const maxPool = 360;
+const explore = [
+  { page: 'capabilities', mock: 'spread', label: 'brand-guidelines', tag: 'nav.capabilities', blurb: 'mega.capabilities.blurb' },
+  { page: 'solutions', mock: 'laptop', label: 'landing-page', tag: 'nav.solutions', blurb: 'mega.solutions.blurb' },
+  { page: 'industries', mock: 'phone', label: 'carousel', tag: 'nav.industries', blurb: 'mega.industries.blurb' },
+] as const;
+---
+<!-- HERO -->
+<section class="hero hero--cine hero--earth" aria-labelledby="hero-h">
+  <div class="hero__media" aria-hidden="true">
+    <EarthHero />
+  </div>
+  <div class="hero__veil" aria-hidden="true"></div>
+  <div class="container hero__center">
+    <div class="hero__copy">
+      <p class="eyebrow" data-hv-reveal style="--i:0">{h.hero.eyebrow}</p>
+      <h1 id="hero-h" class="display"><span class="hero__line" data-hv-reveal style="--i:1">{h.hero.title[0]} </span><span class="hero__accent" data-hv-reveal style="--i:2">{h.hero.title[1]}</span></h1>
+      <p class="lead" data-hv-reveal style="--i:3">{h.hero.intro}</p>
+      <div class="cluster" data-hv-reveal style="--i:4">
+        <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href="#capabilities">{t('cta.capabilities')}</a>
+      </div>
+      <ul class="hero__facts" role="list" data-hv-reveal style="--i:5">
+        {h.hero.chips.map((c) => <li><span class="dot" aria-hidden="true"></span>{c}</li>)}
+      </ul>
+    </div>
+  </div>
+    <div class="hero__art hero__stage" aria-hidden="true">
+      <svg viewBox={`0 0 ${HS} ${HS}`} fill="none" class="hero__svg">
+        <defs>
+          <linearGradient id="hero-spec" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff6b6b" /><stop offset=".18" stop-color="#ffb86b" /><stop offset=".34" stop-color="#f2e06d" />
+            <stop offset=".5" stop-color="#6fe3a0" /><stop offset=".66" stop-color="#66d4f5" /><stop offset=".82" stop-color="#7d8bff" /><stop offset="1" stop-color="#c27dff" />
+          </linearGradient>
+          <radialGradient id="hero-glow"><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".45" /><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0" /></radialGradient>
+        </defs>
+        {[288, 178, 110, 68].map((r) => <circle cx={HC} cy={HC} r={r} class="h-ring" />)}
+        <GoldenRect n={10} size={560} ox={25} oy={130} />
+        <g class="h-spec"><circle cx={HC} cy={HC} r="178" stroke="url(#hero-spec)" stroke-width="1.3" /></g>
+        <circle cx={heroSpiral.eye[0]} cy={heroSpiral.eye[1]} r="55" fill="url(#hero-glow)" />
+        <circle cx={heroSpiral.eye[0]} cy={heroSpiral.eye[1]} r="7" class="h-eye" />
+        {heroDust.map(([x, y], i) => <circle cx={x} cy={y} r={i % 3 === 0 ? 3.5 : 2.2} class="h-dust" style={`--i:${i}`} />)}
+        {ring(HC, HC, 178, 6, 0).map((p) => <circle cx={p.x} cy={p.y} r="4.5" class="h-node" />)}
+      </svg>
+    </div>
+</section>
+
+<!-- DELIVERY MARQUEE: what one pod ships (catalogue items only) -->
+<DeliveryMarquee locale={locale} />
+
+<!-- SCENES 1–2: fragmented → connected (sticky stage) -->
+<section class="story" id="story" aria-labelledby="s1-h">
+  <div class="container story__grid">
+    <div class="story__text">
+      <article class="story__step" data-story-step="1">
+        <p class="scene-index"><span>{h.scene1.index}</span>{h.scene1.eyebrow}</p>
+        <h2 id="s1-h">{h.scene1.title}</h2>
+        <p class="lead">{h.scene1.text}</p>
+        <div class="vs" role="table" aria-label={`${h.scene1.scatteredLabel} / ${h.scene1.connectedLabel}`}>
+          <div class="vs__row vs__row--head" role="row">
+            <span role="columnheader" class="visually-hidden">—</span>
+            <span role="columnheader" class="vs__h vs__h--bad">{h.scene1.scatteredLabel}</span>
+            <span role="columnheader" class="vs__h vs__h--good">{h.scene1.connectedLabel}</span>
+          </div>
+          {h.scene1.rows.map((r) => (
+            <div class="vs__row" role="row">
+              <span role="rowheader" class="vs__k">{r.a}</span>
+              <span role="cell" class="vs__bad">{r.av}</span>
+              <span role="cell" class="vs__good">{r.bv}</span>
+            </div>
+          ))}
+        </div>
+        <figure class="scene-photo"><Photo photo={PHOTOS.h1} sizes="(min-width: 1000px) 640px, 100vw" /></figure>
+      </article>
+      <article class="story__step" data-story-step="2">
+        <p class="scene-index"><span>{h.scene2.index}</span>{h.scene2.eyebrow}</p>
+        <h2>{h.scene2.title}</h2>
+        <p class="lead">{h.scene2.text}</p>
+        <a class="btn btn--text" href={href('gc3', locale)}>{t('page.gc3')}<Icon name="arrow" /></a>
+        <figure class="scene-photo"><Photo photo={PHOTOS.h2} sizes="(min-width: 1000px) 640px, 100vw" /></figure>
+      </article>
+    </div>
+    <div class="story__stage"><div class="story__sticky"><StoryStage nodes={h.scene1.nodes} /></div></div>
+  </div>
+</section>
+
+<!-- SCENE 3: six capability tracks -->
+<section class="section scene" id="capabilities" aria-labelledby="s3-h" data-scene>
+  <div class="container">
+    <div class="pods-head" data-reveal>
+      <div class="pods-head__lead">
+        <p class="scene-index"><span>{h.scene3.index}</span>{h.scene3.eyebrow}</p>
+        <h2 id="s3-h">{h.scene3.title}</h2>
+      </div>
+      <p class="lead pods-head__text">{h.scene3.text}</p>
+    </div>
+    <CapabilityTabs locale={locale} caps={pack.capabilities} />
+  </div>
+</section>
+
+<!-- SCENE 4: the operating model -->
+<section class="section section--band scene" id="model" aria-labelledby="s4-h" data-scene>
+  <div class="container phi-grid phi-grid--rev">
+    <div class="model__art" aria-hidden="true">
+      <svg viewBox="0 0 377 377" fill="none" class="model__svg">
+        <circle cx={PM} cy={PM} r="150" class="m-agents-ring" />
+        {agents.map((p) => <rect x={p.x - 3} y={p.y - 3} width="6" height="6" class="m-agent" transform={`rotate(45 ${p.x} ${p.y})`} />)}
+        <circle cx={PM} cy={PM} r="100" class="m-ring" />
+        {specialists.map((p, i) => (
+          <>
+            <line x1={PM} y1={PM} x2={p.x} y2={p.y} class="m-spoke" />
+            <circle cx={p.x} cy={p.y} r="24" class="m-spec-halo" />
+            <circle cx={p.x} cy={p.y} r="17" class="m-spec" />
+            <g transform={`translate(${p.x - 11} ${p.y - 11})`} class="m-spec-glyph"><CapGlyph track={TRACK_ORDER[i]} size={22} /></g>
+          </>
+        ))}
+        <circle cx={PM} cy={PM} r="34" class="m-core-ring" />
+        <circle cx={PM} cy={PM} r="10" class="m-core" />
+        <path d={`M${PM - 120} ${PM + 172} H${PM + 120}`} class="m-pool" />
+      </svg>
+      <ul class="model__legend" role="list">
+        <li><span class="lg lg--core"></span>{h.scene4.pillars[0].title}</li>
+        <li><span class="lg lg--spec"></span>{h.scene4.pillars[1].title}</li>
+        <li><span class="lg lg--agent"></span>{h.scene4.pillars[2].title}</li>
+        <li><span class="lg lg--pool"></span>{h.scene4.pillars[4].title}</li>
+      </ul>
+    </div>
+    <div>
+      <div class="section-head" data-reveal>
+        <p class="scene-index"><span>{h.scene4.index}</span>{h.scene4.eyebrow}</p>
+        <h2 id="s4-h">{h.scene4.title}</h2>
+        <p>{h.scene4.text}</p>
+      </div>
+      <figure class="scene-photo mt-34" data-reveal><Photo photo={PHOTOS.h4} sizes="(min-width: 960px) 680px, 100vw" /></figure>
+    </div>
+  </div>
+  <div class="container model__bento">
+    <MagicBento locale={locale} items={h.scene4.pillars} />
+  </div>
+</section>
+
+<!-- SCENE 5: five approval gates -->
+<section class="section scene" id="gates" aria-labelledby="s5-h" data-scene data-surface="light">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <p class="scene-index"><span>{h.scene5.index}</span>{h.scene5.eyebrow}</p>
+      <h2 id="s5-h">{h.scene5.title}</h2>
+      <p>{h.scene5.text}</p>
+    </div>
+    <figure class="scene-photo scene-photo--wide" data-reveal><Photo photo={PHOTOS.h5} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
+    <ol class="path" role="list">
+      {h.scene4.path.map((p, i) => <li data-reveal><span class="path__n mono">{String(i + 1).padStart(2, '0')}</span><strong>{p.title}</strong><span>{p.text}</span></li>)}
+    </ol>
+    <div class="mt-55"><GateStepper locale={locale} uid="home-gates" /></div>
+  </div>
+</section>
+
+<!-- SCENE 6: transparent commercials -->
+<section class="section section--band scene" id="pricing" aria-labelledby="s6-h" data-scene>
+  <div class="container">
+    <div class="phi-grid">
+      <div class="section-head" data-reveal>
+        <p class="scene-index"><span>{h.scene6.index}</span>{h.scene6.eyebrow}</p>
+        <h2 id="s6-h">{h.scene6.title}</h2>
+        <p>{h.scene6.text}</p>
+        <figure class="scene-photo mt-13"><Photo photo={PHOTOS.h6} sizes="(min-width: 960px) 680px, 100vw" /></figure>
+      </div>
+      <figure class="plans" data-reveal>
+        <figcaption class="visually-hidden">{t('calc.presets')}</figcaption>
+        <ul role="list">
+          {pools.map((p) => (
+            <li class="plan" style={`--w:${(p.credits / maxPool) * 100}%`}>
+              <span class="plan__name">{p.label}</span>
+              <span class="plan__meter" aria-hidden="true"><span></span></span>
+              <span class="plan__fig">
+                <span class="plan__price">{formatUSD(p.price, locale)}</span>
+                <span class="plan__credits mono">{p.credits} {t('price.creditsShort')} · {p.note}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="plans__rate mono">1 {t('price.creditsShort')} = {formatUSD(CREDIT_RATE, locale)}</p>
+      </figure>
+    </div>
+    <ul class="needs" role="list">
+      {h.scene6.needs.map((n) => (
+        <li data-reveal>
+          <a href={n.track === 'scoped' ? href('capabilities', locale) : href('cap-' + n.track, locale)}>
+            {n.track !== 'scoped' ? <CapGlyph track={n.track as TrackId} size={34} /> : <CapGlyph track="interactive" size={34} />}
+            <span><strong>{n.need}</strong><span class="subtle">{n.detail}</span></span>
+            <span class="needs__pod">{n.track === 'scoped' ? t('price.scoped') : PODS[n.track as TrackId].name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-34"><PodCards locale={locale} text={pack.pricing.podText} /></div>
+    <div class="pilot-line panel spec-edge" data-reveal>
+      <p>{h.scene6.pilot}</p>
+      <div class="cluster">
+        <a class="btn btn--gold" href={href('pilot', locale)}>{t('cta.pilot')}</a>
+        <a class="btn btn--ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLORE: editorial cards on a light surface -->
+<section class="section explore" aria-labelledby="ex-h" data-surface="light">
+  <div class="container">
+    <div class="explore__head">
+      <div>
+        <p class="explore__eyebrow">{t('explore.eyebrow')}</p>
+        <h2 id="ex-h">{t('explore.title')}</h2>
+      </div>
+      <a class="explore__all" href={href('capabilities', locale)}>{t('page.capabilities')}<Icon name="arrow" /></a>
+    </div>
+    <ul class="explore__grid" role="list">
+      {explore.map((e) => (
+        <li>
+          <a class="ecard" href={href(e.page, locale)}>
+            <span class="ecard__art" aria-hidden="true"><DeliverableMock variant={e.mock} label={CATALOGUE.find((c) => c.id === e.label)!.name.split(',')[0]} /></span>
+            <span class="ecard__body">
+              <span class="ecard__tag">{t(e.tag)}</span>
+              <span class="ecard__title">{t(`page.${e.page}` as any)}</span>
+              <span class="ecard__text">{t(e.blurb)}</span>
+              <span class="ecard__more">{t('explore.more')}<Icon name="arrow" /></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<!-- SCENE 7: trust and accountability -->
+<section class="section scene" id="trust" aria-labelledby="s7-h" data-scene>
+  <div class="container">
+    <p class="scene-index"><span>{h.scene7.index}</span>{h.scene7.eyebrow}</p>
+    <Commitments items={h.scene7.items} uid="home-seal" title={h.scene7.title} text={h.scene7.text} headingId="s7-h" />
+    <div class="cluster mt-34">
+      <a class="btn btn--ghost" href={href('trust', locale)}>{t('page.trust')}</a>
+      <a class="btn btn--text" href={href('security', locale)}>{t('page.security')}<Icon name="arrow" /></a>
+    </div>
+    <figure class="scene-photo scene-photo--wide mt-34" data-reveal><Photo photo={PHOTOS.h7} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
+  </div>
+</section>
+
+<!-- SCENE 8: conversion -->
+<section class="section final" id="start" aria-labelledby="s8-h">
+  <div class="container final__inner">
+    <div class="final__art" aria-hidden="true"><PageArt variant="point" uid="home-final" /></div>
+    <p class="scene-index scene-index--center"><span>{h.scene8.index}</span>{h.scene8.eyebrow}</p>
+    <h2 id="s8-h" class="final__title">{h.scene8.title}</h2>
+    <p class="lead final__text">{h.scene8.text}</p>
+    <figure class="scene-photo scene-photo--wide final__photo"><Photo photo={PHOTOS.h8} sizes="(min-width: 900px) 864px, 100vw" /></figure>
+    <div class="cluster final__ctas">
+      <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+      <a class="btn btn--ghost" href={href('capabilities', locale)}>{t('cta.capabilities')}</a>
+      <a class="btn btn--ghost" href={href('pricing', locale)}>{t('cta.viewPricing')}</a>
+    </div>
+    <ul class="final__trust" role="list">
+      {(['trust.gates', 'trust.price', 'trust.ip', 'trust.fees'] as const).map((k) => <li><Icon name="check" />{t(k)}</li>)}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import '../scripts/story';
+</script>
+
+<style>
+  /* Hero */
+  .hero { position: relative; padding-block: var(--s-55) var(--s-34); overflow: hidden; isolation: isolate; }
+
+  /* ---- Earth-from-space background (EarthHero canvas) ---- */
+  .hero__line { display: block; }
+  .hero__media { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--void); }
+  /* The spiral art would compete with the planet: hidden (markup kept). */
+  .hero--cine.hero--earth .hero__stage { display: none; }
+  /* Copy fades up in order on load. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero--earth [data-hv-reveal] { animation: hero-up 800ms var(--ease-out) both; animation-delay: calc(150ms + var(--i, 0) * 110ms); }
+    @keyframes hero-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* ---- Cinematic hero: full-bleed stage, one calm centred statement ---- */
+  .hero--cine { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding-block: var(--s-89); isolation: isolate; }
+  .hero__center { position: relative; z-index: 2; }
+  .hero--cine .hero__copy { justify-items: center; text-align: center; margin-inline: auto; max-width: 62rem; gap: var(--s-34); }
+  .hero--cine .hero__copy h1 { max-width: 24ch; font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; font-size: clamp(2.5rem, 5vw, 4.6rem); }
+  .hero--cine .hero__copy .lead { max-width: 34em; color: var(--text-muted); }
+  .hero--cine .cluster { justify-content: center; }
+  .hero--cine .hero__facts { justify-content: center; border-top: 0; padding-top: 0; }
+  .hero--cine .hero__stage { position: absolute; inset: 0; z-index: 0; max-inline-size: none; display: grid; place-items: center; pointer-events: none; opacity: 1;
+    -webkit-mask: linear-gradient(180deg, #000 50%, transparent 92%); mask: linear-gradient(180deg, #000 50%, transparent 92%); }
+  .hero--cine .hero__stage .hero__svg { inline-size: min(1180px, 130vw); opacity: .2; }
+  .hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      linear-gradient(180deg, transparent 80%, var(--void) 100%),
+      radial-gradient(60% 55% at 50% 45%, rgb(5 6 10 / 0.55), rgb(5 6 10 / 0.25) 100%); }
+  .hero__grid { min-height: min(78vh, 760px); }
+  .hero__copy { display: grid; gap: var(--s-34); justify-items: start; position: relative; z-index: 1; }
+  .hero__copy h1 { max-width: 12em; }
+  .hero__accent { display: block; background: linear-gradient(100deg, var(--soma) 10%, var(--gold-light) 60%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @media (forced-colors: active) { .hero__accent { color: CanvasText; background: none; } }
+  .hero__facts { list-style: none; padding: var(--s-21) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-13) var(--s-34); border-top: 1px solid var(--line); inline-size: 100%; }
+  .hero__facts li { display: inline-flex; align-items: center; gap: var(--s-8); font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted); }
+  .hero__facts .dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--gold); }
+  .hero__art { position: relative; inline-size: 100%; max-inline-size: 640px; justify-self: center; }
+  @media (max-width: 959px) { .hero__art { position: absolute; inset-inline-end: -30%; top: 0; inline-size: 110%; opacity: 0.32; pointer-events: none; } .hero__grid { min-height: 0; } }
+  .hero__svg { inline-size: 100%; block-size: auto; }
+  .h-ring { stroke: rgb(var(--soma-rgb) / 0.08); stroke-width: 1; }
+  .h-spec { transform-origin: 305px 305px; opacity: .85; }
+  .h-eye { fill: var(--gold); }
+  .h-node { fill: var(--soma); }
+  .h-dust { fill: rgb(var(--soma-rgb) / 0.45); }
+  @media (prefers-reduced-motion: no-preference) {
+    .h-spec { animation: spin 144s linear infinite; }
+    .h-dust { animation: drift 13s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.3s); }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(8px, -13px); } }
+  }
+  .hero__scroll { position: absolute; inset-inline-start: 50%; bottom: var(--s-21); transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-subtle); text-decoration: none; }
+  [dir='rtl'] .hero__scroll { transform: translateX(50%); }
+  .hero__scroll :global(.icon) { color: var(--gold); }
+  @media (max-width: 759px) { .hero__scroll { display: none; } }
+
+  .scene-index { display: inline-flex; align-items: center; gap: var(--s-13); font-family: var(--font-body); font-size: var(--fs-xs); letter-spacing: 0.1em; font-weight: 600; text-transform: uppercase; color: var(--gold); }
+  .scene-index span { display: grid; place-items: center; inline-size: 34px; block-size: 34px; border-radius: 50%; border: 1px solid rgb(var(--gold-rgb) / 0.7); color: var(--gold-light); letter-spacing: 0; }
+  .scene-index--center { justify-self: center; }
+  /* Pod showcase: a soft stage light behind the ring so scene 3 reads as the centrepiece. */
+  #capabilities { background: radial-gradient(60% 45% at 50% 62%, rgb(var(--gold-rgb) / .07), transparent 72%); }
+
+  /* Scene 3 editorial header + showcase */
+  .pods-head { display: grid; gap: var(--s-21); margin-bottom: var(--s-55); padding-bottom: var(--s-34); border-bottom: 1px solid var(--line); }
+  .pods-head__lead { display: grid; gap: var(--s-21); }
+  @media (min-width: 900px) {
+    .pods-head { grid-template-columns: 1.5fr 1fr; align-items: end; gap: var(--s-55); }
+    .pods-head__text { justify-self: end; max-width: 38ch; }
+  }
+
+  /* Story (scenes 1–2) */
+  .story { padding-block: var(--section-y); }
+  .story__grid { display: grid; gap: var(--s-55); }
+  @media (min-width: 1000px) { .story__grid { grid-template-columns: var(--col-major) var(--col-minor); gap: var(--s-89); } }
+  .story__step { display: grid; gap: var(--s-21); align-content: center; min-height: 62vh; padding-block: var(--s-34); opacity: .45; transition: opacity var(--t-slow) var(--ease-phi); }
+  .story__step.is-active, :global(html:not(.js)) .story__step { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .story__step { opacity: 1; } }
+  @media (max-width: 999px) { .story__step { min-height: 0; opacity: 1; } }
+  .story__stage { position: relative; }
+  .story__sticky { position: sticky; top: calc(var(--header-h) + 8vh); }
+  @media (max-width: 999px) { .story__stage { order: -1; max-inline-size: 420px; margin-inline: auto; inline-size: 100%; } .story__sticky { position: static; } }
+  .vs { display: grid; margin-top: var(--s-13); border-top: 1px solid var(--line); }
+  .vs__row { display: grid; grid-template-columns: 6.5rem 1fr 1fr; gap: var(--s-13); padding-block: var(--s-13); border-bottom: 1px solid var(--line); font-size: var(--fs-sm); align-items: start; }
+  .vs__row--head { padding-block: var(--s-8); }
+  .vs__h { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; }
+  .vs__h--bad { color: #ffb4ab; grid-column: 2; }
+  .vs__h--good { color: var(--gold-light); }
+  .vs__k { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-subtle); text-transform: uppercase; letter-spacing: .06em; padding-top: 3px; }
+  .vs__bad { color: var(--text-subtle); text-decoration: line-through; text-decoration-color: rgb(255 138 128 / 0.5); }
+  .vs__good { color: var(--soma); }
+  @media (max-width: 560px) { .vs__row { grid-template-columns: 1fr 1fr; } .vs__k { grid-column: 1 / -1; } .vs__h--bad { grid-column: 1; } }
+
+  /* Scene 4 */
+  .model__art { display: grid; gap: var(--s-21); justify-items: center; }
+  .model__svg { inline-size: 100%; max-inline-size: 420px; }
+  .m-agents-ring { stroke: rgb(var(--soma-rgb) / 0.1); stroke-dasharray: 2 6; }
+  .m-agent { fill: rgb(125 139 255 / 0.75); }
+  .m-ring { stroke: rgb(var(--soma-rgb) / 0.25); }
+  .m-spoke { stroke: rgb(var(--gold-rgb) / 0.35); }
+  .m-spec { fill: var(--void-2); stroke: rgb(var(--gold-rgb) / .75); stroke-width: 1.2; }
+  .m-spec-halo { fill: rgb(var(--gold-rgb) / .06); stroke: rgb(var(--gold-rgb) / .14); stroke-width: 1; }
+  .m-spec-glyph { color: var(--soma); }
+  .m-core-ring { stroke: var(--gold); }
+  .m-core { fill: var(--gold); }
+  .m-pool { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; opacity: .7; }
+  .scene.is-in .m-agent { animation: pulse 3.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .scene.is-in .m-agent { animation: none; } }
+  .model__legend { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8) var(--s-21); font-size: var(--fs-xs); color: var(--text-muted); }
+  .model__legend li { display: flex; align-items: center; gap: var(--s-8); }
+  .lg { inline-size: 12px; block-size: 12px; border-radius: 50%; flex: none; }
+  .lg--core { background: var(--gold); } .lg--spec { border: 1.5px solid var(--gold); background: var(--void-2); } .lg--agent { background: rgb(125 139 255 / 0.75); border-radius: 2px; transform: rotate(45deg) scale(.8); } .lg--pool { block-size: 3px; border-radius: 3px; background: var(--gold); }
+  .model__bento { margin-top: var(--s-55); }
+
+  /* Scene 5 */
+  .path { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
+  @media (min-width: 900px) { .path { grid-template-columns: repeat(5, 1fr); } }
+  .path li { display: grid; gap: 4px; align-content: start; padding: var(--s-21); border: 1px solid var(--line); border-radius: var(--r-13); position: relative; background: rgb(var(--soma-rgb) / 0.02); }
+  .path li span:last-child { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; }
+  .path__n { color: var(--gold); font-size: var(--fs-xs); }
+
+  /* Scene 6 — plans, aligned as a clean comparison table */
+  .plans ul { list-style: none; padding: 0; margin: 0; }
+  .plan { display: grid; grid-template-columns: minmax(7.5rem, 0.9fr) minmax(4rem, 1.5fr) auto; align-items: center; gap: var(--s-21); padding-block: var(--s-21); border-bottom: 1px solid var(--line); }
+  .plan:first-child { border-top: 1px solid var(--line); }
+  .plan__name { font-size: var(--fs-base); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .plan__meter { block-size: 10px; border-radius: var(--r-pill); background: rgb(var(--soma-rgb) / 0.06); overflow: hidden; }
+  .plan__meter span { display: block; block-size: 100%; inline-size: var(--w); background: var(--gold-metal); border-radius: inherit; transform-origin: left; }
+  [dir='rtl'] .plan__meter span { transform-origin: right; }
+  .js .scene .plan__meter span { transform: scaleX(0); transition: transform var(--t-scene) var(--ease-phi); }
+  .js .scene.is-in .plan__meter span { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .js .scene .plan__meter span { transform: none; } }
+  .plan__fig { display: grid; justify-items: end; gap: 3px; text-align: end; }
+  .plan__price { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-md); color: var(--soma); letter-spacing: -0.01em; font-feature-settings: 'tnum'; }
+  .plan__credits { font-size: var(--fs-xs); color: var(--text-subtle); }
+  .plans__rate { margin-top: var(--s-21); font-size: var(--fs-xs); color: var(--text-subtle); }
+  @media (max-width: 560px) {
+    .plan { grid-template-columns: 1fr auto; gap: var(--s-13); }
+    .plan__meter { grid-column: 1 / -1; order: 3; }
+  }
+  .needs { list-style: none; padding: 0; display: grid; gap: var(--s-8); margin-top: var(--s-34); }
+  @media (min-width: 900px) { .needs { grid-template-columns: repeat(4, 1fr); } }
+  .needs a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; gap: var(--s-8) var(--s-13); align-content: start; padding: var(--s-21); border: 1px solid var(--line); border-radius: var(--r-13); text-decoration: none; height: 100%; background: rgb(var(--soma-rgb) / 0.02); transition: border-color var(--t-base), background-color var(--t-base); }
+  .needs a:hover { border-color: var(--line-ui); background: rgb(var(--soma-rgb) / 0.045); }
+  .needs a > span:nth-child(2) { display: grid; gap: 2px; font-size: var(--fs-sm); }
+  .needs__pod { grid-column: 1 / -1; align-self: end; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--gold-light); border-top: 1px solid var(--line); padding-top: var(--s-8); margin-top: var(--s-8); }
+  .pilot-line { margin-top: var(--s-21); padding: var(--s-21) var(--s-34); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-21); }
+  .pilot-line p { max-width: 52ch; color: var(--text-muted); }
+
+  /* Scene 8 */
+  /* ---- Editorial headings: lighter, larger, calmer ---- */
+  .section-head { gap: var(--s-21); }
+  .section-head h2, .pods-head h2, .final__title, .explore h2, .story__step h2 { font-weight: 600; letter-spacing: -0.03em; }
+  .section-head h2, .pods-head h2, .explore h2 { font-size: clamp(2rem, 3.8vw, 3.4rem); line-height: 1.06; }
+
+  /* ---- Explore: light surface with editorial cards ---- */
+  .explore { background: var(--surface-light); color: var(--text); }
+  .explore__head { display: flex; flex-wrap: wrap; gap: var(--s-21); align-items: end; justify-content: space-between; margin-bottom: var(--s-55); }
+  .explore__eyebrow { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--gold); margin-bottom: var(--s-13); }
+  .explore__head h2 { max-width: 16ch; }
+  .explore__all { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; font-weight: 600; font-size: var(--fs-sm); color: var(--text); text-decoration: none; }
+  .explore__all :global(.icon) { inline-size: 18px; block-size: 18px; color: var(--gold); transition: transform var(--t-fast) var(--ease-out); }
+  .explore__all:hover :global(.icon) { transform: translateX(3px); }
+  .explore__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-34); }
+  @media (min-width: 820px) { .explore__grid { grid-template-columns: repeat(3, 1fr); } }
+  .ecard { display: grid; grid-template-rows: auto 1fr; block-size: 100%; text-decoration: none; color: inherit; }
+  .ecard__art { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--r-13); overflow: hidden; background: radial-gradient(70% 70% at 50% 45%, #1a1d29, var(--void) 80%); }
+  .ecard__art { position: relative; }
+  .ecard__body { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--s-8); padding-top: var(--s-21); }
+  .ecard__tag { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-subtle); }
+  .ecard__title { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  .ecard__text { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.6; }
+  .ecard__more { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s-13); padding-top: var(--s-13); border-top: 1px solid var(--line-strong); font-size: var(--fs-sm); font-weight: 600; }
+  .ecard__more :global(.icon) { inline-size: 18px; block-size: 18px; transition: transform var(--t-fast) var(--ease-out); }
+  .ecard:hover .ecard__more :global(.icon) { transform: translateX(4px); }
+  .ecard:hover .ecard__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  [dir='rtl'] .ecard__more :global(.icon), [dir='rtl'] .explore__all :global(.icon) { transform: scaleX(-1); }
+
+  .final__inner { display: grid; justify-items: center; text-align: center; gap: var(--s-21); max-width: 54rem; }
+  .final__art { inline-size: 233px; }
+  .final__title { font-size: var(--fs-3xl); }
+  .final__text { margin-inline: auto; }
+  .final__ctas { justify-content: center; }
+  .final__trust { list-style: none; margin-top: var(--s-13); padding: var(--s-13) var(--s-34); border: 1px solid var(--line); border-radius: var(--r-pill); background: rgb(var(--soma-rgb) / 0.02); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-34); font-size: var(--fs-sm); color: var(--text-muted); }
+  .final__trust li { display: inline-flex; align-items: center; gap: var(--s-8); }
+  .final__trust :global(.icon) { color: var(--gold); }
+
+  /* Scene photos (general scene photography; never captioned as staff or clients) */
+  .scene-photo { margin: 0; position: relative; overflow: hidden; border-radius: var(--r-13); border: 1px solid rgb(var(--soma-rgb) / 0.08); background: var(--void-2); }
+  .story__step .scene-photo { margin-top: var(--s-13); }
+  .scene-photo--wide { aspect-ratio: 21 / 9; margin-bottom: var(--s-34); }
+  .scene-photo--wide :global(img) { block-size: 100%; object-fit: cover; }
+  .final__photo { inline-size: 100%; margin: var(--s-13) 0; }
+  @media (max-width: 759px) { .scene-photo--wide { aspect-ratio: 16 / 9; } }
+</style>

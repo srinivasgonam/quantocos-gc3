@@ -1,0 +1,96 @@
+---
+/**
+ * Tabbed sections (category layouts: solutions, model). Pattern: enterprise feature tabs.
+ * The server renders every panel in reading order, each a normal <section> with its own
+ * heading and id. Without JS the tab row stays hidden and the panels simply stack, so no
+ * content is ever unreachable. With JS the row appears, panels become an ARIA tablist
+ * (arrow keys, Home/End), and a #hash that points at or inside a panel opens that panel.
+ *
+ * Children: elements carrying data-tab-panel and an id that matches a `tabs` entry.
+ */
+interface Props { tabs: { id: string; label: string }[]; label: string; uid: string; enabled?: boolean }
+const { tabs, label, uid, enabled = true } = Astro.props;
+---
+{!enabled ? <slot /> : (
+<div class="tabset" data-tabset id={uid}>
+  <div class="container tabset__bar" hidden data-tabbar>
+    <div class="tabset__list" role="tablist" aria-label={label}>
+      {tabs.map((tb, i) => (
+        <button type="button" role="tab" class="tabset__tab" id={`${uid}-tab-${tb.id}`} aria-controls={tb.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={tb.id}>{tb.label}</button>
+      ))}
+    </div>
+  </div>
+  <slot />
+</div>
+)}
+
+<script>
+  const sets = document.querySelectorAll<HTMLElement>('[data-tabset]');
+  sets.forEach((set) => {
+    const bar = set.querySelector<HTMLElement>(':scope > [data-tabbar]');
+    if (!bar) return;
+    // Only this set's own tabs (panels may contain other tab widgets).
+    const tabs = Array.from(bar.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = tabs.map((t) => document.getElementById(t.dataset.tab!)).filter(Boolean) as HTMLElement[];
+    if (!tabs.length || panels.length !== tabs.length) return;
+    bar.hidden = false;
+    set.classList.add('is-tabbed');
+    panels.forEach((p, i) => {
+      p.setAttribute('role', 'tabpanel');
+      p.setAttribute('aria-labelledby', tabs[i].id);
+      p.tabIndex = -1;
+    });
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        panels[j].hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const rtl = document.documentElement.dir === 'rtl';
+        const next = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 } as Record<string, number>;
+        let k = -1;
+        if (e.key in next) k = (i + next[e.key] + tabs.length) % tabs.length;
+        else if (e.key === 'Home') k = 0;
+        else if (e.key === 'End') k = tabs.length - 1;
+        if (k >= 0) { e.preventDefault(); select(k, true); }
+      });
+    });
+    // Open the panel a #hash points at (or contains), e.g. from the in-page nav.
+    const fromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!id) return;
+      const target = document.getElementById(id);
+      const i = target ? panels.findIndex((p) => p === target || p.contains(target)) : -1;
+      if (i >= 0) {
+        select(i);
+        requestAnimationFrame(() => set.scrollIntoView({ block: 'start' }));
+      }
+    };
+    select(0);
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+  });
+</script>
+
+<style>
+  .tabset.is-tabbed { padding-block: var(--section-y) 0; }
+  .tabset__bar { margin-bottom: var(--s-34); }
+  .tabset__list { display: flex; gap: var(--s-5); overflow-x: auto; scrollbar-width: none; padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-pill); inline-size: fit-content; max-inline-size: 100%; }
+  .tabset__tab { flex: none; min-height: 44px; padding-inline: var(--s-21); border: 0; border-radius: var(--r-pill); background: none; color: var(--text-muted); font: inherit; font-weight: 500; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; transition: background var(--t-fast), color var(--t-fast); }
+  .tabset__tab:hover { color: var(--soma); background: rgb(var(--soma-rgb) / 0.06); }
+  .tabset__tab[aria-selected='true'] { color: var(--void); background: var(--soma); }
+  .tabset__tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* Tabbed: panels sit in one bordered frame; the first panel's top padding is the bar's. */
+  .tabset.is-tabbed > :global([data-tab-panel]) { padding-block: 0 var(--section-y); }
+  .tabset.is-tabbed > :global([data-tab-panel]:focus-visible) { outline: none; box-shadow: none; }
+  @media (max-width: 680px) { .tabset__list { border-radius: var(--r-13); } }
+  @media (forced-colors: active) {
+    .tabset__tab[aria-selected='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+</style>

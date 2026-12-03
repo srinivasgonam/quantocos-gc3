@@ -1,0 +1,291 @@
+---
+/**
+ * Magic Bento — the six operating-model pillars as a bento grid, after React Bits'
+ * "Magic Bento": live mini artwork per card, edge light that follows the cursor
+ * across the whole grid, an inner spotlight, and a click wave.
+ *
+ * Every artwork shows a real GC³ fact (gate names, weekly review + monthly
+ * statement, published catalogue credit values). Rules kept: tokens only; the
+ * artwork plays once when the card enters view and replays on hover/focus —
+ * nothing loops on its own; reduced motion shows each artwork's final state.
+ */
+import CapGlyph from './geometry/CapGlyph.astro';
+import { GATES, CATALOGUE, TRACK_ORDER } from '../data/commercial';
+import { useT, formatNumber } from '../i18n';
+interface Props { locale: string; items: { title: string; text: string }[] }
+const { locale, items } = Astro.props;
+const t = useT(locale);
+const g = (code: string) => GATES.find((x) => x.code === code)!.name;
+const cat = (id: string) => CATALOGUE.find((c) => c.id === id)!;
+const draws = [cat('landing-page'), cat('seo-article'), cat('carousel')];
+const POOL = 240;
+const used = draws.reduce((a, d) => a + d.credits, 0);
+const steps = [
+  { label: t('bento.parse'), kind: 'agent' },
+  { label: t('bento.drafts'), kind: 'agent' },
+  { label: g('G3'), kind: 'human' },
+  { label: g('G4'), kind: 'human' },
+  { label: g('G5'), kind: 'human' },
+];
+---
+<ul class="mb" role="list" data-mb>
+  {items.slice(0, 6).map((it, i) => (
+    <li class={`mb-card mb-card--${i}`} tabindex="0">
+      <div class="mb-art" aria-hidden="true">
+        {i === 0 && (
+          <div class="art-mgr">
+            <div class="art-mgr__avatar"><span>PM</span></div>
+            <ul class="art-mgr__list">
+              {[t('bento.brief'), t('bento.weekly'), t('bento.statement')].map((l, k) => (
+                <li style={`--k:${k}`}><span class="tick"></span>{l}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {i === 1 && (
+          <div class="art-spec">
+            {TRACK_ORDER.map((tr, k) => <span class="art-spec__n" style={`--k:${k}`}><CapGlyph track={tr} size={26} /></span>)}
+          </div>
+        )}
+        {i === 2 && (
+          <div class="art-ai">
+            <div class="art-ai__head"><span class="art-ai__badge">GC³</span><span>{t('bento.workflow')}</span></div>
+            <ol class="art-ai__steps">
+              {steps.map((s, k) => (
+                <li class={`is-${s.kind}`} style={`--k:${k}`}>
+                  <span class="dot"></span><span class="lbl">{s.label}</span>
+                  <span class="tag">{s.kind === 'agent' ? t('bento.agent') : t('bento.human')}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {i === 3 && (
+          <div class="art-ws">
+            <div class="art-ws__doc">
+              <p class="art-ws__title">{t('bento.plan')}</p>
+              <span class="ln" style="--w:86%"></span><span class="ln" style="--w:64%"></span><span class="ln" style="--w:74%"></span>
+              <span class="ln ln--sel" style="--w:52%"></span><span class="ln" style="--w:80%"></span>
+              <span class="cur cur--a"><svg viewBox="0 0 12 14"><path d="M1 1l10 6-4.5 1.2L4.6 13z" /></svg><b>{t('bento.manager')}</b></span>
+              <span class="cur cur--b"><svg viewBox="0 0 12 14"><path d="M1 1l10 6-4.5 1.2L4.6 13z" /></svg><b>{t('bento.you')}</b></span>
+            </div>
+          </div>
+        )}
+        {i === 4 && (
+          <div class="art-pool">
+            <div class="art-pool__top"><span>{t('bento.pool')}</span><b>{formatNumber(POOL - used, locale)} / {POOL} cr</b></div>
+            <div class="art-pool__bar"><span style={`--left:${((POOL - used) / POOL * 100).toFixed(1)}%`}></span></div>
+            <ul class="art-pool__draws">
+              {draws.map((d, k) => <li style={`--k:${k}`}><span>{d.name.split(',')[0]}</span><b>−{formatNumber(d.credits, locale)}</b></li>)}
+            </ul>
+            <p class="art-pool__note">{t('sec.illustrative')}</p>
+          </div>
+        )}
+        {i === 5 && (
+          <div class="art-gates">
+            <div class="art-gates__track">
+              {GATES.map((gt, k) => <span class="art-gates__g" style={`--k:${k}`}>{gt.code}</span>)}
+            </div>
+            <p class="art-gates__cap"><span class="mono">G1</span> {g('G1')}</p>
+          </div>
+        )}
+      </div>
+      <div class="mb-copy">
+        <span class="mb-n mono">{String(i + 1).padStart(2, '0')}</span>
+        <h3>{it.title}</h3>
+        <p>{it.text}</p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-mb]').forEach((grid) => {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.mb-card'));
+    const replay = (c: HTMLElement) => { c.classList.remove('is-play'); void c.offsetWidth; c.classList.add('is-play'); };
+
+    // Edge light + spotlight: every card tracks the pointer, so light spills onto neighbours.
+    let raf = 0, px = 0, py = 0;
+    const paint = () => {
+      raf = 0;
+      for (const c of cards) {
+        const r = c.getBoundingClientRect();
+        const x = px - r.left, y = py - r.top;
+        const dx = Math.max(r.left - px, 0, px - r.right), dy = Math.max(r.top - py, 0, py - r.bottom);
+        const near = Math.max(0, 1 - Math.hypot(dx, dy) / 180);
+        c.style.setProperty('--mx', x + 'px');
+        c.style.setProperty('--my', y + 'px');
+        c.style.setProperty('--near', near.toFixed(3));
+      }
+    };
+    grid.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(paint); });
+    grid.addEventListener('pointerleave', () => { cards.forEach((c) => c.style.setProperty('--near', '0')); });
+
+    cards.forEach((c) => {
+      c.addEventListener('pointerenter', () => { if (!reduced) replay(c); });
+      c.addEventListener('focus', () => { if (!reduced) replay(c); });
+      // Click wave
+      c.addEventListener('pointerdown', (e) => {
+        if (reduced) return;
+        const r = c.getBoundingClientRect();
+        const w = document.createElement('span');
+        w.className = 'mb-wave';
+        const size = Math.hypot(r.width, r.height) * 2;
+        w.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${size}px;height:${size}px`;
+        c.append(w);
+        w.addEventListener('animationend', () => w.remove());
+      });
+    });
+
+    // Play each artwork once as it comes into view.
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { (en.target as HTMLElement).classList.add('is-play'); io.unobserve(en.target); } });
+    }, { threshold: 0.45 });
+    cards.forEach((c) => (reduced ? c.classList.add('is-done') : io.observe(c)));
+  });
+</script>
+
+<style>
+  .mb { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-13); grid-template-columns: 1fr; }
+  @media (min-width: 680px) {
+    .mb { grid-template-columns: repeat(2, 1fr); }
+    .mb-card--2, .mb-card--3 { grid-column: span 2; }
+  }
+  @media (min-width: 1000px) {
+    .mb { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(236px, auto); }
+    .mb-card--0 { grid-column: 1; grid-row: 1; }
+    .mb-card--1 { grid-column: 2; grid-row: 1; }
+    .mb-card--2 { grid-column: 3 / 5; grid-row: 1 / 3; }
+    .mb-card--3 { grid-column: 1 / 3; grid-row: 2; }
+    .mb-card--4 { grid-column: 1 / 3; grid-row: 3; }
+    .mb-card--5 { grid-column: 3 / 5; grid-row: 3; }
+  }
+
+  /* ---- Card shell, inner spotlight, cursor edge light ---- */
+  .mb-card {
+    --mx: 50%; --my: 50%; --near: 0;
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-rows: 1fr auto; gap: var(--s-21);
+    padding: var(--s-21); border-radius: var(--r-21);
+    background: linear-gradient(180deg, rgb(21 24 35 / .72), rgb(9 11 17 / .82));
+    border: 1px solid var(--line);
+    box-shadow: var(--edge-highlight);
+    transition: transform var(--t-base) var(--ease-out), border-color var(--t-base);
+  }
+  .mb-card:hover { transform: translateY(-2px); }
+  .mb-card:focus-visible { border-radius: var(--r-21); }
+  .mb-card::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx) var(--my), rgb(var(--gold-rgb) / .1), transparent 70%);
+    opacity: calc(var(--near) * 1.2);
+  }
+  .mb-card::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: radial-gradient(200px circle at var(--mx) var(--my), var(--gold-light), rgb(var(--gold-rgb) / .35) 40%, transparent 72%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: var(--near);
+  }
+  .mb-wave {
+    position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgb(var(--gold-rgb) / .22), rgb(var(--gold-rgb) / .06) 40%, transparent 65%);
+    transform: translate(-50%, -50%) scale(0); animation: mb-wave var(--t-scene) var(--ease-out) forwards;
+  }
+  @keyframes mb-wave { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+  .mb-art { display: grid; align-items: center; min-block-size: 96px; }
+  .mb-copy { display: grid; gap: 4px; }
+  .mb-n { font-size: var(--fs-xs); color: var(--gold); }
+  .mb-copy h3 { font-size: var(--fs-md); }
+  .mb-copy p { color: var(--text-muted); font-size: var(--fs-sm); max-inline-size: 38em; }
+
+  /* Shared animation helpers: play when .is-play is set; final state when .is-done (reduced motion). */
+  .mono { font-family: var(--font-mono); }
+
+  /* 01 Manager */
+  .art-mgr { display: flex; align-items: center; gap: var(--s-21); }
+  .art-mgr__avatar { position: relative; inline-size: 56px; block-size: 56px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: var(--gold-metal); color: var(--on-gold); font: 600 var(--fs-sm) var(--font-mono); box-shadow: 0 0 0 6px rgb(var(--gold-rgb) / .1); }
+  .art-mgr__avatar::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; border: 1px solid rgb(var(--gold-rgb) / .3); }
+  .art-mgr__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; font-size: var(--fs-xs); color: var(--text-muted); }
+  .art-mgr__list li { display: flex; align-items: center; gap: var(--s-8); }
+  .tick { inline-size: 14px; block-size: 14px; border-radius: 50%; border: 1px solid var(--line-ui); flex: none; position: relative; }
+  .tick::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--gold); transform: scale(0); }
+  .is-play .tick::after { animation: pop var(--t-slow) var(--ease-phi) both; animation-delay: calc(200ms + var(--k) * 260ms); }
+  .is-done .tick::after { transform: none; }
+
+  /* 02 Specialists */
+  .art-spec { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--s-8); }
+  .art-spec__n { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: var(--void-2); color: rgb(var(--soma-rgb) / .55);
+    transition: color var(--t-base), border-color var(--t-base); }
+  .is-play .art-spec__n { animation: light var(--t-slow) var(--ease-phi) both; animation-delay: calc(150ms + var(--k) * 110ms); }
+  .is-done .art-spec__n { color: var(--gold-light); border-color: rgb(var(--gold-rgb) / .6); }
+
+  /* 03 AI workflow */
+  .art-ai { border: 1px solid var(--line); border-radius: var(--r-13); background: var(--surface-light, rgb(5 6 10 / .5)); overflow: hidden; }
+  .art-ai__head { display: flex; align-items: center; gap: var(--s-8); padding: var(--s-13); border-bottom: 1px solid var(--line); font-size: var(--fs-xs); color: var(--text-muted); }
+  .art-ai__badge { font: 600 0.6875rem var(--font-mono); padding: 2px 8px; border-radius: var(--r-pill); background: rgb(var(--gold-rgb) / .14); color: var(--gold-light); border: 1px solid rgb(var(--gold-rgb) / .4); }
+  .art-ai__steps { list-style: none; margin: 0; padding: var(--s-8) var(--s-13) var(--s-13); display: grid; position: relative; }
+  .art-ai__steps li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-13); padding-block: 9px; font-size: var(--fs-sm); color: var(--text-subtle); position: relative; }
+  .art-ai__steps li + li::before { content: ''; position: absolute; inset-inline-start: 7px; top: -9px; block-size: 18px; inline-size: 1px; background: var(--line-strong); }
+  .art-ai__steps .dot { inline-size: 15px; block-size: 15px; border-radius: 50%; border: 1px solid var(--line-ui); position: relative; background: var(--surface-light, var(--void)); }
+  .art-ai__steps .is-agent .dot { border-radius: 4px; transform: rotate(45deg) scale(.85); }
+  .art-ai__steps .dot::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; transform: scale(0); background: var(--gold); }
+  .art-ai__steps .is-agent .dot::after { background: var(--spec-6); }
+  .art-ai__steps .tag { font: 500 0.6875rem var(--font-mono); letter-spacing: .04em; padding: 2px 8px; border-radius: var(--r-pill); border: 1px solid var(--line); color: var(--text-subtle); }
+  .art-ai__steps .is-human .tag { border-color: rgb(var(--gold-rgb) / .35); color: var(--gold-light); }
+  .is-play .art-ai__steps li { animation: row var(--t-slow) var(--ease-phi) both; animation-delay: calc(200ms + var(--k) * 340ms); }
+  .is-play .art-ai__steps .dot::after { animation: pop var(--t-base) var(--ease-phi) both; animation-delay: calc(380ms + var(--k) * 340ms); }
+  .is-done .art-ai__steps li { color: var(--soma); }
+  .is-done .art-ai__steps .dot::after { transform: none; }
+
+  /* 04 Workspace */
+  .art-ws__doc { position: relative; border: 1px solid var(--line); border-radius: var(--r-13); background: var(--surface-light, rgb(5 6 10 / .5)); padding: var(--s-13) var(--s-21) var(--s-21); display: grid; gap: 9px; }
+  .art-ws__title { font-size: var(--fs-sm); font-weight: 600; margin-bottom: 4px; }
+  .ln { display: block; block-size: 6px; inline-size: var(--w); border-radius: 3px; background: rgb(var(--soma-rgb) / .1); }
+  .ln--sel { background: rgb(var(--gold-rgb) / .22); box-shadow: inset -2px 0 0 var(--gold-light); }
+  .cur { position: absolute; display: inline-flex; align-items: flex-start; gap: 2px; left: 0; top: 0; }
+  .cur svg { inline-size: 12px; block-size: 14px; }
+  .cur b { font: 600 0.625rem var(--font-mono); padding: 2px 6px; border-radius: 6px; margin-top: 10px; white-space: nowrap; }
+  .cur--a svg { fill: var(--gold-light); } .cur--a b { background: var(--gold); color: var(--on-gold); }
+  .cur--b svg { fill: var(--spec-5); } .cur--b b { background: var(--spec-5); color: var(--void); }
+  .cur--a { transform: translate(52%, 34px); } .cur--b { transform: translate(18%, 96px); }
+  .is-play .cur--a { animation: cur-a 2.6s var(--ease-phi) both; }
+  .is-play .cur--b { animation: cur-b 2.6s var(--ease-phi) both 120ms; }
+  @keyframes cur-a { 0% { transform: translate(78%, 12px); } 50% { transform: translate(34%, 58px); } 100% { transform: translate(52%, 34px); } }
+  @keyframes cur-b { 0% { transform: translate(4%, 110px); } 55% { transform: translate(40%, 74px); } 100% { transform: translate(18%, 96px); } }
+
+  /* 05 Credit pool */
+  .art-pool { display: grid; gap: var(--s-8); }
+  .art-pool__top { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--text-muted); }
+  .art-pool__top b { font-family: var(--font-mono); color: var(--gold-light); font-weight: 600; }
+  .art-pool__bar { block-size: 10px; border-radius: 5px; background: rgb(var(--soma-rgb) / .06); overflow: hidden; }
+  .art-pool__bar span { display: block; block-size: 100%; inline-size: var(--left); background: var(--gold-metal); border-radius: inherit; }
+  .is-play .art-pool__bar span { animation: drain 1.6s var(--ease-phi) both .2s; }
+  .art-pool__draws { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-8); }
+  .art-pool__draws li { display: inline-flex; gap: var(--s-8); align-items: baseline; padding: 4px 10px; border-radius: var(--r-pill); border: 1px solid var(--line); font-size: var(--fs-xs); color: var(--text-muted); }
+  .art-pool__draws b { font-family: var(--font-mono); color: var(--gold-light); font-weight: 500; }
+  .is-play .art-pool__draws li { animation: row var(--t-slow) var(--ease-phi) both; animation-delay: calc(300ms + var(--k) * 380ms); }
+  .art-pool__note { font: 0.6875rem var(--font-mono); color: var(--text-subtle); letter-spacing: .04em; }
+
+  /* 06 Accountable delivery */
+  .art-gates { display: grid; gap: var(--s-13); }
+  .art-gates__track { display: flex; justify-content: space-between; position: relative; max-inline-size: 360px; }
+  .art-gates__track::before { content: ''; position: absolute; inset-inline: 22px; top: 50%; block-size: 1px; background: var(--line-strong); }
+  .art-gates__g { position: relative; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%;
+    background: var(--surface-light, var(--void)); border: 1px solid var(--line-ui); font: 600 var(--fs-xs) var(--font-mono); color: var(--text-subtle); }
+  .is-play .art-gates__g { animation: gate var(--t-slow) var(--ease-phi) both; animation-delay: calc(200ms + var(--k) * 260ms); }
+  .is-done .art-gates__g { border-color: rgb(var(--gold-rgb) / .7); color: var(--gold-light); }
+  .art-gates__cap { font-size: var(--fs-xs); color: var(--text-muted); }
+  .art-gates__cap .mono { color: var(--gold); }
+
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes light { from { color: rgb(var(--soma-rgb) / .55); border-color: var(--line-strong); } to { color: var(--gold-light); border-color: rgb(var(--gold-rgb) / .6); } }
+  @keyframes row { from { color: var(--text-subtle); opacity: .35; transform: translateX(-6px); } to { color: var(--soma); opacity: 1; transform: none; } }
+  @keyframes drain { from { inline-size: 100%; } }
+  @keyframes gate { to { border-color: rgb(var(--gold-rgb) / .7); color: var(--gold-light); box-shadow: 0 0 0 4px rgb(var(--gold-rgb) / .08); } }
+
+  @media (forced-colors: active) { .mb-card::before, .mb-card::after, .mb-wave { display: none; } }
+</style>

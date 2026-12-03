@@ -1,0 +1,32 @@
+/** Old source-site paths → new paths (see PAGE-MAPPING.md). Emitted as /_redirects. Nothing is deployed. */
+const tracks = ['creative', 'digital', 'strategy', 'interactive', 'automation', 'remau'];
+const sols = ['internal-communications', 'external-communications', 'business-operations'];
+export const REDIRECTS: [string, string][] = [
+  ['/index.html', '/'],
+  ['/capabilities.html', '/capabilities/'],
+  ...tracks.map((t) => [`/capabilities/${t}.html`, `/capabilities/${t}/`] as [string, string]),
+  ['/solutions.html', '/solutions/'],
+  ['/solutions/growth-marketing.html', '/solutions/growth-and-marketing/'],
+  ...sols.map((s) => [`/solutions/${s}.html`, `/solutions/${s}/`] as [string, string]),
+  ['/industries.html', '/industries/'],
+  ['/industries/professional.html', '/industries/professional-services/'],
+  ['/industries/retail.html', '/industries/retail-ecommerce/'],
+  ['/industries/technology.html', '/industries/technology-startups/'],
+  ['/industries/real-estate.html', '/industries/real-estate/'],
+  ['/gc3.html', '/gc3/'],
+  ['/how-it-works.html', '/how-it-works/'],
+  ['/pricing.html', '/pricing/'],
+  ['/why-quantocos.html', '/why-quantocos/'],
+  ['/company.html', '/company/'],
+  ['/resources.html', '/resources/'],
+  ['/insights.html', '/insights/'],
+  ['/faq.html', '/faq/'],
+  ['/contact.html', '/contact/'],
+  ['/talk-to-an-expert.html', '/book-a-discovery-call/'],
+  ['/privacy.html', '/legal/privacy/'],
+  ['/terms.html', '/legal/terms/'],
+  ['/products.html', '/pricing/'],
+  ['/compare.html', '/why-quantocos/'],
+  ['/contracts.html', '/legal/terms/'],
+  ['/onboarding.html', '/how-it-works/'],
+];

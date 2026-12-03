@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageArt from '../components/geometry/PageArt.astro';
+import Photo from '../components/Photo.astro';
+import { PHOTOS } from '../data/photos';
+import { href } from '../i18n/routes';
+import { useT } from '../i18n';
+import { MAIN_NAV } from '../data/navigation';
+const locale = 'en-US';
+const t = useT(locale);
+---
+<Base locale={locale} pageId="404" title={`${t('404.title')} | Quantocos GC³`} description={t('404.text')}>
+  <section class="section nf">
+    <div class="container nf__inner">
+      <div class="nf__art" aria-hidden="true"><PageArt variant="point" uid="nf" /></div>
+      <p class="eyebrow">404</p>
+      <h1>{t('404.title')}</h1>
+      <p class="lead">{t('404.text')}</p>
+      <div class="cluster nf__ctas">
+        <a class="btn btn--gold" href={href('home', locale)}>{t('404.home')}<Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href={href('book', locale)}>{t('cta.book')}</a>
+      </div>
+      <ul class="nf__links" role="list">
+        {MAIN_NAV.map((n) => <li><a class="text-link" href={href(n.page, locale)}>{t(n.label)}</a></li>)}
+      </ul>
+      <figure class="nf__photo"><Photo photo={PHOTOS.notFound} eager sizes="(min-width: 800px) 736px, 100vw" /></figure>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf__inner { display: grid; justify-items: center; text-align: center; gap: var(--s-21); max-width: 46rem; }
+  .nf__art { inline-size: 144px; }
+  .nf__ctas { justify-content: center; }
+  .nf__photo { margin: var(--s-13) 0 0; inline-size: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-21); border: 1px solid rgb(var(--soma-rgb) / 0.08); background: var(--void-2); }
+  .nf__photo :global(img) { block-size: 100%; object-fit: cover; object-position: 75% 50%; }
+  .nf__links { list-style: none; padding: var(--s-21) 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-13) var(--s-21); border-top: 1px solid var(--line); }
+</style>

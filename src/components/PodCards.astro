@@ -1,0 +1,84 @@
+---
+/**
+ * Published pods (price + credit pool) and the three scoped tracks.
+ * All figures from src/data/commercial.ts, formatted per locale (currency stays USD).
+ */
+import Icon from './Icon.astro';
+import CapGlyph from './geometry/CapGlyph.astro';
+import { PODS, PUBLISHED_TRACKS, CREDIT_RATE, catalogueFor, type TrackId } from '../data/commercial';
+import { href } from '../i18n/routes';
+import { useT, formatUSD, formatNumber } from '../i18n';
+interface Props { locale: string; text?: Record<string, string>; showItems?: boolean; featured?: TrackId }
+const { locale, text = {}, showItems = true, featured = 'digital' } = Astro.props;
+const t = useT(locale);
+const scoped: TrackId[] = ['interactive', 'automation', 'remau'];
+const pageOf = (tr: TrackId) => 'cap-' + tr;
+const maxCredits = 360;
+---
+<div class="pods">
+  <ul class="grid grid--3 pods__list" role="list">
+    {PUBLISHED_TRACKS.map((tr, i) => {
+      const p = PODS[tr];
+      return (
+        <li class:list={['pod glass', tr === featured && 'spec-edge pod--featured']} data-theme={tr} data-reveal>
+          <div class="pod__head">
+            <CapGlyph track={tr} size={44} />
+            <span class="card__index">{String(i + 1).padStart(2, '0')} · {t('price.published')}</span>
+          </div>
+          <h3>{p.name}</h3>
+          <p class="price">{formatUSD(p.monthly!, locale)}<small> {t('price.perMonth')}</small></p>
+          <div class="pod__pool" aria-hidden="true"><span style={`inline-size:${((p.credits ?? 0) * 100) / maxCredits}%`}></span></div>
+          <p class="pod__credits mono">{formatNumber(p.credits!, locale)} {t('price.credits')} · {formatUSD(CREDIT_RATE, locale)} {t('price.perCredit')}</p>
+          <p class="pod__text">{text[tr] ?? p.summary}</p>
+          {showItems && (
+            <details class="pod__items">
+              <summary>{t('sec.catalogue')}<Icon name="plus" /></summary>
+              <ul role="list">
+                {catalogueFor(tr, 'home').map((it) => <li><span>{it.name}</span><span class="mono">{formatNumber(it.credits, locale)} {t('price.creditsShort')}</span></li>)}
+              </ul>
+            </details>
+          )}
+          <a class="btn btn--text" href={href(pageOf(tr), locale)}>{t('cta.podDetails')}<Icon name="arrow" /></a>
+        </li>
+      );
+    })}
+  </ul>
+  <div class="pods__scoped panel" data-reveal>
+    <div>
+      <p class="eyebrow eyebrow--plain">{t('price.scoped')}</p>
+      <p class="muted mt-8">{t('price.scopedNote')}</p>
+    </div>
+    <ul class="pods__scoped-list" role="list">
+      {scoped.map((tr) => (
+        <li data-theme={tr}><a href={href(pageOf(tr), locale)}><CapGlyph track={tr} size={34} /><span>{PODS[tr].name}</span><Icon name="arrow" /></a></li>
+      ))}
+    </ul>
+  </div>
+</div>
+<style>
+  .pods__list { list-style: none; padding: 0; align-items: stretch; }
+  .pod { padding: var(--s-34); display: grid; gap: var(--s-13); align-content: start; border-radius: var(--r-21); }
+  .pod--featured { box-shadow: var(--edge-highlight), var(--edge-shadow), 0 0 55px -21px rgb(125 139 255 / 0.35); }
+  .pod__head { display: flex; justify-content: space-between; align-items: center; }
+  .pod h3 { font-size: var(--fs-lg); }
+  .pod__pool { block-size: 3px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .pod__pool span { display: block; block-size: 100%; background: var(--gold-metal); border-radius: 3px; }
+  .pod__credits { font-size: var(--fs-xs); color: var(--gold-light); }
+  .pod__text { color: var(--text-muted); font-size: var(--fs-sm); }
+  .pod__items { border-top: 1px solid var(--line); }
+  .pod__items summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 44px; cursor: pointer; font-size: var(--fs-sm); font-weight: 500; }
+  .pod__items summary::-webkit-details-marker { display: none; }
+  .pod__items summary :global(.icon) { inline-size: 16px; block-size: 16px; color: var(--gold); transition: transform var(--t-base); }
+  .pod__items[open] summary :global(.icon) { transform: rotate(45deg); }
+  .pod__items ul { list-style: none; padding: 0 0 var(--s-8); display: grid; gap: var(--s-5); font-size: var(--fs-sm); }
+  .pod__items li { display: flex; justify-content: space-between; gap: var(--s-13); color: var(--text-muted); border-bottom: 1px dashed var(--line); padding-block: 4px; }
+  .pod__items li .mono { color: var(--gold-light); white-space: nowrap; }
+  .pods__scoped { margin-top: var(--s-21); padding: var(--s-21) var(--s-34); display: grid; gap: var(--s-21); align-items: center; }
+  @media (min-width: 900px) { .pods__scoped { grid-template-columns: var(--col-minor) var(--col-major); } }
+  .pods__scoped-list { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
+  @media (min-width: 680px) { .pods__scoped-list { grid-template-columns: repeat(3, 1fr); } }
+  .pods__scoped-list a { display: flex; align-items: center; gap: var(--s-13); padding: var(--s-8) var(--s-13); border: 1px solid var(--line); border-radius: var(--r-13); text-decoration: none; min-height: 55px; font-weight: 500; font-size: var(--fs-sm); }
+  .pods__scoped-list a:hover { border-color: var(--line-ui); background: rgb(var(--soma-rgb) / 0.03); }
+  .pods__scoped-list a :global(.arrow) { margin-inline-start: auto; inline-size: 16px; block-size: 16px; color: var(--gold); }
+  [dir='rtl'] .pods__scoped-list a :global(.arrow) { transform: scaleX(-1); }
+</style>

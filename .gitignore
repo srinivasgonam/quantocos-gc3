@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+qa-output/
+
+# logs
+*.log
+
+# local revert snapshots (git history replaces these)
+_backups/
+
+# env / OS
+.env
+.env.*
+.DS_Store
+Thumbs.db

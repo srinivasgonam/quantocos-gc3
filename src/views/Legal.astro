@@ -1,0 +1,44 @@
+---
+/** Privacy policy and terms of service — verbatim legal text (not translated without legal review). */
+import PageHero from '../components/PageHero.astro';
+import { useT, formatDate } from '../i18n';
+import type { ContentPack } from '../content';
+interface Props { locale: string; pageId: string; pack: ContentPack }
+const { locale, pageId, pack } = Astro.props;
+const t = useT(locale);
+const doc = (pageId === 'privacy' ? pack.privacy : pack.terms) as typeof pack.privacy & { lastReviewed: string | null };
+---
+<PageHero locale={locale} pageId={pageId} eyebrow={doc.eyebrow} title={doc.title} intro={doc.intro} chips={doc.chips} primary={false} secondary={null} />
+
+<section class="section legal" aria-labelledby="lg-h">
+  <div class="container legal__grid">
+    <nav class="legal__toc" aria-label={t('misc.contents')}>
+      <p class="eyebrow eyebrow--plain">{t('misc.contents')}</p>
+      <ol role="list">{doc.sections.map((s) => <li><a href={'#' + s.id}>{s.title}</a></li>)}</ol>
+    </nav>
+    <div class="legal__body prose">
+      <h2 id="lg-h">{doc.leadTitle}</h2>
+      <p class="lead">{doc.lead}</p>
+      <p class="legal__date mono">
+        {t('misc.lastReviewed')}: {doc.lastReviewed ? <time datetime={doc.lastReviewed}>{formatDate(doc.lastReviewed, locale)}</time> : t('misc.notDated')}
+      </p>
+      {doc.sections.map((s) => (
+        <section id={s.id} aria-labelledby={s.id + '-h'}>
+          <h3 id={s.id + '-h'}>{s.title}</h3>
+          {s.paras.map((p) => <p>{p}</p>)}
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .legal { padding-top: 0; }
+  .legal__grid { display: grid; gap: var(--s-55); }
+  @media (min-width: 960px) { .legal__grid { grid-template-columns: var(--col-minor) var(--col-major); } .legal__toc { position: sticky; top: calc(var(--header-h) + var(--s-21)); align-self: start; } }
+  .legal__toc ol { list-style: none; padding: 0; display: grid; gap: 2px; margin-top: var(--s-13); }
+  .legal__toc a { display: block; padding: var(--s-8) 0; font-size: var(--fs-sm); color: var(--text-muted); text-decoration: none; border-inline-start: 1px solid var(--line); padding-inline-start: var(--s-13); }
+  .legal__toc a:hover { color: var(--soma); border-color: var(--gold); }
+  .legal__body section { scroll-margin-top: calc(var(--header-h) + var(--s-21)); padding-top: var(--s-21); }
+  .legal__date { font-size: var(--fs-xs); color: var(--text-subtle); }
+</style>
