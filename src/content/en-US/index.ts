@@ -7,3 +7,4 @@ export { gc3, how, pricing, pilot, calculator, customPod, why } from './commerci
 export { about, structure, trust, security, contact, book } from './corporate';
 export { resources, insights, faq } from './library';
 export { privacy, terms } from './legal';
+export { takeaways } from './takeaways';

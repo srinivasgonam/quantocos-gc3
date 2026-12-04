@@ -1,0 +1,178 @@
+/* ==========================================================================
+   GC³ SECTION SYSTEM — from gc3-section-system.html (project root).
+   One frame, five parts, every section:
+     eyebrow → title → lead → body → takeaway → footer strip
+   Spacing lives here only. Pattern rules are scoped to .sec so components
+   that share a class name (.btn, .card, .lead, .plan, .step) are untouched
+   outside a section.
+   Deliberate differences from the reference file:
+   - .frame uses overflow: clip (same look) instead of hidden, so position:
+     sticky inside a section (home story stage) keeps working.
+   - The reference's global "animation: none !important" reduced-motion rule
+     is not copied: every animated component already handles reduced motion.
+   ========================================================================== */
+
+/* ---- Tokens ------------------------------------------------------------- */
+:root {
+  --bg: #05060a;
+  --panel: #0b0d14;
+  --card: #121520;
+  --line: rgba(233, 230, 223, .12);
+  --ink: #e9e6df;
+  --mute: #9a9aa3;
+  --gold: #e2b450;
+  --gold-g: linear-gradient(90deg, #f6d98a, #d9a441 45%, #8f6522);
+  --paper: #efece4;
+
+  /* Map the site's existing tokens onto the reference palette, so every
+     component that already uses --gold / --soma / --void follows it. */
+  --void: var(--bg);
+  --soma: var(--ink);
+  --soma-rgb: 233 230 223;
+  --t-accent: #e2b450;
+  --t-accent-rgb: 226 180 80;
+  --t-accent-light: #f6d98a;
+  --t-accent-deep: #8f6522;
+  --gold-metal: var(--gold-g);
+
+  --font-display: Newsreader, Georgia, serif;
+  --font-body: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'Inter Tight', system-ui, sans-serif;
+}
+/* Arabic keeps its companion typeface (tokens.css :root[lang^='ar'] wins on specificity). */
+
+body { background: var(--bg); color: var(--ink); overflow-x: clip; }
+.display, h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; line-height: 1.08; text-wrap: balance; }
+html { scroll-padding-top: 72px; }
+
+/* ---- Section anatomy ---------------------------------------------------- */
+/* One gap for everything: the space between a frame and the screen edge equals
+   the space between two frames (half above + half below each section). */
+:root { --sec-gap: clamp(12px, 1.4vw, 20px); }
+.sec { padding: calc(var(--sec-gap) / 2) var(--sec-gap); }
+main > .sec:first-child { padding-top: var(--sec-gap); }
+main > .sec:last-child { padding-bottom: var(--sec-gap); }
+.sec * { min-width: 0; }
+.sec .frame {
+  max-width: 1880px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: clamp(28px, 4.5vw, 64px) clamp(22px, 4.5vw, 64px) 0; position: relative; overflow: clip;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #ffffff55 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 12%, #ffffff40 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 66%, #ffffff30 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 74%, #ffffff45 50%, transparent 51%),
+    radial-gradient(1px 1px at 25% 88%, #ffffff30 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 36%, #ffffff35 50%, transparent 51%);
+  background-size: 340px 300px;
+}
+.sec .frame::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--gold-g); opacity: .7; z-index: 3; }
+.sec .eyebrow { display: block; font-family: var(--font-body); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 14px; font-weight: 600; }
+.sec .eyebrow::before { content: none; }
+.sec .title { font-size: clamp(30px, 4vw, 48px); max-width: 20ch; color: var(--ink); }
+.sec .lead { color: var(--mute); max-width: 62ch; margin: 14px 0 0; font-size: 16.5px; line-height: 1.6; }
+.sec .body { margin-top: clamp(28px, 3.6vw, 44px); }
+.sec .take { margin: clamp(26px, 3vw, 38px) 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); font-weight: 600; color: var(--gold); max-width: 80ch; }
+.sec .foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding: 14px 0 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mute); }
+.sec .foot b { color: var(--ink); font-weight: 600; margin-right: 10px; }
+[dir='rtl'] .sec .foot b { margin-right: 0; margin-left: 10px; }
+
+.sec.is-light .frame { background: var(--paper); color: #16161b; background-image: none; }
+.sec.is-light :is(.title, h2, h3) { color: #16161b; }
+.sec.is-light .lead, .sec.is-light .foot { color: #5f5d58; }
+.sec.is-light .foot b { color: #16161b; }
+.sec.is-light .eyebrow, .sec.is-light .take { color: #8f6522; }
+.sec.is-light .take, .sec.is-light .foot { border-color: #16161b22; }
+
+/* ---- Buttons ------------------------------------------------------------ */
+.sec .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.sec .btn { min-height: 44px; padding: 0 20px; border-radius: 99px; font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.sec .btn:not(.ghost):not(.btn--text) { color: #14110a; background: var(--gold-g); }
+.sec .btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+.sec .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.sec.is-light .btn.ghost { color: #16161b; border-color: #16161b33; }
+/* The edge-glow CTA keeps its animation untouched: its face is painted on ::before
+   (fill = --gold-metal, mapped to --gold-g above), so the element stays transparent. */
+.sec .btn.btn-glow:not(.ghost):not(.btn--text) { background: transparent; }
+
+/* ---- Pattern: hero ------------------------------------------------------ */
+.sec .v-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
+.sec .v-hero .title { font-size: clamp(36px, 5vw, 60px); }
+.sec .rule { height: 2px; width: min(340px, 70%); background: var(--gold-g); margin: 22px 0 14px; border-radius: 2px; }
+.sec .meta { font-size: 13px; color: var(--mute); }
+.sec .stats { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 22px; list-style: none; padding: 0; }
+.sec .stats > * { font-size: 13px; color: var(--mute); }
+.sec .stats b { display: block; color: var(--ink); font-family: var(--font-display); font-weight: 400; font-size: 24px; }
+@media (max-width: 760px) { .sec .v-hero { grid-template-columns: 1fr; } }
+
+/* ---- Pattern: compare --------------------------------------------------- */
+.sec .v-compare { width: 100%; border-collapse: collapse; font-size: 15px; }
+.sec .v-compare th { text-align: start; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); font-weight: 600; padding: 0 14px 12px 0; }
+.sec .v-compare th:last-child { color: var(--gold); }
+.sec .v-compare td { padding: 16px 14px 16px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.sec .v-compare td:first-child { font-family: var(--font-display); font-size: 19px; width: 18%; }
+.sec .v-compare td:nth-child(2) { color: var(--mute); }
+@media (max-width: 600px) {
+  .sec .stack thead { display: none; }
+  .sec .stack tr { display: grid; padding-block: 10px; border-top: 1px solid var(--line); }
+  .sec .stack td { display: flow-root; border: 0; padding: 3px 0 3px 7em; width: auto !important; }
+  .sec .stack td::before { content: attr(data-l); float: left; width: 6.5em; margin-left: -7em; font-size: 12px; color: var(--mute); }
+}
+
+/* ---- Pattern: cards ----------------------------------------------------- */
+.sec .v-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding-inline: 0; }
+.sec .v-cards.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sec .v-cards > .card, .sec .v-cards > li > .card { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.sec .v-cards .card .n { font-size: 12px; color: var(--mute); }
+.sec .v-cards .card h3 { font-size: 22px; }
+.sec .v-cards .card p { margin: 0; color: var(--mute); font-size: 14.5px; }
+.sec .v-cards .card .px { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+.sec .v-cards .card .px b { color: var(--gold); font-weight: 600; }
+@media (max-width: 900px) { .sec .v-cards, .sec .v-cards.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .sec .v-cards, .sec .v-cards.cols-4 { grid-template-columns: 1fr; } }
+
+/* ---- Pattern: rows ------------------------------------------------------ */
+.sec .v-rows { display: grid; list-style: none; padding-inline: 0; }
+.sec .v-rows .row { display: grid; grid-template-columns: 3.2em minmax(0, 15em) minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.sec .v-rows .row .n { color: var(--gold); font-size: 13px; font-weight: 600; }
+.sec .v-rows .row h3 { font-size: 20px; }
+.sec .v-rows .row p { margin: 0; color: var(--mute); font-size: 15px; }
+@media (max-width: 640px) { .sec .v-rows .row { grid-template-columns: 2.4em minmax(0, 1fr); } .sec .v-rows .row p { grid-column: 2; } }
+
+/* ---- Pattern: steps ----------------------------------------------------- */
+.sec .v-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; counter-reset: s; list-style: none; padding-inline: 0; }
+.sec .v-steps > .step { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 18px 16px; position: relative; }
+.sec .v-steps > .step::after { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px; background: var(--gold-g); opacity: .25; }
+.sec .v-steps > .step:last-child::after { opacity: 1; }
+.sec .v-steps .step .n { font-size: 12px; color: var(--gold); font-weight: 600; }
+.sec .v-steps .step h3 { font-size: 19px; margin: 6px 0; }
+.sec .v-steps .step p { margin: 0; font-size: 14px; color: var(--mute); }
+@media (max-width: 900px) { .sec .v-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .sec .v-steps { grid-template-columns: 1fr; } }
+
+/* ---- Pattern: pricing (inside .sec.is-light) ---------------------------- */
+.sec .v-price { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid #16161b22; list-style: none; padding-inline: 0; }
+.sec .v-price > .plan { padding: 22px 18px 18px 0; border-right: 1px solid #16161b1a; }
+.sec .v-price > .plan + .plan { padding-left: 18px; }
+.sec .v-price > .plan:last-child { border-right: 0; }
+.sec .v-price .plan h3 { font-size: 22px; }
+.sec .v-price .plan .p { font-family: var(--font-display); font-size: 40px; margin: 10px 0 2px; white-space: nowrap; }
+.sec .v-price .plan .s { font-size: 13.5px; color: #5f5d58; }
+.sec .v-price .plan.hl .p { color: #8f6522; }
+@media (max-width: 820px) {
+  .sec .v-price { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sec .v-price > .plan, .sec .v-price > .plan + .plan { padding: 18px 12px; border-right: 0; border-bottom: 1px solid #16161b1a; }
+}
+
+/* ---- Pattern: closing CTA ---------------------------------------------- */
+.sec .v-cta { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: start; }
+.sec .v-cta ul { list-style: none; margin: 0; padding: 0; }
+.sec .v-cta li { padding: 13px 0 13px 26px; border-top: 1px solid var(--line); position: relative; color: var(--ink); }
+.sec .v-cta li::before { content: ""; position: absolute; left: 0; top: 21px; width: 12px; height: 2px; background: var(--gold-g); }
+@media (max-width: 760px) { .sec .v-cta { grid-template-columns: 1fr; } }
+
+/* ---- Category themes ----------------------------------------------------
+   A category may override variables only — never structure. Every theme keeps
+   the gold-gradient guideline (.frame::before uses --gold-g). The category's
+   own colour detail is its existing 1px hairline (--cat-hair, categories.css),
+   shown on the footer strip rule. */
+:root[data-category] .sec .foot { border-top-color: color-mix(in srgb, var(--cat-hair, var(--line)) 45%, transparent); }

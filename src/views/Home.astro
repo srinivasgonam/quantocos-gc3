@@ -1,11 +1,16 @@
 ---
 /**
- * Home — one continuous story in eight scenes, each a state of the same geometry:
- *   hero spiral → 1 scattered nodes → 2 one ring → 3 six tracks → 4 pod layers →
- *   5 gate arc → 6 Fibonacci credit pools → 7 seal of commitments → 8 one gold point.
- * Every scene is complete static content; motion only enhances it.
+ * Home — built on the GC³ section system (gc3-section-system.html, src/styles/sections.css).
+ * Every section: eyebrow → title → lead → body → takeaway → footer strip, numbered 00–10.
+ *   00 hero (Earth fills the frame) · 01 story (sticky stage, scenes 1–2) · 02 capabilities ·
+ *   03 operating model · 04 gates · 05 pricing (the one light section) · 06 find your pod ·
+ *   07 published pods · 08 explore · 09 trust · 10 next step
+ * Every animation hook from the previous version is kept on the new markup
+ * (data-hv-reveal, data-reveal, data-scene/.scene, data-story-step, .h-spec/.h-dust,
+ * .m-agent, .plan__meter, .needs, .ecard, .btn-glow, and the components' own hooks).
  */
 import Icon from '../components/Icon.astro';
+import Section from '../components/Section.astro';
 import StoryStage from '../components/geometry/StoryStage.astro';
 import CapabilityTabs from '../components/CapabilityTabs.astro';
 import GateStepper from '../components/GateStepper.astro';
@@ -28,7 +33,9 @@ import { PHOTOS } from '../data/photos';
 interface Props { locale: string; pack: ContentPack }
 const { locale, pack } = Astro.props;
 const h = pack.home;
+const k = pack.takeaways.home;
 const t = useT(locale);
+const TOTAL = 10;
 
 // Hero geometry
 const HS = 610, HC = 305;
@@ -50,102 +57,94 @@ const explore = [
   { page: 'industries', mock: 'phone', label: 'carousel', tag: 'nav.industries', blurb: 'mega.industries.blurb' },
 ] as const;
 ---
-<!-- HERO -->
-<section class="hero hero--cine hero--earth" aria-labelledby="hero-h">
+<!-- 00 · HERO: the Earth fills the frame; copy on the left -->
+<Section n={0} total={TOTAL} layout="custom" class="hero hero--cine hero--earth" aria-labelledby="hero-h" take={k.hero.take} foot={k.hero.foot}>
   <div class="hero__media" aria-hidden="true">
     <EarthHero />
   </div>
   <div class="hero__veil" aria-hidden="true"></div>
-  <div class="container hero__center">
+  <div class="v-hero hero__center">
     <div class="hero__copy">
       <p class="eyebrow" data-hv-reveal style="--i:0">{h.hero.eyebrow}</p>
-      <h1 id="hero-h" class="display"><span class="hero__line" data-hv-reveal style="--i:1">{h.hero.title[0]} </span><span class="hero__accent" data-hv-reveal style="--i:2">{h.hero.title[1]}</span></h1>
+      <h1 id="hero-h" class="title display"><span class="hero__line" data-hv-reveal style="--i:1">{h.hero.title[0]} </span><span class="hero__accent" data-hv-reveal style="--i:2">{h.hero.title[1]}</span></h1>
       <p class="lead" data-hv-reveal style="--i:3">{h.hero.intro}</p>
-      <div class="cluster" data-hv-reveal style="--i:4">
-        <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
-        <a class="btn btn--ghost" href="#capabilities">{t('cta.capabilities')}</a>
-      </div>
-      <ul class="hero__facts" role="list" data-hv-reveal style="--i:5">
-        {h.hero.chips.map((c) => <li><span class="dot" aria-hidden="true"></span>{c}</li>)}
+      <div class="rule" aria-hidden="true" data-hv-reveal style="--i:3"></div>
+      <ul class="stats hero__facts" role="list" data-hv-reveal style="--i:5">
+        {h.hero.chips.map((c) => <li><b>{c}</b></li>)}
       </ul>
+      <div class="btns cluster" data-hv-reveal style="--i:4">
+        <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+        <a class="btn btn--ghost ghost" href="#capabilities">{t('cta.capabilities')}</a>
+      </div>
     </div>
+    <div class="hero__space" aria-hidden="true"></div>
   </div>
-    <div class="hero__art hero__stage" aria-hidden="true">
-      <svg viewBox={`0 0 ${HS} ${HS}`} fill="none" class="hero__svg">
-        <defs>
-          <linearGradient id="hero-spec" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ff6b6b" /><stop offset=".18" stop-color="#ffb86b" /><stop offset=".34" stop-color="#f2e06d" />
-            <stop offset=".5" stop-color="#6fe3a0" /><stop offset=".66" stop-color="#66d4f5" /><stop offset=".82" stop-color="#7d8bff" /><stop offset="1" stop-color="#c27dff" />
-          </linearGradient>
-          <radialGradient id="hero-glow"><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".45" /><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0" /></radialGradient>
-        </defs>
-        {[288, 178, 110, 68].map((r) => <circle cx={HC} cy={HC} r={r} class="h-ring" />)}
-        <GoldenRect n={10} size={560} ox={25} oy={130} />
-        <g class="h-spec"><circle cx={HC} cy={HC} r="178" stroke="url(#hero-spec)" stroke-width="1.3" /></g>
-        <circle cx={heroSpiral.eye[0]} cy={heroSpiral.eye[1]} r="55" fill="url(#hero-glow)" />
-        <circle cx={heroSpiral.eye[0]} cy={heroSpiral.eye[1]} r="7" class="h-eye" />
-        {heroDust.map(([x, y], i) => <circle cx={x} cy={y} r={i % 3 === 0 ? 3.5 : 2.2} class="h-dust" style={`--i:${i}`} />)}
-        {ring(HC, HC, 178, 6, 0).map((p) => <circle cx={p.x} cy={p.y} r="4.5" class="h-node" />)}
-      </svg>
-    </div>
-</section>
+  <div class="hero__art hero__stage" aria-hidden="true">
+    <svg viewBox={`0 0 ${HS} ${HS}`} fill="none" class="hero__svg">
+      <defs>
+        <linearGradient id="hero-spec" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff6b6b" /><stop offset=".18" stop-color="#ffb86b" /><stop offset=".34" stop-color="#f2e06d" />
+          <stop offset=".5" stop-color="#6fe3a0" /><stop offset=".66" stop-color="#66d4f5" /><stop offset=".82" stop-color="#7d8bff" /><stop offset="1" stop-color="#c27dff" />
+        </linearGradient>
+        <radialGradient id="hero-glow"><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".45" /><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0" /></radialGradient>
+      </defs>
+      {[288, 178, 110, 68].map((r) => <circle cx={HC} cy={HC} r={r} class="h-ring" />)}
+      <GoldenRect n={10} size={560} ox={25} oy={130} />
+      <g class="h-spec"><circle cx={HC} cy={HC} r="178" stroke="url(#hero-spec)" stroke-width="1.3" /></g>
+      <circle cx={heroSpiral.eye[0]} cy={heroSpiral.eye[1]} r="55" fill="url(#hero-glow)" />
+      <circle cx={heroSpiral.eye[0]} cy={heroSpiral.eye[1]} r="7" class="h-eye" />
+      {heroDust.map(([x, y], i) => <circle cx={x} cy={y} r={i % 3 === 0 ? 3.5 : 2.2} class="h-dust" style={`--i:${i}`} />)}
+      {ring(HC, HC, 178, 6, 0).map((p) => <circle cx={p.x} cy={p.y} r="4.5" class="h-node" />)}
+    </svg>
+  </div>
+</Section>
 
-<!-- DELIVERY MARQUEE: what one pod ships (catalogue items only) -->
+<!-- DELIVERY MARQUEE: a strip between sections, unchanged -->
 <DeliveryMarquee locale={locale} />
 
-<!-- SCENES 1–2: fragmented → connected (sticky stage) -->
-<section class="story" id="story" aria-labelledby="s1-h">
-  <div class="container story__grid">
-    <div class="story__text">
-      <article class="story__step" data-story-step="1">
-        <p class="scene-index"><span>{h.scene1.index}</span>{h.scene1.eyebrow}</p>
-        <h2 id="s1-h">{h.scene1.title}</h2>
-        <p class="lead">{h.scene1.text}</p>
-        <div class="vs" role="table" aria-label={`${h.scene1.scatteredLabel} / ${h.scene1.connectedLabel}`}>
-          <div class="vs__row vs__row--head" role="row">
-            <span role="columnheader" class="visually-hidden">—</span>
-            <span role="columnheader" class="vs__h vs__h--bad">{h.scene1.scatteredLabel}</span>
-            <span role="columnheader" class="vs__h vs__h--good">{h.scene1.connectedLabel}</span>
-          </div>
+<!-- 01 · STORY: scenes 1–2 in one section, so the sticky stage still morphs on scroll -->
+<Section n={1} total={TOTAL} id="story" class="story" titleId="s1-h" label={h.scene1.eyebrow} title={h.scene1.title} lead={h.scene1.text} reveal={false} bodyClass="story__grid" take={k.story.take} foot={k.story.foot}>
+  <div class="story__text">
+    <article class="story__step" data-story-step="1">
+      <table class="v-compare stack vs" aria-label={`${h.scene1.scatteredLabel} / ${h.scene1.connectedLabel}`}>
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">—</span></th>
+            <th scope="col" class="vs__h vs__h--bad">{h.scene1.scatteredLabel}</th>
+            <th scope="col" class="vs__h vs__h--good">{h.scene1.connectedLabel}</th>
+          </tr>
+        </thead>
+        <tbody>
           {h.scene1.rows.map((r) => (
-            <div class="vs__row" role="row">
-              <span role="rowheader" class="vs__k">{r.a}</span>
-              <span role="cell" class="vs__bad">{r.av}</span>
-              <span role="cell" class="vs__good">{r.bv}</span>
-            </div>
+            <tr>
+              <th scope="row" class="vs__k">{r.a}</th>
+              <td class="vs__bad" data-l={h.scene1.scatteredLabel}>{r.av}</td>
+              <td class="vs__good" data-l={h.scene1.connectedLabel}>{r.bv}</td>
+            </tr>
           ))}
-        </div>
-        <figure class="scene-photo"><Photo photo={PHOTOS.h1} sizes="(min-width: 1000px) 640px, 100vw" /></figure>
-      </article>
-      <article class="story__step" data-story-step="2">
-        <p class="scene-index"><span>{h.scene2.index}</span>{h.scene2.eyebrow}</p>
-        <h2>{h.scene2.title}</h2>
-        <p class="lead">{h.scene2.text}</p>
-        <a class="btn btn--text" href={href('gc3', locale)}>{t('page.gc3')}<Icon name="arrow" /></a>
-        <figure class="scene-photo"><Photo photo={PHOTOS.h2} sizes="(min-width: 1000px) 640px, 100vw" /></figure>
-      </article>
-    </div>
-    <div class="story__stage"><div class="story__sticky"><StoryStage nodes={h.scene1.nodes} /></div></div>
+        </tbody>
+      </table>
+      <figure class="scene-photo"><Photo photo={PHOTOS.h1} sizes="(min-width: 1000px) 640px, 100vw" /></figure>
+    </article>
+    <article class="story__step" data-story-step="2">
+      <p class="story__label">{h.scene2.eyebrow}</p>
+      <h3 class="story__h">{h.scene2.title}</h3>
+      <p class="lead">{h.scene2.text}</p>
+      <a class="btn btn--text" href={href('gc3', locale)}>{t('page.gc3')}<Icon name="arrow" /></a>
+      <figure class="scene-photo"><Photo photo={PHOTOS.h2} sizes="(min-width: 1000px) 640px, 100vw" /></figure>
+    </article>
   </div>
-</section>
+  <div class="story__stage"><div class="story__sticky"><StoryStage nodes={h.scene1.nodes} /></div></div>
+</Section>
 
-<!-- SCENE 3: six capability tracks -->
-<section class="section scene" id="capabilities" aria-labelledby="s3-h" data-scene>
-  <div class="container">
-    <div class="pods-head" data-reveal>
-      <div class="pods-head__lead">
-        <p class="scene-index"><span>{h.scene3.index}</span>{h.scene3.eyebrow}</p>
-        <h2 id="s3-h">{h.scene3.title}</h2>
-      </div>
-      <p class="lead pods-head__text">{h.scene3.text}</p>
-    </div>
-    <CapabilityTabs locale={locale} caps={pack.capabilities} />
-  </div>
-</section>
+<!-- 02 · CAPABILITIES: the pod carousel sits in the body -->
+<Section n={2} total={TOTAL} id="capabilities" class="scene" data-scene titleId="s3-h" label={h.scene3.eyebrow} title={h.scene3.title} lead={h.scene3.text} take={k.capabilities.take} foot={k.capabilities.foot}>
+  <CapabilityTabs locale={locale} caps={pack.capabilities} />
+</Section>
 
-<!-- SCENE 4: the operating model -->
-<section class="section section--band scene" id="model" aria-labelledby="s4-h" data-scene>
-  <div class="container phi-grid phi-grid--rev">
+<!-- 03 · OPERATING MODEL: diagram + photo, then the bento -->
+<Section n={3} total={TOTAL} id="model" class="scene" data-scene titleId="s4-h" label={h.scene4.eyebrow} title={h.scene4.title} lead={h.scene4.text} take={k.model.take} foot={k.model.foot}>
+  <div class="model__layout">
     <div class="model__art" aria-hidden="true">
       <svg viewBox="0 0 377 377" fill="none" class="model__svg">
         <circle cx={PM} cy={PM} r="150" class="m-agents-ring" />
@@ -170,195 +169,159 @@ const explore = [
         <li><span class="lg lg--pool"></span>{h.scene4.pillars[4].title}</li>
       </ul>
     </div>
-    <div>
-      <div class="section-head" data-reveal>
-        <p class="scene-index"><span>{h.scene4.index}</span>{h.scene4.eyebrow}</p>
-        <h2 id="s4-h">{h.scene4.title}</h2>
-        <p>{h.scene4.text}</p>
-      </div>
-      <figure class="scene-photo mt-34" data-reveal><Photo photo={PHOTOS.h4} sizes="(min-width: 960px) 680px, 100vw" /></figure>
-    </div>
+    <figure class="scene-photo" data-reveal><Photo photo={PHOTOS.h4} sizes="(min-width: 960px) 680px, 100vw" /></figure>
   </div>
-  <div class="container model__bento">
+  <div class="model__bento">
     <MagicBento locale={locale} items={h.scene4.pillars} />
   </div>
-</section>
+</Section>
 
-<!-- SCENE 5: five approval gates -->
-<section class="section scene" id="gates" aria-labelledby="s5-h" data-scene data-surface="light">
-  <div class="container">
-    <div class="section-head" data-reveal>
-      <p class="scene-index"><span>{h.scene5.index}</span>{h.scene5.eyebrow}</p>
-      <h2 id="s5-h">{h.scene5.title}</h2>
-      <p>{h.scene5.text}</p>
-    </div>
-    <figure class="scene-photo scene-photo--wide" data-reveal><Photo photo={PHOTOS.h5} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
-    <ol class="path" role="list">
-      {h.scene4.path.map((p, i) => <li data-reveal><span class="path__n mono">{String(i + 1).padStart(2, '0')}</span><strong>{p.title}</strong><span>{p.text}</span></li>)}
-    </ol>
-    <div class="mt-55"><GateStepper locale={locale} uid="home-gates" /></div>
+<!-- 04 · GATES: photo, the five-step path, the gate stepper -->
+<Section n={4} total={TOTAL} id="gates" class="scene" data-scene titleId="s5-h" label={h.scene5.eyebrow} title={h.scene5.title} lead={h.scene5.text} take={k.gates.take} foot={k.gates.foot}>
+  <figure class="scene-photo scene-photo--wide" data-reveal><Photo photo={PHOTOS.h5} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
+  <ol class="v-steps path" role="list">
+    {h.scene4.path.map((p, i) => <li class="step" data-reveal><span class="n path__n mono">{String(i + 1).padStart(2, '0')}</span><h3>{p.title}</h3><p>{p.text}</p></li>)}
+  </ol>
+  <div class="gates__stepper"><GateStepper locale={locale} uid="home-gates" /></div>
+</Section>
+
+<!-- 05 · PRICING: the one light section; meters still grow on scroll -->
+<Section n={5} total={TOTAL} id="pricing" class="scene" data-scene light titleId="s6-h" label={h.scene6.eyebrow} title={h.scene6.title} lead={h.scene6.text} take={h.scene6.pilot} foot={k.pricing.foot}>
+  <div class="price-split">
+    <figure class="scene-photo" data-reveal><Photo photo={PHOTOS.h6} sizes="(min-width: 960px) 680px, 100vw" /></figure>
+    <figure class="plans" data-reveal>
+      <figcaption class="visually-hidden">{t('calc.presets')}</figcaption>
+      <ul class="v-price" role="list">
+        {pools.map((p, i) => (
+          <li class:list={['plan', i === 0 && 'hl']} style={`--w:${(p.credits / maxPool) * 100}%`}>
+            <h3 class="plan__name">{p.label}</h3>
+            <div class="p plan__price">{formatUSD(p.price, locale)}</div>
+            <div class="s plan__credits">{p.credits} {t('price.creditsShort')} · {p.note}</div>
+            <span class="plan__meter" aria-hidden="true"><span></span></span>
+          </li>
+        ))}
+      </ul>
+      <p class="plans__rate mono">1 {t('price.creditsShort')} = {formatUSD(CREDIT_RATE, locale)}</p>
+    </figure>
   </div>
-</section>
+  <div slot="actions" class="btns pilot-line" data-reveal>
+    <a class="btn btn--gold" href={href('pilot', locale)}>{t('cta.pilot')}</a>
+    <a class="btn btn--ghost ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a>
+  </div>
+</Section>
 
-<!-- SCENE 6: transparent commercials -->
-<section class="section section--band scene" id="pricing" aria-labelledby="s6-h" data-scene>
-  <div class="container">
-    <div class="phi-grid">
-      <div class="section-head" data-reveal>
-        <p class="scene-index"><span>{h.scene6.index}</span>{h.scene6.eyebrow}</p>
-        <h2 id="s6-h">{h.scene6.title}</h2>
-        <p>{h.scene6.text}</p>
-        <figure class="scene-photo mt-13"><Photo photo={PHOTOS.h6} sizes="(min-width: 960px) 680px, 100vw" /></figure>
+<!-- 06 · FIND YOUR POD: the four needs -->
+<Section n={6} total={TOTAL} id="needs" titleId="needs-h" label={k.needs.head.eyebrow} title={k.needs.head.title} lead={k.needs.head.lead} bodyAs="ul" pattern="v-cards cols-4" bodyClass="needs" take={k.needs.take} foot={k.needs.foot}>
+  {h.scene6.needs.map((n) => (
+    <li data-reveal>
+      <a href={n.track === 'scoped' ? href('capabilities', locale) : href('cap-' + n.track, locale)}>
+        {n.track !== 'scoped' ? <CapGlyph track={n.track as TrackId} size={34} /> : <CapGlyph track="interactive" size={34} />}
+        <span><strong>{n.need}</strong><span class="subtle">{n.detail}</span></span>
+        <span class="needs__pod">{n.track === 'scoped' ? t('price.scoped') : PODS[n.track as TrackId].name}</span>
+      </a>
+    </li>
+  ))}
+</Section>
+
+<!-- 07 · PUBLISHED PODS -->
+<Section n={7} total={TOTAL} id="pods" titleId="pods-h" label={pack.pricing.podsHead.eyebrow} title={pack.pricing.podsHead.title} lead={pack.pricing.podsHead.text} take={k.pods.take} foot={k.pods.foot}>
+  <PodCards locale={locale} text={pack.pricing.podText} />
+</Section>
+
+<!-- 08 · EXPLORE: editorial cards -->
+<Section n={8} total={TOTAL} id="explore" class="explore" titleId="ex-h" label={t('explore.eyebrow')} title={t('explore.title')} lead={k.explore.lead} reveal={false} bodyAs="ul" pattern="v-cards" bodyClass="explore__grid" take={k.explore.take} foot={k.explore.foot}>
+  {explore.map((e) => (
+    <li>
+      <a class="ecard" href={href(e.page, locale)}>
+        <span class="ecard__art" aria-hidden="true"><DeliverableMock variant={e.mock} label={CATALOGUE.find((c) => c.id === e.label)!.name.split(',')[0]} /></span>
+        <span class="ecard__body">
+          <span class="ecard__tag">{t(e.tag)}</span>
+          <span class="ecard__title">{t(`page.${e.page}` as any)}</span>
+          <span class="ecard__text">{t(e.blurb)}</span>
+          <span class="ecard__more">{t('explore.more')}<Icon name="arrow" /></span>
+        </span>
+      </a>
+    </li>
+  ))}
+  <div slot="actions" class="btns">
+    <a class="explore__all" href={href('capabilities', locale)}>{t('page.capabilities')}<Icon name="arrow" /></a>
+  </div>
+</Section>
+
+<!-- 09 · TRUST: the commitments seal, photo, links -->
+<Section n={9} total={TOTAL} id="trust" class="scene" data-scene titleId="s7-h" label={h.scene7.eyebrow} title={h.scene7.title} lead={h.scene7.text} take={k.trust.take} foot={k.trust.foot}>
+  <Commitments items={h.scene7.items} uid="home-seal" />
+  <figure class="scene-photo scene-photo--wide trust__photo" data-reveal><Photo photo={PHOTOS.h7} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
+  <div slot="actions" class="btns">
+    <a class="btn btn--ghost ghost" href={href('trust', locale)}>{t('page.trust')}</a>
+    <a class="btn btn--text" href={href('security', locale)}>{t('page.security')}<Icon name="arrow" /></a>
+  </div>
+</Section>
+
+<!-- 10 · NEXT STEP -->
+<Section n={10} total={TOTAL} layout="custom" id="start" class="final" aria-labelledby="s8-h" take={k.next.take} foot={k.next.foot}>
+  <div class="v-cta final__inner">
+    <div>
+      <p class="eyebrow">10 · {h.scene8.eyebrow}</p>
+      <h2 id="s8-h" class="title final__title">{h.scene8.title}</h2>
+      <p class="lead final__text">{h.scene8.text}</p>
+      <div class="btns cluster final__ctas">
+        <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+        <a class="btn btn--ghost ghost" href={href('capabilities', locale)}>{t('cta.capabilities')}</a>
+        <a class="btn btn--ghost ghost" href={href('pricing', locale)}>{t('cta.viewPricing')}</a>
       </div>
-      <figure class="plans" data-reveal>
-        <figcaption class="visually-hidden">{t('calc.presets')}</figcaption>
-        <ul role="list">
-          {pools.map((p) => (
-            <li class="plan" style={`--w:${(p.credits / maxPool) * 100}%`}>
-              <span class="plan__name">{p.label}</span>
-              <span class="plan__meter" aria-hidden="true"><span></span></span>
-              <span class="plan__fig">
-                <span class="plan__price">{formatUSD(p.price, locale)}</span>
-                <span class="plan__credits mono">{p.credits} {t('price.creditsShort')} · {p.note}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p class="plans__rate mono">1 {t('price.creditsShort')} = {formatUSD(CREDIT_RATE, locale)}</p>
-      </figure>
+      <div class="final__art" aria-hidden="true"><PageArt variant="point" uid="home-final" /></div>
     </div>
-    <ul class="needs" role="list">
-      {h.scene6.needs.map((n) => (
-        <li data-reveal>
-          <a href={n.track === 'scoped' ? href('capabilities', locale) : href('cap-' + n.track, locale)}>
-            {n.track !== 'scoped' ? <CapGlyph track={n.track as TrackId} size={34} /> : <CapGlyph track="interactive" size={34} />}
-            <span><strong>{n.need}</strong><span class="subtle">{n.detail}</span></span>
-            <span class="needs__pod">{n.track === 'scoped' ? t('price.scoped') : PODS[n.track as TrackId].name}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <div class="mt-34"><PodCards locale={locale} text={pack.pricing.podText} /></div>
-    <div class="pilot-line panel spec-edge" data-reveal>
-      <p>{h.scene6.pilot}</p>
-      <div class="cluster">
-        <a class="btn btn--gold" href={href('pilot', locale)}>{t('cta.pilot')}</a>
-        <a class="btn btn--ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a>
-      </div>
+    <div class="final__side">
+      <figure class="scene-photo scene-photo--wide final__photo"><Photo photo={PHOTOS.h8} sizes="(min-width: 900px) 560px, 100vw" /></figure>
+      <ul class="final__trust" role="list">
+        {(['trust.gates', 'trust.price', 'trust.ip', 'trust.fees'] as const).map((k) => <li><Icon name="check" />{t(k)}</li>)}
+      </ul>
     </div>
   </div>
-</section>
-
-<!-- EXPLORE: editorial cards on a light surface -->
-<section class="section explore" aria-labelledby="ex-h" data-surface="light">
-  <div class="container">
-    <div class="explore__head">
-      <div>
-        <p class="explore__eyebrow">{t('explore.eyebrow')}</p>
-        <h2 id="ex-h">{t('explore.title')}</h2>
-      </div>
-      <a class="explore__all" href={href('capabilities', locale)}>{t('page.capabilities')}<Icon name="arrow" /></a>
-    </div>
-    <ul class="explore__grid" role="list">
-      {explore.map((e) => (
-        <li>
-          <a class="ecard" href={href(e.page, locale)}>
-            <span class="ecard__art" aria-hidden="true"><DeliverableMock variant={e.mock} label={CATALOGUE.find((c) => c.id === e.label)!.name.split(',')[0]} /></span>
-            <span class="ecard__body">
-              <span class="ecard__tag">{t(e.tag)}</span>
-              <span class="ecard__title">{t(`page.${e.page}` as any)}</span>
-              <span class="ecard__text">{t(e.blurb)}</span>
-              <span class="ecard__more">{t('explore.more')}<Icon name="arrow" /></span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
-</section>
-
-<!-- SCENE 7: trust and accountability -->
-<section class="section scene" id="trust" aria-labelledby="s7-h" data-scene>
-  <div class="container">
-    <p class="scene-index"><span>{h.scene7.index}</span>{h.scene7.eyebrow}</p>
-    <Commitments items={h.scene7.items} uid="home-seal" title={h.scene7.title} text={h.scene7.text} headingId="s7-h" />
-    <div class="cluster mt-34">
-      <a class="btn btn--ghost" href={href('trust', locale)}>{t('page.trust')}</a>
-      <a class="btn btn--text" href={href('security', locale)}>{t('page.security')}<Icon name="arrow" /></a>
-    </div>
-    <figure class="scene-photo scene-photo--wide mt-34" data-reveal><Photo photo={PHOTOS.h7} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
-  </div>
-</section>
-
-<!-- SCENE 8: conversion -->
-<section class="section final" id="start" aria-labelledby="s8-h">
-  <div class="container final__inner">
-    <div class="final__art" aria-hidden="true"><PageArt variant="point" uid="home-final" /></div>
-    <p class="scene-index scene-index--center"><span>{h.scene8.index}</span>{h.scene8.eyebrow}</p>
-    <h2 id="s8-h" class="final__title">{h.scene8.title}</h2>
-    <p class="lead final__text">{h.scene8.text}</p>
-    <figure class="scene-photo scene-photo--wide final__photo"><Photo photo={PHOTOS.h8} sizes="(min-width: 900px) 864px, 100vw" /></figure>
-    <div class="cluster final__ctas">
-      <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
-      <a class="btn btn--ghost" href={href('capabilities', locale)}>{t('cta.capabilities')}</a>
-      <a class="btn btn--ghost" href={href('pricing', locale)}>{t('cta.viewPricing')}</a>
-    </div>
-    <ul class="final__trust" role="list">
-      {(['trust.gates', 'trust.price', 'trust.ip', 'trust.fees'] as const).map((k) => <li><Icon name="check" />{t(k)}</li>)}
-    </ul>
-  </div>
-</section>
+</Section>
 
 <script>
   import '../scripts/story';
 </script>
 
 <style>
-  /* Hero */
-  .hero { position: relative; padding-block: var(--s-55) var(--s-34); overflow: hidden; isolation: isolate; }
+  /* =====================================================================
+     Layout here is section-specific only; anatomy and spacing come from
+     src/styles/sections.css. Every ANIMATION rule below is kept verbatim
+     from the previous Home.astro (marked "animation, unchanged").
+     ===================================================================== */
 
-  /* ---- Earth-from-space background (EarthHero canvas) ---- */
-  .hero__line { display: block; }
+  /* ---- 00 · Hero: Earth fills the frame -------------------------------- */
+  .hero :global(.frame) { display: flex; flex-direction: column; min-height: min(calc(100svh - var(--header-h) - 40px), 860px); background-color: var(--void); }
   .hero__media { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--void); }
+  .hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(5 6 10 / 0.8) 0%, rgb(5 6 10 / 0.5) 42%, rgb(5 6 10 / 0) 72%),
+      linear-gradient(180deg, transparent 72%, rgb(5 6 10 / 0.75) 100%); }
+  [dir='rtl'] .hero__veil { transform: scaleX(-1); }
+  .hero__center { position: relative; z-index: 2; flex: 1; }
+  .hero :global(.take), .hero :global(.foot) { position: relative; z-index: 2; }
+  .hero__line { display: block; }
+  .hero__accent { display: block; background: linear-gradient(100deg, var(--soma) 10%, var(--gold-light) 60%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @media (forced-colors: active) { .hero__accent { color: CanvasText; background: none; } }
+  .hero__facts b { font-size: clamp(19px, 1.6vw, 22px); }
+  .hero__space { min-height: 1px; }
+  @media (max-width: 760px) { .hero__space { min-height: 34vh; } }
   /* The spiral art would compete with the planet: hidden (markup kept). */
   .hero--cine.hero--earth .hero__stage { display: none; }
-  /* Copy fades up in order on load. */
+  /* animation, unchanged: copy fades up in order on load. */
   @media (prefers-reduced-motion: no-preference) {
     .hero--earth [data-hv-reveal] { animation: hero-up 800ms var(--ease-out) both; animation-delay: calc(150ms + var(--i, 0) * 110ms); }
     @keyframes hero-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
   }
-
-  /* ---- Cinematic hero: full-bleed stage, one calm centred statement ---- */
-  .hero--cine { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding-block: var(--s-89); isolation: isolate; }
-  .hero__center { position: relative; z-index: 2; }
-  .hero--cine .hero__copy { justify-items: center; text-align: center; margin-inline: auto; max-width: 62rem; gap: var(--s-34); }
-  .hero--cine .hero__copy h1 { max-width: 24ch; font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; font-size: clamp(2.5rem, 5vw, 4.6rem); }
-  .hero--cine .hero__copy .lead { max-width: 34em; color: var(--text-muted); }
-  .hero--cine .cluster { justify-content: center; }
-  .hero--cine .hero__facts { justify-content: center; border-top: 0; padding-top: 0; }
-  .hero--cine .hero__stage { position: absolute; inset: 0; z-index: 0; max-inline-size: none; display: grid; place-items: center; pointer-events: none; opacity: 1;
-    -webkit-mask: linear-gradient(180deg, #000 50%, transparent 92%); mask: linear-gradient(180deg, #000 50%, transparent 92%); }
-  .hero--cine .hero__stage .hero__svg { inline-size: min(1180px, 130vw); opacity: .2; }
-  .hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background:
-      linear-gradient(180deg, transparent 80%, var(--void) 100%),
-      radial-gradient(60% 55% at 50% 45%, rgb(5 6 10 / 0.55), rgb(5 6 10 / 0.25) 100%); }
-  .hero__grid { min-height: min(78vh, 760px); }
-  .hero__copy { display: grid; gap: var(--s-34); justify-items: start; position: relative; z-index: 1; }
-  .hero__copy h1 { max-width: 12em; }
-  .hero__accent { display: block; background: linear-gradient(100deg, var(--soma) 10%, var(--gold-light) 60%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  @media (forced-colors: active) { .hero__accent { color: CanvasText; background: none; } }
-  .hero__facts { list-style: none; padding: var(--s-21) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-13) var(--s-34); border-top: 1px solid var(--line); inline-size: 100%; }
-  .hero__facts li { display: inline-flex; align-items: center; gap: var(--s-8); font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted); }
-  .hero__facts .dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--gold); }
-  .hero__art { position: relative; inline-size: 100%; max-inline-size: 640px; justify-self: center; }
-  @media (max-width: 959px) { .hero__art { position: absolute; inset-inline-end: -30%; top: 0; inline-size: 110%; opacity: 0.32; pointer-events: none; } .hero__grid { min-height: 0; } }
   .hero__svg { inline-size: 100%; block-size: auto; }
   .h-ring { stroke: rgb(var(--soma-rgb) / 0.08); stroke-width: 1; }
   .h-spec { transform-origin: 305px 305px; opacity: .85; }
   .h-eye { fill: var(--gold); }
   .h-node { fill: var(--soma); }
   .h-dust { fill: rgb(var(--soma-rgb) / 0.45); }
+  /* animation, unchanged */
   @media (prefers-reduced-motion: no-preference) {
     .h-spec { animation: spin 144s linear infinite; }
     .h-dust { animation: drift 13s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.3s); }
@@ -366,29 +329,11 @@ const explore = [
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(8px, -13px); } }
   }
-  .hero__scroll { position: absolute; inset-inline-start: 50%; bottom: var(--s-21); transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-subtle); text-decoration: none; }
-  [dir='rtl'] .hero__scroll { transform: translateX(50%); }
-  .hero__scroll :global(.icon) { color: var(--gold); }
-  @media (max-width: 759px) { .hero__scroll { display: none; } }
 
-  .scene-index { display: inline-flex; align-items: center; gap: var(--s-13); font-family: var(--font-body); font-size: var(--fs-xs); letter-spacing: 0.1em; font-weight: 600; text-transform: uppercase; color: var(--gold); }
-  .scene-index span { display: grid; place-items: center; inline-size: 34px; block-size: 34px; border-radius: 50%; border: 1px solid rgb(var(--gold-rgb) / 0.7); color: var(--gold-light); letter-spacing: 0; }
-  .scene-index--center { justify-self: center; }
-  /* Pod showcase: a soft stage light behind the ring so scene 3 reads as the centrepiece. */
-  #capabilities { background: radial-gradient(60% 45% at 50% 62%, rgb(var(--gold-rgb) / .07), transparent 72%); }
-
-  /* Scene 3 editorial header + showcase */
-  .pods-head { display: grid; gap: var(--s-21); margin-bottom: var(--s-55); padding-bottom: var(--s-34); border-bottom: 1px solid var(--line); }
-  .pods-head__lead { display: grid; gap: var(--s-21); }
-  @media (min-width: 900px) {
-    .pods-head { grid-template-columns: 1.5fr 1fr; align-items: end; gap: var(--s-55); }
-    .pods-head__text { justify-self: end; max-width: 38ch; }
-  }
-
-  /* Story (scenes 1–2) */
-  .story { padding-block: var(--section-y); }
-  .story__grid { display: grid; gap: var(--s-55); }
-  @media (min-width: 1000px) { .story__grid { grid-template-columns: var(--col-major) var(--col-minor); gap: var(--s-89); } }
+  /* ---- 01 · Story (scenes 1–2) ----------------------------------------- */
+  :global(.story__grid) { display: grid; gap: var(--s-55); }
+  @media (min-width: 1000px) { :global(.story__grid) { grid-template-columns: var(--col-major) var(--col-minor); gap: var(--s-55); } }
+  /* animation, unchanged: inactive step dims, active step brightens */
   .story__step { display: grid; gap: var(--s-21); align-content: center; min-height: 62vh; padding-block: var(--s-34); opacity: .45; transition: opacity var(--t-slow) var(--ease-phi); }
   .story__step.is-active, :global(html:not(.js)) .story__step { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .story__step { opacity: 1; } }
@@ -396,18 +341,15 @@ const explore = [
   .story__stage { position: relative; }
   .story__sticky { position: sticky; top: calc(var(--header-h) + 8vh); }
   @media (max-width: 999px) { .story__stage { order: -1; max-inline-size: 420px; margin-inline: auto; inline-size: 100%; } .story__sticky { position: static; } }
-  .vs { display: grid; margin-top: var(--s-13); border-top: 1px solid var(--line); }
-  .vs__row { display: grid; grid-template-columns: 6.5rem 1fr 1fr; gap: var(--s-13); padding-block: var(--s-13); border-bottom: 1px solid var(--line); font-size: var(--fs-sm); align-items: start; }
-  .vs__row--head { padding-block: var(--s-8); }
-  .vs__h { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; }
-  .vs__h--bad { color: #ffb4ab; grid-column: 2; }
-  .vs__h--good { color: var(--gold-light); }
-  .vs__k { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-subtle); text-transform: uppercase; letter-spacing: .06em; padding-top: 3px; }
-  .vs__bad { color: var(--text-subtle); text-decoration: line-through; text-decoration-color: rgb(255 138 128 / 0.5); }
-  .vs__good { color: var(--soma); }
-  @media (max-width: 560px) { .vs__row { grid-template-columns: 1fr 1fr; } .vs__k { grid-column: 1 / -1; } .vs__h--bad { grid-column: 1; } }
+  .story__step > .btn { justify-self: start; }
+  .story__label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
+  .story__h { font-size: clamp(26px, 2.8vw, 34px); max-width: 22ch; }
+  .vs .vs__k { font-family: var(--font-display); font-size: 19px; font-weight: 400; text-align: start; padding: 16px 14px 16px 0; border-top: 1px solid var(--line); vertical-align: top; width: 22%; }
+  @media (max-width: 600px) { .vs .vs__k { display: block; border: 0; padding: 0 0 4px; width: auto; } }
 
-  /* Scene 4 */
+  /* ---- 03 · Operating model -------------------------------------------- */
+  .model__layout { display: grid; gap: var(--s-34); align-items: center; }
+  @media (min-width: 960px) { .model__layout { grid-template-columns: var(--col-minor) var(--col-major); gap: var(--s-55); } }
   .model__art { display: grid; gap: var(--s-21); justify-items: center; }
   .model__svg { inline-size: 100%; max-inline-size: 420px; }
   .m-agents-ring { stroke: rgb(var(--soma-rgb) / 0.1); stroke-dasharray: 2 6; }
@@ -420,6 +362,7 @@ const explore = [
   .m-core-ring { stroke: var(--gold); }
   .m-core { fill: var(--gold); }
   .m-pool { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; opacity: .7; }
+  /* animation, unchanged */
   .scene.is-in .m-agent { animation: pulse 3.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { .scene.is-in .m-agent { animation: none; } }
@@ -427,86 +370,72 @@ const explore = [
   .model__legend li { display: flex; align-items: center; gap: var(--s-8); }
   .lg { inline-size: 12px; block-size: 12px; border-radius: 50%; flex: none; }
   .lg--core { background: var(--gold); } .lg--spec { border: 1.5px solid var(--gold); background: var(--void-2); } .lg--agent { background: rgb(125 139 255 / 0.75); border-radius: 2px; transform: rotate(45deg) scale(.8); } .lg--pool { block-size: 3px; border-radius: 3px; background: var(--gold); }
-  .model__bento { margin-top: var(--s-55); }
+  .model__bento { margin-top: var(--s-34); }
 
-  /* Scene 5 */
-  .path { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
-  @media (min-width: 900px) { .path { grid-template-columns: repeat(5, 1fr); } }
-  .path li { display: grid; gap: 4px; align-content: start; padding: var(--s-21); border: 1px solid var(--line); border-radius: var(--r-13); position: relative; background: rgb(var(--soma-rgb) / 0.02); }
-  .path li span:last-child { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; }
-  .path__n { color: var(--gold); font-size: var(--fs-xs); }
+  /* ---- 04 · Gates ------------------------------------------------------- */
+  .gates__stepper { margin-top: var(--s-34); }
 
-  /* Scene 6 — plans, aligned as a clean comparison table */
-  .plans ul { list-style: none; padding: 0; margin: 0; }
-  .plan { display: grid; grid-template-columns: minmax(7.5rem, 0.9fr) minmax(4rem, 1.5fr) auto; align-items: center; gap: var(--s-21); padding-block: var(--s-21); border-bottom: 1px solid var(--line); }
-  .plan:first-child { border-top: 1px solid var(--line); }
-  .plan__name { font-size: var(--fs-base); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-  .plan__meter { block-size: 10px; border-radius: var(--r-pill); background: rgb(var(--soma-rgb) / 0.06); overflow: hidden; }
+  /* ---- 05 · Pricing (light) -------------------------------------------- */
+  .price-split { display: grid; gap: var(--s-34); align-items: center; }
+  @media (min-width: 960px) { .price-split { grid-template-columns: var(--col-major) var(--col-minor); gap: var(--s-55); } }
+  .plans { margin: 0; }
+  .price-split .v-price { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-split .v-price > .plan, .price-split .v-price > .plan + .plan { padding: 18px 14px 18px 0; border-right: 0; border-bottom: 1px solid #16161b1a; }
+  .price-split .v-price > .plan:nth-child(even) { padding-inline-start: 14px; border-inline-start: 1px solid #16161b1a; }
+  .plan__name { color: #16161b; }
+  .plan__price { color: #16161b; font-feature-settings: 'tnum'; }
+  .plan.hl .plan__price { color: #8f6522; }
+  .plan__meter { display: block; margin-top: 14px; block-size: 8px; border-radius: var(--r-pill); background: rgb(22 22 27 / 0.08); overflow: hidden; }
   .plan__meter span { display: block; block-size: 100%; inline-size: var(--w); background: var(--gold-metal); border-radius: inherit; transform-origin: left; }
   [dir='rtl'] .plan__meter span { transform-origin: right; }
+  /* animation, unchanged: meters grow when the section scrolls in */
   .js .scene .plan__meter span { transform: scaleX(0); transition: transform var(--t-scene) var(--ease-phi); }
   .js .scene.is-in .plan__meter span { transform: none; }
   @media (prefers-reduced-motion: reduce) { .js .scene .plan__meter span { transform: none; } }
-  .plan__fig { display: grid; justify-items: end; gap: 3px; text-align: end; }
-  .plan__price { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-md); color: var(--soma); letter-spacing: -0.01em; font-feature-settings: 'tnum'; }
-  .plan__credits { font-size: var(--fs-xs); color: var(--text-subtle); }
-  .plans__rate { margin-top: var(--s-21); font-size: var(--fs-xs); color: var(--text-subtle); }
-  @media (max-width: 560px) {
-    .plan { grid-template-columns: 1fr auto; gap: var(--s-13); }
-    .plan__meter { grid-column: 1 / -1; order: 3; }
-  }
-  .needs { list-style: none; padding: 0; display: grid; gap: var(--s-8); margin-top: var(--s-34); }
-  @media (min-width: 900px) { .needs { grid-template-columns: repeat(4, 1fr); } }
-  .needs a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; gap: var(--s-8) var(--s-13); align-content: start; padding: var(--s-21); border: 1px solid var(--line); border-radius: var(--r-13); text-decoration: none; height: 100%; background: rgb(var(--soma-rgb) / 0.02); transition: border-color var(--t-base), background-color var(--t-base); }
-  .needs a:hover { border-color: var(--line-ui); background: rgb(var(--soma-rgb) / 0.045); }
-  .needs a > span:nth-child(2) { display: grid; gap: 2px; font-size: var(--fs-sm); }
-  .needs__pod { grid-column: 1 / -1; align-self: end; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--gold-light); border-top: 1px solid var(--line); padding-top: var(--s-8); margin-top: var(--s-8); }
-  .pilot-line { margin-top: var(--s-21); padding: var(--s-21) var(--s-34); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-21); }
-  .pilot-line p { max-width: 52ch; color: var(--text-muted); }
+  .plans__rate { margin-top: var(--s-21); font-size: var(--fs-xs); color: #5f5d58; }
 
-  /* Scene 8 */
-  /* ---- Editorial headings: lighter, larger, calmer ---- */
-  .section-head { gap: var(--s-21); }
-  .section-head h2, .pods-head h2, .final__title, .explore h2, .story__step h2 { font-weight: 600; letter-spacing: -0.03em; }
-  .section-head h2, .pods-head h2, .explore h2 { font-size: clamp(2rem, 3.8vw, 3.4rem); line-height: 1.06; }
+  /* ---- 06 · Find your pod ---------------------------------------------- */
+  :global(.needs) a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; gap: var(--s-8) var(--s-13); align-content: start; padding: 20px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; height: 100%; background: var(--card); transition: border-color var(--t-base), background-color var(--t-base); }
+  /* animation, unchanged */
+  :global(.needs) a:hover { border-color: var(--line-ui); background: rgb(var(--soma-rgb) / 0.045); }
+  :global(.needs) a > span:nth-child(2) { display: grid; gap: 2px; font-size: var(--fs-sm); }
+  .needs__pod { grid-column: 1 / -1; align-self: end; font-size: var(--fs-xs); color: var(--text-muted); border-top: 1px solid var(--line); padding-top: var(--s-8); margin-top: var(--s-8); }
 
-  /* ---- Explore: light surface with editorial cards ---- */
-  .explore { background: var(--surface-light); color: var(--text); }
-  .explore__head { display: flex; flex-wrap: wrap; gap: var(--s-21); align-items: end; justify-content: space-between; margin-bottom: var(--s-55); }
-  .explore__eyebrow { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--gold); margin-bottom: var(--s-13); }
-  .explore__head h2 { max-width: 16ch; }
-  .explore__all { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; font-weight: 600; font-size: var(--fs-sm); color: var(--text); text-decoration: none; }
+  /* ---- 08 · Explore ----------------------------------------------------- */
+  .explore__all { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; font-weight: 600; font-size: var(--fs-sm); color: var(--ink); text-decoration: none; }
   .explore__all :global(.icon) { inline-size: 18px; block-size: 18px; color: var(--gold); transition: transform var(--t-fast) var(--ease-out); }
+  /* animation, unchanged */
   .explore__all:hover :global(.icon) { transform: translateX(3px); }
-  .explore__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-34); }
-  @media (min-width: 820px) { .explore__grid { grid-template-columns: repeat(3, 1fr); } }
-  .ecard { display: grid; grid-template-rows: auto 1fr; block-size: 100%; text-decoration: none; color: inherit; }
-  .ecard__art { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--r-13); overflow: hidden; background: radial-gradient(70% 70% at 50% 45%, #1a1d29, var(--void) 80%); }
-  .ecard__art { position: relative; }
-  .ecard__body { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--s-8); padding-top: var(--s-21); }
-  .ecard__tag { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-subtle); }
-  .ecard__title { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
-  .ecard__text { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.6; }
-  .ecard__more { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s-13); padding-top: var(--s-13); border-top: 1px solid var(--line-strong); font-size: var(--fs-sm); font-weight: 600; }
+  :global(.explore__grid) > li { display: flex; }
+  .ecard { display: grid; grid-template-rows: auto 1fr; block-size: 100%; inline-size: 100%; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .ecard__art { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; background: radial-gradient(70% 70% at 50% 45%, #1a1d29, var(--void) 80%); position: relative; }
+  .ecard__body { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--s-8); padding: 20px; }
+  .ecard__tag { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .ecard__title { font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
+  .ecard__text { color: var(--mute); font-size: 14.5px; line-height: 1.6; }
+  .ecard__more { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s-13); padding-top: var(--s-13); border-top: 1px solid var(--line); font-size: var(--fs-sm); font-weight: 600; }
   .ecard__more :global(.icon) { inline-size: 18px; block-size: 18px; transition: transform var(--t-fast) var(--ease-out); }
+  /* animation, unchanged */
   .ecard:hover .ecard__more :global(.icon) { transform: translateX(4px); }
   .ecard:hover .ecard__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   [dir='rtl'] .ecard__more :global(.icon), [dir='rtl'] .explore__all :global(.icon) { transform: scaleX(-1); }
 
-  .final__inner { display: grid; justify-items: center; text-align: center; gap: var(--s-21); max-width: 54rem; }
-  .final__art { inline-size: 233px; }
-  .final__title { font-size: var(--fs-3xl); }
-  .final__text { margin-inline: auto; }
-  .final__ctas { justify-content: center; }
-  .final__trust { list-style: none; margin-top: var(--s-13); padding: var(--s-13) var(--s-34); border: 1px solid var(--line); border-radius: var(--r-pill); background: rgb(var(--soma-rgb) / 0.02); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-34); font-size: var(--fs-sm); color: var(--text-muted); }
-  .final__trust li { display: inline-flex; align-items: center; gap: var(--s-8); }
-  .final__trust :global(.icon) { color: var(--gold); }
+  /* ---- 09 · Trust ------------------------------------------------------- */
+  .trust__photo { margin-top: var(--s-34); }
 
-  /* Scene photos (general scene photography; never captioned as staff or clients) */
+  /* ---- 10 · Next step --------------------------------------------------- */
+  .final__art { inline-size: 144px; margin-top: var(--s-34); }
+  .final__side { display: grid; gap: var(--s-21); }
+  .final__trust li { display: flex; align-items: center; gap: 10px; padding-inline-start: 0; }
+  .final__trust li::before { content: none; }
+  .final__trust :global(.icon) { color: var(--gold); flex: none; }
+
+  /* ---- Scene photos (unchanged files; shown large in rounded panels) ---- */
   .scene-photo { margin: 0; position: relative; overflow: hidden; border-radius: var(--r-13); border: 1px solid rgb(var(--soma-rgb) / 0.08); background: var(--void-2); }
   .story__step .scene-photo { margin-top: var(--s-13); }
   .scene-photo--wide { aspect-ratio: 21 / 9; margin-bottom: var(--s-34); }
   .scene-photo--wide :global(img) { block-size: 100%; object-fit: cover; }
-  .final__photo { inline-size: 100%; margin: var(--s-13) 0; }
+  .trust__photo { margin-bottom: 0; }
+  .final__photo { inline-size: 100%; margin: 0; }
   @media (max-width: 759px) { .scene-photo--wide { aspect-ratio: 16 / 9; } }
 </style>

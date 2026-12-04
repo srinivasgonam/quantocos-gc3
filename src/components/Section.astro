@@ -1,0 +1,59 @@
+---
+/**
+ * The one section anatomy (gc3-section-system.html). Order is fixed:
+ *   eyebrow → title → lead → body → [actions] → takeaway → footer strip
+ *
+ *   <Section n={1} total={10} id="problem" label="The problem" title="…" lead="…" pattern="v-cards"
+ *            take="…" foot="The problem">…body…</Section>
+ *
+ * - Any extra attribute (data-scene, aria-labelledby, data-*) is passed straight to <section>,
+ *   so animation hooks keep working. `class` is added next to `sec`.
+ * - `layout="custom"` (hero / CTA): the default slot is rendered as-is (it holds its own
+ *   eyebrow/title/lead inside .v-hero or .v-cta); take and foot still close the section.
+ * - `reveal` puts data-reveal on the eyebrow, title and lead (the old section-head reveal).
+ * - Slot "actions": buttons between body and takeaway (as in the reference pricing section).
+ */
+interface Props {
+  n: number;
+  total: number;
+  foot: string;
+  take?: string;
+  id?: string;
+  label?: string;
+  title?: string;
+  titleId?: string;
+  lead?: string;
+  pattern?: string;
+  bodyAs?: 'div' | 'ul' | 'ol';
+  bodyClass?: string;
+  light?: boolean;
+  reveal?: boolean;
+  layout?: 'standard' | 'custom';
+  class?: string;
+  [attr: string]: unknown;
+}
+const {
+  n, total, foot, take, id, label, title, titleId, lead, pattern, bodyAs = 'div', bodyClass,
+  light = false, reveal = true, layout = 'standard', class: cls, ...rest
+} = Astro.props;
+const nn = (v: number) => String(v).padStart(2, '0');
+const Body = bodyAs;
+const r = reveal ? { 'data-reveal': '' } : {};
+---
+<section class:list={['sec', light && 'is-light', cls]} id={id} aria-labelledby={titleId} {...rest}>
+  <div class="frame">
+    {layout === 'custom' ? (
+      <slot />
+    ) : (
+      <>
+        {label && <p class="eyebrow" {...r}>{nn(n)} · {label}</p>}
+        {title && <h2 class="title" id={titleId} {...r}>{title}</h2>}
+        {lead && <p class="lead" {...r}>{lead}</p>}
+        <Body class:list={['body', pattern, bodyClass]} role={bodyAs === 'div' ? undefined : 'list'}><slot /></Body>
+      </>
+    )}
+    <slot name="actions" />
+    {take && <p class="take">{take}</p>}
+    <div class="foot"><span><b>GC³</b>{foot}</span><span>{nn(n)} / {nn(total)}</span></div>
+  </div>
+</section>
