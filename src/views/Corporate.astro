@@ -8,8 +8,8 @@ import CtaBand from '../components/CtaBand.astro';
 import GateStepper from '../components/GateStepper.astro';
 import Commitments from '../components/Commitments.astro';
 import PageArt from '../components/geometry/PageArt.astro';
-import ImageBand from '../components/layout/ImageBand.astro';
-import AltRow from '../components/layout/AltRow.astro';
+import Section from '../components/Section.astro';
+import Photo from '../components/Photo.astro';
 import { HERO_PHOTOS } from '../data/photos';
 import { COMPANY } from '../data/site';
 import { href } from '../i18n/routes';
@@ -25,147 +25,97 @@ const explore = ['structure', 'trust', 'security'];
 const exploreArt = { structure: 'pod', trust: 'gates', security: 'seal' } as const;
 // About: the page photo moves from the hero mosaic into a wide image band (used once).
 const bandPhoto = pageId === 'about' ? HERO_PHOTOS.about : undefined;
+const TK = pack.takeaways;
+const sh = TK.shared;
+const TOTAL = { about: 6, structure: 4, trust: 6, security: 5 }[pageId as 'about'];
+const heroTake = TK[pageId as 'about' | 'structure' | 'trust' | 'security'].hero;
+const ta = TK.about, ts = TK.structure, tt = TK.trust, tsec = TK.security;
 ---
-<PageHero locale={locale} pageId={pageId} eyebrow={page.eyebrow} title={page.title} intro={page.intro} chips={pageId === 'about' ? a.chips : []} secondary={{ page: 'contact', label: 'cta.contact' }} mosaicPhoto={!bandPhoto}>
+<PageHero locale={locale} pageId={pageId} eyebrow={page.eyebrow} title={page.title} intro={page.intro} chips={pageId === 'about' ? a.chips : []} stats={pageId === 'about' ? a.stats : []} secondary={{ page: 'contact', label: 'cta.contact' }} mosaicPhoto={!bandPhoto} total={TOTAL} take={heroTake} foot={page.eyebrow}>
   <div slot="art"><PageArt variant={art} uid={'corp-' + pageId} /></div>
 </PageHero>
 
-{bandPhoto && (
-  <ImageBand photo={bandPhoto} labelledby="w-h">
-    <p class="eyebrow">{a.where.eyebrow}</p>
-    <h2 id="w-h">{a.where.title}</h2>
-    <Blocks kind="tagged" items={a.where.items} cols={2} />
-  </ImageBand>
-)}
-
-{(pageId === 'about' || pageId === 'trust') && (
-  <section class="section corp-seal" aria-labelledby="seal-h">
-    <div class="container">
-      <Commitments items={pack.home.scene7.items} uid={'seal-' + pageId} eyebrow={t('sec.proof')} title={pack.home.scene7.title} text={pack.home.scene7.text} headingId="seal-h" />
-    </div>
-  </section>
-)}
-
 {pageId === 'about' && (
   <>
-    <section class="section section--tight" aria-label={a.eyebrow}><div class="container"><Blocks kind="stats" stats={a.stats} /></div></section>
-    <section class="section" aria-labelledby="cl-h">
-      <div class="container">
-        <div class="panel spec-edge claim" data-reveal><h2 id="cl-h">{a.claims.title}</h2><p class="lead">{a.claims.text}</p></div>
-      </div>
-    </section>
-    <section class="section section--band" aria-labelledby="x-h">
-      <div class="container">
-        <div class="section-head" data-reveal><p class="eyebrow">{a.explore.eyebrow}</p><h2 id="x-h">{a.explore.title}</h2></div>
-        <ul class="explore-rows" role="list">
-          {explore.map((id, i) => (
-            <li data-reveal>
-              <AltRow flip={i % 2 === 1}>
-                <div slot="media" class="explore-rows__art" aria-hidden="true"><PageArt variant={exploreArt[id as 'trust']} uid={'x-' + id} /></div>
-                <h3 class="explore-rows__title">{t(('page.' + id) as 'page.trust')}</h3>
-                <a class="explore-rows__go" href={href(id, locale)}>{t('nav.overview')}<span class="visually-hidden">: {t(('page.' + id) as 'page.trust')}</span><Icon name="arrow" /></a>
-              </AltRow>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-    <Faq locale={locale} title={a.faq.title} intro={a.faq.intro} items={a.faq.items} />
+    <Section n={1} total={TOTAL} id="where" titleId="w-h" label={a.where.eyebrow} title={a.where.title} take={ta.where.take} foot={ta.where.foot}>
+      {bandPhoto && <figure class="photo-panel iband__img" data-reveal><Photo photo={bandPhoto} sizes="(min-width: 1280px) 1700px, 100vw" /></figure>}
+      <ul class="v-cards cols-2" role="list"><Blocks kind="cards" items={a.where.items} /></ul>
+    </Section>
+    <Section n={2} total={TOTAL} id="commitments" titleId="seal-h" class="corp-seal" label={t('sec.proof')} title={pack.home.scene7.title} lead={pack.home.scene7.text} take={ta.proof.take} foot={ta.proof.foot}>
+      <Commitments items={pack.home.scene7.items} uid={'seal-' + pageId} />
+    </Section>
+    <Section n={3} total={TOTAL} id="claims" titleId="cl-h" class="claim" label={ta.claims.label} title={a.claims.title} lead={a.claims.text} take={ta.claims.take} foot={ta.claims.foot} />
+    <Section n={4} total={TOTAL} id="explore" titleId="x-h" label={a.explore.eyebrow} title={a.explore.title} pattern="v-cards explore-rows" bodyAs="ul" take={ta.explore.take} foot={ta.explore.foot}>
+      {explore.map((id) => (
+        <li data-reveal>
+          <a class="card explore-card" href={href(id, locale)}>
+            <span class="card__media explore-rows__art" aria-hidden="true"><PageArt variant={exploreArt[id as 'trust']} uid={'x-' + id} /></span>
+            <h3 class="explore-rows__title">{t(('page.' + id) as 'page.trust')}</h3>
+            <span class="go explore-rows__go">{t('nav.overview')}<span class="visually-hidden">: {t(('page.' + id) as 'page.trust')}</span><Icon name="arrow" /></span>
+          </a>
+        </li>
+      ))}
+    </Section>
+    <Faq locale={locale} title={a.faq.title} intro={a.faq.intro} items={a.faq.items} n={5} total={TOTAL} take={sh.faq} />
   </>
 )}
 
 {pageId === 'structure' && (
   <>
-    <section class="section" aria-labelledby="f-h">
-      <div class="container phi-grid">
-        <div class="section-head" data-reveal><p class="eyebrow">{s.factsHead.eyebrow}</p><h2 id="f-h">{s.factsHead.title}</h2><p>{s.factsHead.text}</p></div>
-        <dl class="facts panel" data-reveal>
-          {s.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.label === 'Email' ? <a class="text-link" href={'mailto:' + f.value}>{f.value}</a> : f.value}</dd></div>)}
-        </dl>
-      </div>
-    </section>
-    <section class="section section--band" aria-labelledby="p-h">
-      <div class="container phi-grid">
-        <div class="stack" data-reveal><p class="eyebrow">{s.partners.eyebrow}</p><h2 id="p-h">{s.partners.title}</h2><p class="lead">{s.partners.text}</p></div>
-        <div class="panel pad" data-reveal><p class="muted">{s.partners.more}</p></div>
-      </div>
-    </section>
-    <section class="section" aria-labelledby="m-h">
-      <div class="container">
-        <div class="section-head" data-reveal><p class="eyebrow">{s.marks.eyebrow}</p><h2 id="m-h">{s.marks.title}</h2><p>{s.marks.text}</p></div>
-        <ul class="marks" role="list">{COMPANY.marks.map((m) => <li class="chip">{m}</li>)}</ul>
-        <p class="subtle mt-21">{s.marks.status}</p>
-      </div>
-    </section>
+    <Section n={1} total={TOTAL} id="facts" titleId="f-h" label={s.factsHead.eyebrow} title={s.factsHead.title} lead={s.factsHead.text} pattern="v-rows facts" bodyAs="dl" take={ts.facts.take} foot={ts.facts.foot}>
+      {s.facts.map((f) => <div class="row row--def" data-reveal><dt>{f.label}</dt><dd>{f.label === 'Email' ? <a class="text-link" href={'mailto:' + f.value}>{f.value}</a> : f.value}</dd></div>)}
+    </Section>
+    <Section n={2} total={TOTAL} id="partners" titleId="p-h" label={s.partners.eyebrow} title={s.partners.title} lead={s.partners.text} take={ts.partners.take} foot={ts.partners.foot}>
+      <p class="muted" data-reveal>{s.partners.more}</p>
+    </Section>
+    <Section n={3} total={TOTAL} id="marks" titleId="m-h" label={s.marks.eyebrow} title={s.marks.title} lead={s.marks.text} take={ts.marks.take} foot={ts.marks.foot}>
+      <ul class="marks" role="list">{COMPANY.marks.map((m) => <li class="chip">{m}</li>)}</ul>
+      <p class="subtle mt-21">{s.marks.status}</p>
+    </Section>
   </>
 )}
 
 {pageId === 'trust' && (
   <>
-    <section class="section" aria-labelledby="c-h">
-      <div class="container">
-        <div class="section-head" data-reveal><p class="eyebrow">{tr.checks.eyebrow}</p><h2 id="c-h">{tr.checks.title}</h2></div>
-        <Blocks kind="steps" items={tr.checks.items} />
-      </div>
-    </section>
-    <section class="section section--band" aria-labelledby="g-h">
-      <div class="container">
-        <div class="section-head" data-reveal><p class="eyebrow">{tr.gatesHead.eyebrow}</p><h2 id="g-h">{tr.gatesHead.title}</h2><p>{tr.gatesHead.text}</p></div>
-        <GateStepper locale={locale} uid="trust-gates" />
-      </div>
-    </section>
-    <section class="section" aria-labelledby="n-h">
-      <div class="container">
-        <div class="section-head" data-reveal><p class="eyebrow">{tr.notPublished.eyebrow}</p><h2 id="n-h">{tr.notPublished.title}</h2></div>
-        <Blocks kind="numbered" items={tr.notPublished.items} cols={2} />
-      </div>
-    </section>
-    <section class="section section--band" aria-labelledby="l-h">
-      <div class="container phi-grid">
-        <div class="stack" data-reveal><p class="eyebrow">{tr.limits.eyebrow}</p><h2 id="l-h">{tr.limits.title}</h2><Blocks kind="checks" list={tr.limits.list} /></div>
-        <div class="panel spec-edge pad" data-reveal><h3>{tr.concerns.title}</h3><p class="muted mt-8">{tr.concerns.text}</p><a class="btn btn--ghost mt-21" href={'mailto:' + COMPANY.email}><Icon name="mail" />{COMPANY.email}</a></div>
-      </div>
-    </section>
+    <Section n={1} total={TOTAL} id="commitments" titleId="seal-h" class="corp-seal" label={t('sec.proof')} title={pack.home.scene7.title} lead={pack.home.scene7.text} take={tt.proof.take} foot={tt.proof.foot}>
+      <Commitments items={pack.home.scene7.items} uid={'seal-' + pageId} />
+    </Section>
+    <Section n={2} total={TOTAL} id="checks" titleId="c-h" label={tr.checks.eyebrow} title={tr.checks.title} pattern="v-steps" bodyAs="ol" style={`--steps:${Math.min(tr.checks.items.length, 5)}`} take={tt.checks.take} foot={tt.checks.foot}>
+      <Blocks kind="vsteps" items={tr.checks.items} />
+    </Section>
+    <Section n={3} total={TOTAL} id="gates" titleId="g-h" label={tr.gatesHead.eyebrow} title={tr.gatesHead.title} lead={tr.gatesHead.text} take={tt.gates.take} foot={tt.gates.foot}>
+      <GateStepper locale={locale} uid="trust-gates" />
+    </Section>
+    <Section n={4} total={TOTAL} id="not-published" titleId="n-h" label={tr.notPublished.eyebrow} title={tr.notPublished.title} pattern="v-rows" bodyAs="ul" take={tt.notPublished.take} foot={tt.notPublished.foot}>
+      <Blocks kind="rows" items={tr.notPublished.items} />
+    </Section>
+    <Section n={5} total={TOTAL} id="limits" titleId="l-h" label={tr.limits.eyebrow} title={tr.limits.title} pattern="v-rows" bodyAs="ul" take={tt.limits.take} foot={tt.limits.foot}>
+      <Blocks kind="rows" list={tr.limits.list} />
+      <li class="row" data-reveal><span class="n">{String(tr.limits.list.length + 1).padStart(2, '0')}</span><h3>{tr.concerns.title}</h3><p>{tr.concerns.text}</p></li>
+      <div slot="actions" class="btns"><a class="btn btn--ghost ghost" href={'mailto:' + COMPANY.email}><Icon name="mail" />{COMPANY.email}</a></div>
+    </Section>
   </>
 )}
 
 {pageId === 'security' && (
   <>
-    <section class="section" aria-labelledby="k-h">
-      <div class="container">
-        <div class="section-head" data-reveal><p class="eyebrow">{sec.commitments.eyebrow}</p><h2 id="k-h">{sec.commitments.title}</h2></div>
-        <Blocks kind="tagged" items={sec.commitments.items} />
-      </div>
-    </section>
-    <section class="section section--band" aria-labelledby="ai-h">
-      <div class="container grid grid--2">
-        <div class="stack" data-reveal><p class="eyebrow">{sec.ai.eyebrow}</p><h2 id="ai-h">{sec.ai.title}</h2><Blocks kind="checks" list={sec.ai.list} /></div>
-        <div class="stack" data-reveal><p class="eyebrow">{sec.access.eyebrow}</p><h2>{sec.access.title}</h2><Blocks kind="checks" list={sec.access.list} /></div>
-      </div>
-    </section>
-    <section class="section" aria-labelledby="h-h">
-      <div class="container"><div class="panel spec-edge claim" data-reveal><h2 id="h-h">{sec.honesty.title}</h2><p class="lead">{sec.honesty.text}</p></div></div>
-    </section>
+    <Section n={1} total={TOTAL} id="contract-pack" titleId="k-h" label={sec.commitments.eyebrow} title={sec.commitments.title} pattern="v-cards" bodyAs="ul" take={tsec.commitments.take} foot={tsec.commitments.foot}>
+      <Blocks kind="cards" items={sec.commitments.items} />
+    </Section>
+    <Section n={2} total={TOTAL} id="ai" titleId="ai-h" label={sec.ai.eyebrow} title={sec.ai.title} pattern="v-rows" bodyAs="ul" take={tsec.ai.take} foot={tsec.ai.foot}>
+      <Blocks kind="rows" list={sec.ai.list} />
+    </Section>
+    <Section n={3} total={TOTAL} id="access" titleId="acc-h" label={sec.access.eyebrow} title={sec.access.title} pattern="v-rows" bodyAs="ul" take={tsec.access.take} foot={tsec.access.foot}>
+      <Blocks kind="rows" list={sec.access.list} />
+    </Section>
+    <Section n={4} total={TOTAL} id="honesty" titleId="h-h" class="claim" label={tsec.honesty.label} title={sec.honesty.title} lead={sec.honesty.text} take={tsec.honesty.take} foot={tsec.honesty.foot} />
   </>
 )}
 
-<CtaBand locale={locale} title={page.cta.title} text={page.cta.text} secondary={{ page: 'contact', label: 'cta.contact' }} />
+<CtaBand locale={locale} title={page.cta.title} text={page.cta.text} secondary={{ page: 'contact', label: 'cta.contact' }} n={TOTAL} total={TOTAL} take={sh.cta} />
 
 <style>
-  .section--tight { padding-block: 0 var(--s-34); }
-  .pad { padding: var(--s-34); align-self: center; }
-  .claim { padding: clamp(var(--s-34), 5vw, var(--s-55)); display: grid; gap: var(--s-13); max-width: 54rem; }
-  .explore-rows { list-style: none; padding: 0; display: grid; gap: var(--s-55); }
-  .explore-rows__art { inline-size: 62%; }
-  .explore-rows__art :global(svg) { inline-size: 100%; block-size: auto; }
-  .explore-rows__title { font-size: var(--fs-2xl); }
-  .explore-rows__go { display: inline-flex; gap: var(--s-8); align-items: center; min-height: 44px; color: var(--gold-light); font-weight: 600; font-size: var(--fs-sm); text-decoration: none; }
-  .explore-rows__go:hover { text-decoration: underline; }
-  .explore { display: grid; gap: var(--s-21); padding: var(--s-34); height: 100%; }
-  .explore span { display: inline-flex; gap: var(--s-8); align-items: center; font-size: var(--fs-sm); }
-  .facts { padding: var(--s-21) var(--s-34); display: grid; }
-  .facts > div { display: grid; gap: 4px; padding-block: var(--s-13); border-bottom: 1px solid var(--line); }
-  .facts > div:last-child { border-bottom: 0; }
-  .facts dt { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--text-subtle); }
+  .iband__img :global(img) { inline-size: 100%; block-size: auto; }
+  .explore-rows__art :global(svg) { inline-size: 62%; block-size: auto; }
   .marks { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-8); }
 </style>

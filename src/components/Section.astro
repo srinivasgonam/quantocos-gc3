@@ -12,6 +12,8 @@
  *   eyebrow/title/lead inside .v-hero or .v-cta); take and foot still close the section.
  * - `reveal` puts data-reveal on the eyebrow, title and lead (the old section-head reveal).
  * - Slot "actions": buttons between body and takeaway (as in the reference pricing section).
+ * - `light`: the one paper section per page; the frame also gets data-surface="light" so
+ *   existing components (pod cards, engagement, tables) switch to their light tokens.
  */
 interface Props {
   n: number;
@@ -24,7 +26,7 @@ interface Props {
   titleId?: string;
   lead?: string;
   pattern?: string;
-  bodyAs?: 'div' | 'ul' | 'ol';
+  bodyAs?: 'div' | 'ul' | 'ol' | 'dl';
   bodyClass?: string;
   light?: boolean;
   reveal?: boolean;
@@ -41,7 +43,8 @@ const Body = bodyAs;
 const r = reveal ? { 'data-reveal': '' } : {};
 ---
 <section class:list={['sec', light && 'is-light', cls]} id={id} aria-labelledby={titleId} {...rest}>
-  <div class="frame">
+  <div class="frame" data-surface={light ? 'light' : undefined}>
+    {Astro.slots.has('mark') && <div class="sec-mark" aria-hidden="true"><slot name="mark" /></div>}
     {layout === 'custom' ? (
       <slot />
     ) : (
@@ -49,7 +52,7 @@ const r = reveal ? { 'data-reveal': '' } : {};
         {label && <p class="eyebrow" {...r}>{nn(n)} · {label}</p>}
         {title && <h2 class="title" id={titleId} {...r}>{title}</h2>}
         {lead && <p class="lead" {...r}>{lead}</p>}
-        <Body class:list={['body', pattern, bodyClass]} role={bodyAs === 'div' ? undefined : 'list'}><slot /></Body>
+        {Astro.slots.has('default') && <Body class:list={['body', pattern, bodyClass]} role={bodyAs === 'ul' || bodyAs === 'ol' ? 'list' : undefined}><slot /></Body>}
       </>
     )}
     <slot name="actions" />

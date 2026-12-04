@@ -1,52 +1,42 @@
 ---
-/** FAQ: native <details> disclosures (keyboard + screen-reader friendly without JS), optional FAQPage schema, direct-line aside. */
+/**
+ * FAQ on the section system: native <details> disclosures (keyboard + screen-reader friendly
+ * without JS) as a v-rows body; the direct line (email + book) sits in the actions slot.
+ * Optional FAQPage schema.
+ */
 import Icon from './Icon.astro';
+import Section from './Section.astro';
 import { href } from '../i18n/routes';
 import { useT } from '../i18n';
 import { COMPANY } from '../data/site';
 import type { QA } from '../content/types';
-interface Props { locale: string; title: string; intro?: string; items: QA[]; schema?: boolean; aside?: boolean; id?: string; surface?: 'light' | 'dark' }
-const { locale, title, intro, items, schema = true, aside = true, id = 'faq', surface = 'light' } = Astro.props;
+interface Props {
+  locale: string; title: string; intro?: string; items: QA[]; schema?: boolean; aside?: boolean; id?: string;
+  /** kept for callers; every FAQ is now a dark frame (one light section per page: pricing) */
+  surface?: 'light' | 'dark';
+  label?: string;
+  n: number; total: number; take: string; foot?: string;
+}
+const { locale, title, intro, items, schema = true, aside = true, id = 'faq', label, n, total, take, foot } = Astro.props;
 const t = useT(locale);
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) };
 ---
-<section class="section faq-section" id={id} aria-labelledby={id + '-h'} data-surface={surface === 'light' ? 'light' : undefined}>
-  <div class="container phi-grid faq">
-    <div>
-      <p class="eyebrow">{t('sec.faq')}</p>
-      <h2 id={id + '-h'} class="mt-13">{title}</h2>
-      {intro && <p class="lead mt-21">{intro}</p>}
-      <div class="faq__list mt-34">
-        {items.map((it) => (
-          <details class="disclosure">
-            <summary>{it.q}</summary>
-            <div class="disclosure__body"><p>{it.a}</p></div>
-          </details>
-        ))}
-      </div>
-    </div>
-    {aside && (
-      <aside class="faq__aside glass" aria-label={t('cta.directLine')}>
-        <p class="eyebrow eyebrow--plain">{t('cta.directLine')}</p>
-        <a class="faq__mail" href={'mailto:' + COMPANY.email}><Icon name="mail" />{COMPANY.email}</a>
-        <a class="btn btn--gold" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
-      </aside>
-    )}
-  </div>
+<Section n={n} total={total} id={id} class="faq-section" titleId={id + '-h'} label={label ?? t('sec.faq')} title={title} lead={intro} reveal={false} pattern="v-rows faq__list" take={take} foot={foot ?? t('sec.faq')}>
+  {items.map((it) => (
+    <details class="disclosure">
+      <summary>{it.q}</summary>
+      <div class="disclosure__body"><p>{it.a}</p></div>
+    </details>
+  ))}
   {schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
-</section>
+  {aside && (
+    <div slot="actions" class="btns faq__aside" aria-label={t('cta.directLine')}>
+      <a class="btn btn--gold" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+      <a class="btn ghost btn--ghost faq__mail" href={'mailto:' + COMPANY.email}><Icon name="mail" />{COMPANY.email}</a>
+    </div>
+  )}
+</Section>
+
 <style>
-  :global(.section--band:not(.scene) + .faq-section[data-surface='light']),
-  :global(.section--band:not(.scene) + div > .faq-section[data-surface='light']) {
-    --soma: #f3efe6; --soma-rgb: 243 239 230; --text: #f3efe6;
-    --text-muted: rgb(243 239 230 / 0.74); --text-subtle: rgb(243 239 230 / 0.6);
-    --line: rgb(243 239 230 / 0.12); --line-strong: rgb(243 239 230 / 0.22); --line-ui: rgb(243 239 230 / 0.44);
-    --gold: var(--t-accent); --gold-rgb: var(--t-accent-rgb); --gold-light: var(--t-accent-light); --focus: 0 0 0 2px var(--void), 0 0 0 4px var(--t-accent-light);
-    background-color: var(--void); color-scheme: dark;
-  }
-  .faq { align-items: start; }
-  .faq__aside { padding: var(--s-34); display: grid; gap: var(--s-21); justify-items: start; position: sticky; top: calc(var(--header-h) + var(--s-34)); }
-  .faq__mail { display: inline-flex; gap: var(--s-8); align-items: center; font-family: var(--font-display); font-size: var(--fs-md); color: var(--soma); text-decoration: none; word-break: break-all; min-height: 44px; }
-  .faq__mail :global(.icon) { color: var(--gold); inline-size: 21px; block-size: 21px; flex: none; }
   .faq__mail:hover { color: var(--gold-light); }
 </style>

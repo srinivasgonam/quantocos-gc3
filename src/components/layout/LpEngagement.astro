@@ -1,20 +1,18 @@
 ---
-/** Landing "engagement / pricing" section. One component so category layouts can place it
- *  inside the tab set (solutions) or after the proof section (everyone else). */
+/** Landing "engagement / pricing" section — the page's one light section.
+ *  One component so category layouts can place it inside the tab set (solutions)
+ *  or after the proof section (everyone else). Keeps id="engagement" and data-tab-panel. */
 import Engagement from '../Engagement.astro';
+import Section from '../Section.astro';
 import { useT } from '../../i18n';
 import type { TrackId } from '../../data/commercial';
-interface Props { locale: string; tracks: TrackId[]; kind: 'capability' | 'solution' | 'industry'; pilotTerms: string[]; band?: boolean }
-const { locale, tracks, kind, pilotTerms, band = false } = Astro.props;
+interface Props {
+  locale: string; tracks: TrackId[]; kind: 'capability' | 'solution' | 'industry'; pilotTerms: string[]; band?: boolean;
+  n: number; total: number; take: string; foot: string;
+}
+const { locale, tracks, kind, pilotTerms, n, total, take, foot } = Astro.props;
 const t = useT(locale);
 ---
-<section class:list={['section', band && 'section--band']} id="engagement" aria-labelledby="eng-h" data-tab-panel>
-  <div class="container">
-    <div class="section-head" data-reveal>
-      <p class="eyebrow">{t('sec.pricing')}</p>
-      <h2 id="eng-h">{t('sec.engagementTitle')}</h2>
-      <p>{t('sec.engagementText')}</p>
-    </div>
-    <Engagement locale={locale} tracks={tracks} kind={kind} pilotTerms={pilotTerms} />
-  </div>
-</section>
+<Section n={n} total={total} light id="engagement" titleId="eng-h" data-tab-panel label={t('sec.pricing')} title={t('sec.engagementTitle')} lead={t('sec.engagementText')} take={take} foot={foot}>
+  <Engagement locale={locale} tracks={tracks} kind={kind} pilotTerms={pilotTerms} />
+</Section>

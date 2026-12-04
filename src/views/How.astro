@@ -7,53 +7,39 @@ import CtaBand from '../components/CtaBand.astro';
 import GateStepper from '../components/GateStepper.astro';
 import TabPanels from '../components/layout/TabPanels.astro';
 import PageArt from '../components/geometry/PageArt.astro';
+import Section from '../components/Section.astro';
 import type { ContentPack } from '../content';
 import { useT } from '../i18n';
 interface Props { locale: string; pageId: string; pack: ContentPack }
 const { locale, pageId, pack } = Astro.props;
 const h = pack.how;
 const t = useT(locale);
+const tk = pack.takeaways.how;
+const sh = pack.takeaways.shared;
+const TOTAL = 7;
 ---
-<PageHero locale={locale} pageId={pageId} eyebrow={h.eyebrow} title={h.title} intro={h.intro} chips={h.chips} secondary={{ page: 'pilot', label: 'cta.pilot' }}>
+<PageHero locale={locale} pageId={pageId} eyebrow={h.eyebrow} title={h.title} intro={h.intro} chips={h.chips} stats={h.stats} secondary={{ page: 'pilot', label: 'cta.pilot' }} total={TOTAL} take={tk.hero} foot={h.eyebrow}>
   <div slot="art"><PageArt variant="gates" uid="how-hero" /></div>
 </PageHero>
 
-<section class="section section--tight" aria-label={h.eyebrow}><div class="container"><div class="rpanel rpanel--tight"><Blocks kind="stats" stats={h.stats} /></div></div></section>
-
 <TabPanels uid="tabs-how" label={h.eyebrow} tabs={[{ id: "frame", label: t("sec.problem") }, { id: "stages", label: h.stages.eyebrow }, { id: "month", label: h.month.eyebrow }, { id: "onboarding", label: h.onboarding.eyebrow }]}>
-<section class="section" id="frame" aria-labelledby="fr-h" data-tab-panel>
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{t('sec.problem')}</p><h2 id="fr-h">{h.friction.title}</h2></div>
-    <Blocks kind="numbered" items={h.friction.items} />
-  </div>
-</section>
-<section class="section" id="stages" aria-labelledby="st-h" data-tab-panel>
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{h.stages.eyebrow}</p><h2 id="st-h">{h.stages.title}</h2><p>{h.stages.text}</p></div>
-    <Blocks kind="steps" items={h.stages.items} />
-  </div>
-</section>
-<section class="section" id="month" aria-labelledby="m-h" data-tab-panel>
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{h.month.eyebrow}</p><h2 id="m-h">{h.month.title}</h2></div>
-    <Blocks kind="tagged" items={h.month.items} />
-  </div>
-</section>
-<section class="section" id="onboarding" aria-labelledby="o-h" data-tab-panel>
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{h.onboarding.eyebrow}</p><h2 id="o-h">{h.onboarding.title}</h2><p>{h.onboarding.text}</p></div>
-    <Blocks kind="steps" items={h.onboarding.items} />
-  </div>
-</section>
+<Section n={1} total={TOTAL} id="frame" titleId="fr-h" data-tab-panel label={t('sec.problem')} title={h.friction.title} pattern="v-cards" bodyAs="ul" take={tk.friction.take} foot={tk.friction.foot}>
+  <Blocks kind="cards" items={h.friction.items} />
+</Section>
+<Section n={2} total={TOTAL} id="stages" titleId="st-h" data-tab-panel label={h.stages.eyebrow} title={h.stages.title} lead={h.stages.text} pattern="v-steps" bodyAs="ol" style={`--steps:${Math.min(h.stages.items.length, 5)}`} take={tk.stages.take} foot={tk.stages.foot}>
+  <Blocks kind="vsteps" items={h.stages.items} />
+</Section>
+<Section n={3} total={TOTAL} id="month" titleId="m-h" data-tab-panel label={h.month.eyebrow} title={h.month.title} pattern="v-cards" bodyAs="ul" take={tk.month.take} foot={tk.month.foot}>
+  <Blocks kind="cards" items={h.month.items} />
+</Section>
+<Section n={4} total={TOTAL} id="onboarding" titleId="o-h" data-tab-panel label={h.onboarding.eyebrow} title={h.onboarding.title} lead={h.onboarding.text} pattern="v-steps" bodyAs="ol" style={`--steps:${Math.min(h.onboarding.items.length, 5)}`} take={tk.onboarding.take} foot={tk.onboarding.foot}>
+  <Blocks kind="vsteps" items={h.onboarding.items} />
+</Section>
 </TabPanels>
 
-<section class="section" aria-labelledby="g-h">
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{h.gatesHead.eyebrow}</p><h2 id="g-h">{h.gatesHead.title}</h2><p>{h.gatesHead.text}</p></div>
-    <div class="rpanel"><GateStepper locale={locale} uid="how-gates" /></div>
-  </div>
-</section>
+<Section n={5} total={TOTAL} id="gates" titleId="g-h" label={h.gatesHead.eyebrow} title={h.gatesHead.title} lead={h.gatesHead.text} take={tk.gates.take} foot={tk.gates.foot}>
+  <GateStepper locale={locale} uid="how-gates" />
+</Section>
 
-<Faq locale={locale} title={h.faq.title} intro={h.faq.intro} items={h.faq.items} />
-<CtaBand locale={locale} title={h.cta.title} text={h.cta.text} />
-<style>.section--tight { padding-block: 0 var(--s-34); }</style>
+<Faq locale={locale} title={h.faq.title} intro={h.faq.intro} items={h.faq.items} n={6} total={TOTAL} take={sh.faq} />
+<CtaBand locale={locale} title={h.cta.title} text={h.cta.text} n={7} total={TOTAL} take={sh.cta} />

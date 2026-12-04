@@ -10,6 +10,7 @@ import GateStepper from '../components/GateStepper.astro';
 import TabPanels from '../components/layout/TabPanels.astro';
 import PageArt from '../components/geometry/PageArt.astro';
 import Photo from '../components/Photo.astro';
+import Section from '../components/Section.astro';
 import { PHOTOS } from '../data/photos';
 import { href } from '../i18n/routes';
 import { useT } from '../i18n';
@@ -18,69 +19,52 @@ interface Props { locale: string; pageId: string; pack: ContentPack }
 const { locale, pageId, pack } = Astro.props;
 const t = useT(locale);
 const g = pack.gc3;
+const tk = pack.takeaways.gc3;
+const sh = pack.takeaways.shared;
+const TOTAL = 7;
 ---
-<PageHero locale={locale} pageId={pageId} eyebrow={g.eyebrow} title={g.title} intro={g.intro} chips={g.chips} secondary={{ page: 'how', label: 'page.how' }}>
+<PageHero locale={locale} pageId={pageId} eyebrow={g.eyebrow} title={g.title} intro={g.intro} chips={g.chips} stats={g.stats} secondary={{ page: 'how', label: 'page.how' }} total={TOTAL} take={tk.hero} foot={g.eyebrow}>
   <div slot="art"><PageArt variant="spiral" uid="gc3-hero" /></div>
 </PageHero>
 
-<section class="section section--tight" aria-label={g.eyebrow}><div class="container"><div class="rpanel rpanel--tight"><Blocks kind="stats" stats={g.stats} /></div></div></section>
-
 <TabPanels uid="tabs-gc3" label={g.eyebrow} tabs={[{ id: "pod", label: g.pod.eyebrow }, { id: "tracks", label: g.tracksHead.eyebrow }, { id: "ledger", label: g.ledger.eyebrow }, { id: "not", label: g.not.eyebrow }]}>
-<section class="section" id="pod" aria-labelledby="pod-h" data-tab-panel>
-  <div class="container phi-grid">
-    <div class="stack" data-reveal>
-      <p class="eyebrow">{g.pod.eyebrow}</p>
-      <h2 id="pod-h">{g.pod.title}</h2>
-      <p class="lead">{g.pod.text}</p>
-      <Blocks kind="checks" list={g.pod.list} />
-      <figure class="block-photo"><Photo photo={PHOTOS.podStaffed} sizes="(min-width: 960px) 680px, 100vw" /></figure>
-    </div>
-    <div data-reveal><PageArt variant="pod" uid="gc3-pod" /></div>
+<Section n={1} total={TOTAL} id="pod" titleId="pod-h" data-tab-panel label={g.pod.eyebrow} title={g.pod.title} lead={g.pod.text} take={tk.pod.take} foot={tk.pod.foot}>
+  <div class="split">
+    <ul class="v-rows" role="list"><Blocks kind="rows" list={g.pod.list} /></ul>
+    <div class="split__art" data-reveal><PageArt variant="pod" uid="gc3-pod" /></div>
   </div>
-</section>
+  <figure class="photo-panel block-photo" data-reveal><Photo photo={PHOTOS.podStaffed} sizes="(min-width: 1280px) 1700px, 100vw" /></figure>
+</Section>
 
-<section class="section" id="tracks" aria-labelledby="tracks-h" data-tab-panel>
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{g.tracksHead.eyebrow}</p><h2 id="tracks-h">{g.tracksHead.title}</h2><p>{g.tracksHead.text}</p></div>
-    <CapabilityTabs locale={locale} caps={pack.capabilities} uid="gc3-caps" />
-  </div>
-</section>
+<Section n={2} total={TOTAL} id="tracks" titleId="tracks-h" data-tab-panel label={g.tracksHead.eyebrow} title={g.tracksHead.title} lead={g.tracksHead.text} take={tk.tracks.take} foot={tk.tracks.foot}>
+  <CapabilityTabs locale={locale} caps={pack.capabilities} uid="gc3-caps" />
+</Section>
 
-<section class="section" id="ledger" aria-labelledby="ledger-h" data-tab-panel>
-  <div class="container phi-grid phi-grid--rev">
-    <div data-reveal><PageArt variant="tiles" uid="gc3-tiles" /></div>
-    <div class="stack" data-reveal>
-      <p class="eyebrow">{g.ledger.eyebrow}</p>
-      <h2 id="ledger-h">{g.ledger.title}</h2>
-      <p class="lead">{g.ledger.text}</p>
-      <Blocks kind="checks" list={g.ledger.list} />
-      <div class="cluster mt-13">
-        <a class="btn btn--ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a>
-        <a class="btn btn--text" href={href('pricing', locale)}>{t('cta.pricing')}<Icon name="arrow" /></a>
-      </div>
-    </div>
+<Section n={3} total={TOTAL} id="ledger" titleId="ledger-h" data-tab-panel label={g.ledger.eyebrow} title={g.ledger.title} lead={g.ledger.text} take={tk.ledger.take} foot={tk.ledger.foot}>
+  <div class="split">
+    <ul class="v-rows" role="list"><Blocks kind="rows" list={g.ledger.list} /></ul>
+    <div class="split__art" data-reveal><PageArt variant="tiles" uid="gc3-tiles" /></div>
   </div>
-</section>
+  <div slot="actions" class="btns">
+    <a class="btn btn--ghost ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a>
+    <a class="btn btn--text" href={href('pricing', locale)}>{t('cta.pricing')}<Icon name="arrow" /></a>
+  </div>
+</Section>
 
-<section class="section" id="not" aria-labelledby="not-h" data-tab-panel>
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{g.not.eyebrow}</p><h2 id="not-h">{g.not.title}</h2></div>
-    <Blocks kind="tagged" items={g.not.items} />
-  </div>
-</section>
+<Section n={4} total={TOTAL} id="not" titleId="not-h" data-tab-panel label={g.not.eyebrow} title={g.not.title} pattern="v-cards" bodyAs="ul" take={tk.not.take} foot={tk.not.foot}>
+  <Blocks kind="cards" items={g.not.items} />
+</Section>
 </TabPanels>
 
-<section class="section" aria-labelledby="gates-h">
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{g.gatesHead.eyebrow}</p><h2 id="gates-h">{g.gatesHead.title}</h2><p>{g.gatesHead.text}</p></div>
-    <div class="rpanel"><GateStepper locale={locale} uid="gc3-gates" /></div>
-  </div>
-</section>
+<Section n={5} total={TOTAL} id="gates" titleId="gates-h" label={g.gatesHead.eyebrow} title={g.gatesHead.title} lead={g.gatesHead.text} take={tk.gates.take} foot={tk.gates.foot}>
+  <GateStepper locale={locale} uid="gc3-gates" />
+</Section>
 
-
-<Faq locale={locale} title={g.faq.title} intro={g.faq.intro} items={g.faq.items} />
-<CtaBand locale={locale} title={g.cta.title} text={g.cta.text} secondary={{ page: 'pilot', label: 'cta.pilot' }} />
+<Faq locale={locale} title={g.faq.title} intro={g.faq.intro} items={g.faq.items} n={6} total={TOTAL} take={sh.faq} />
+<CtaBand locale={locale} title={g.cta.title} text={g.cta.text} secondary={{ page: 'pilot', label: 'cta.pilot' }} n={7} total={TOTAL} take={sh.cta} />
 <style>
-  .section--tight { padding-block: 0 var(--s-34); }
-  .block-photo { margin: var(--s-13) 0 0; overflow: hidden; border-radius: var(--r-13); border: 1px solid rgb(var(--soma-rgb) / 0.08); background: var(--void-2); }
+  .split__art { display: grid; place-items: center; }
+  .split__art :global(svg) { inline-size: 100%; max-inline-size: 420px; block-size: auto; }
+  .block-photo { margin-top: var(--s-34); }
+  .block-photo :global(img) { inline-size: 100%; block-size: auto; }
 </style>

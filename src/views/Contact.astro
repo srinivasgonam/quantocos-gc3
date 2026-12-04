@@ -2,6 +2,7 @@
 /** Contact and Book a Discovery Call. Forms prepare an email — no fake submissions. */
 import Icon from '../components/Icon.astro';
 import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
 import Blocks from '../components/Blocks.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -15,82 +16,61 @@ const { locale, pageId, pack } = Astro.props;
 const c = pack.contact, b = pack.book;
 const t = useT(locale);
 const routeHref = (id: string) => id === 'email' ? 'mailto:' + COMPANY.email : id === 'form' ? '#brief' : href('book', locale);
+const TK = pack.takeaways;
+const sh = TK.shared;
+const tc = TK.contact, tb = TK.book;
+const TOTAL = 4;
 ---
 {pageId === 'contact' && (
   <>
-    <PageHero locale={locale} pageId={pageId} eyebrow={c.eyebrow} title={c.title} intro={c.intro} primary={false} secondary={null}>
-      <div slot="extra" class="cluster">
+    <PageHero locale={locale} pageId={pageId} eyebrow={c.eyebrow} title={c.title} intro={c.intro} primary={false} secondary={null} total={TOTAL} take={tc.hero} foot={c.eyebrow}>
+      <div slot="extra" class="btns">
         <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
-        <a class="btn btn--ghost" href={'mailto:' + COMPANY.email}><Icon name="mail" />{COMPANY.email}</a>
+        <a class="btn btn--ghost ghost" href={'mailto:' + COMPANY.email}><Icon name="mail" />{COMPANY.email}</a>
       </div>
     </PageHero>
-    <section class="section section--band" aria-labelledby="r-h">
-      <div class="container">
-        <div class="section-head" data-reveal><p class="eyebrow">{c.routes.eyebrow}</p><h2 id="r-h">{c.routes.title}</h2><p>{c.routes.text}</p></div>
-        <ul class="grid grid--3" role="list">
-          {c.routes.items.map((r) => (
-            <li data-reveal><a class="panel card card-link route" href={routeHref(r.id)}>
-              <span class="card__tag">{r.tag}</span><h3>{r.title}</h3><p>{r.text}</p>
-              <span class="gold route__go">{r.action}<Icon name="arrow" /></span>
-            </a></li>
-          ))}
-        </ul>
-      </div>
-    </section>
-    <section class="section" id="brief" aria-labelledby="f-h">
-      <div class="container phi-grid form-grid">
-        <div class="stack" data-reveal>
-          <p class="eyebrow">{c.form.eyebrow}</p>
-          <h2 id="f-h">{c.form.title}</h2>
-          <p class="lead">{c.form.text}</p>
-          <p class="subtle">{c.form.note}</p>
-        </div>
+    <Section n={1} total={TOTAL} id="routes" titleId="r-h" label={c.routes.eyebrow} title={c.routes.title} lead={c.routes.text} pattern="v-cards" bodyAs="ul" take={tc.routes.take} foot={tc.routes.foot}>
+      {c.routes.items.map((r) => (
+        <li data-reveal><a class="card card-link route" href={routeHref(r.id)}>
+          <span class="tag card__tag">{r.tag}</span><h3>{r.title}</h3><p>{r.text}</p>
+          <span class="go route__go">{r.action}<Icon name="arrow" /></span>
+        </a></li>
+      ))}
+    </Section>
+    <Section n={2} total={TOTAL} id="brief" titleId="f-h" label={c.form.eyebrow} title={c.form.title} lead={c.form.text} take={tc.form.take} foot={tc.form.foot}>
+      <div class="split form-grid">
+        <p class="subtle" data-reveal>{c.form.note}</p>
         <EnquiryForm locale={locale} variant="brief" subject="Website brief" />
       </div>
-    </section>
-    <Faq locale={locale} title={c.faq.title} intro={c.faq.intro} items={c.faq.items} />
-    <CtaBand locale={locale} title={c.cta.title} text={c.cta.text} />
+    </Section>
+    <Faq locale={locale} title={c.faq.title} intro={c.faq.intro} items={c.faq.items} n={3} total={TOTAL} take={sh.faq} />
+    <CtaBand locale={locale} title={c.cta.title} text={c.cta.text} n={4} total={TOTAL} take={sh.cta} />
   </>
 )}
 
 {pageId === 'book' && (
   <>
-    <PageHero locale={locale} pageId={pageId} eyebrow={b.eyebrow} title={b.title} intro={b.intro} chips={b.chips} primary={false} secondary={null}>
-      <div slot="extra" class="cluster"><a class="btn btn--gold" href="#session">{b.form.eyebrow}<Icon name="arrow" /></a></div>
+    <PageHero locale={locale} pageId={pageId} eyebrow={b.eyebrow} title={b.title} intro={b.intro} chips={b.chips} primary={false} secondary={null} total={TOTAL} take={tb.hero} foot={b.eyebrow}>
+      <div slot="extra" class="btns"><a class="btn btn--gold" href="#session">{b.form.eyebrow}<Icon name="arrow" /></a></div>
     </PageHero>
-    <section class="section section--band" aria-labelledby="b-h">
-      <div class="container phi-grid">
-        <div class="stack" data-reveal><p class="eyebrow">{b.bring.eyebrow}</p><h2 id="b-h">{b.bring.title}</h2><p class="lead">{b.bring.text}</p></div>
-        <ol class="bring panel spec-edge" role="list" data-reveal>{b.bring.list.map((l, i) => <li><span class="mono gold">{String(i + 1).padStart(2, '0')}</span>{l}</li>)}</ol>
-      </div>
-    </section>
-    <section class="section" id="session" aria-labelledby="s-h">
-      <div class="container phi-grid form-grid">
-        <div class="stack" data-reveal>
-          <p class="eyebrow">{b.form.eyebrow}</p>
-          <h2 id="s-h">{b.form.title}</h2>
-          <p class="lead">{b.form.text}</p>
-          <p class="subtle">{b.form.note}</p>
-        </div>
+    <Section n={1} total={TOTAL} id="bring" titleId="b-h" label={b.bring.eyebrow} title={b.bring.title} lead={b.bring.text} pattern="v-rows bring" bodyAs="ol" take={tb.bring.take} foot={tb.bring.foot}>
+      <Blocks kind="rows" list={b.bring.list} />
+    </Section>
+    <Section n={2} total={TOTAL} id="session" titleId="s-h" label={b.form.eyebrow} title={b.form.title} lead={b.form.text} take={tb.form.take} foot={tb.form.foot}>
+      <div class="split form-grid">
+        <p class="subtle" data-reveal>{b.form.note}</p>
         <EnquiryForm locale={locale} variant="session" subject="Discovery call request" />
       </div>
-    </section>
-    <section class="section section--band" aria-labelledby="n-h">
-      <div class="container">
-        <div class="section-head" data-reveal><p class="eyebrow">{b.next.eyebrow}</p><h2 id="n-h">{b.next.title}</h2><p>{b.next.text}</p></div>
-        <Blocks kind="steps" items={b.next.items} />
-      </div>
-    </section>
-    <Faq locale={locale} title={b.faq.title} intro={b.faq.intro} items={b.faq.items} />
+    </Section>
+    <Section n={3} total={TOTAL} id="next" titleId="n-h" label={b.next.eyebrow} title={b.next.title} lead={b.next.text} pattern="v-steps" bodyAs="ol" style={`--steps:${Math.min(b.next.items.length, 5)}`} take={tb.next.take} foot={tb.next.foot}>
+      <Blocks kind="vsteps" items={b.next.items} />
+    </Section>
+    <Faq locale={locale} title={b.faq.title} intro={b.faq.intro} items={b.faq.items} n={4} total={TOTAL} take={sh.faq} />
   </>
 )}
 
 <style>
-  .route { display: grid; gap: var(--s-13); align-content: start; padding: var(--s-34); height: 100%; }
-  .route p { color: var(--text-muted); }
-  .route__go { display: inline-flex; gap: var(--s-8); align-items: center; font-size: var(--fs-sm); margin-top: auto; }
+  .route__go { margin-top: auto; }
   .form-grid { align-items: start; }
-  .bring { list-style: none; padding: var(--s-21) var(--s-34); display: grid; align-self: center; }
-  .bring li { display: flex; gap: var(--s-13); padding-block: var(--s-13); border-bottom: 1px solid var(--line); }
-  .bring li:last-child { border-bottom: 0; }
+  @media (min-width: 960px) { .form-grid { grid-template-columns: minmax(0, 0.618fr) minmax(0, 1fr); } }
 </style>

@@ -8,6 +8,7 @@ import CtaBand from '../components/CtaBand.astro';
 import CompareTable from '../components/CompareTable.astro';
 import PageArt from '../components/geometry/PageArt.astro';
 import Photo from '../components/Photo.astro';
+import Section from '../components/Section.astro';
 import { PHOTOS } from '../data/photos';
 import { href } from '../i18n/routes';
 import { useT } from '../i18n';
@@ -16,44 +17,30 @@ interface Props { locale: string; pageId: string; pack: ContentPack }
 const { locale, pageId, pack } = Astro.props;
 const t = useT(locale);
 const w = pack.why;
+const tk = pack.takeaways.why;
+const sh = pack.takeaways.shared;
+const TOTAL = 5;
 ---
-<PageHero locale={locale} pageId={pageId} eyebrow={w.eyebrow} title={w.title} intro={w.intro}>
+<PageHero locale={locale} pageId={pageId} eyebrow={w.eyebrow} title={w.title} intro={w.intro} stats={w.stats} total={TOTAL} take={tk.hero} foot={w.eyebrow}>
   <div slot="art"><PageArt variant="outcomes" uid="why-hero" /></div>
 </PageHero>
 
-<section class="section section--tight" aria-label={w.eyebrow}><div class="container"><div class="rpanel rpanel--tight"><Blocks kind="stats" stats={w.stats} /></div></div></section>
+<Section n={1} total={TOTAL} id="compare" titleId="c-h" label={w.compare.eyebrow} title={w.compare.title} lead={w.compare.text} take={tk.compare.take} foot={tk.compare.foot}>
+  <CompareTable caption={w.compare.caption} columns={w.compare.columns} rows={w.compare.rows} focusLabel={w.compare.focusLabel} allLabel={t('misc.allTerms')} />
+</Section>
 
-<section class="section" id="compare" aria-labelledby="c-h">
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{w.compare.eyebrow}</p><h2 id="c-h">{w.compare.title}</h2><p>{w.compare.text}</p></div>
-    <div class="rpanel"><CompareTable caption={w.compare.caption} columns={w.compare.columns} rows={w.compare.rows} focusLabel={w.compare.focusLabel} allLabel={t('misc.allTerms')} /></div>
-  </div>
-</section>
+<Section n={2} total={TOTAL} id="economics" titleId="e-h" label={w.economics.eyebrow} title={w.economics.title} lead={w.economics.text} pattern="v-rows" bodyAs="ul" take={tk.economics.take} foot={tk.economics.foot}>
+  <Blocks kind="rows" list={w.economics.list} />
+  <div slot="actions" class="btns"><a class="btn btn--ghost ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a></div>
+</Section>
 
-<section class="section section--band" aria-labelledby="e-h">
-  <div class="container phi-grid">
-    <div class="stack" data-reveal>
-      <p class="eyebrow">{w.economics.eyebrow}</p>
-      <h2 id="e-h">{w.economics.title}</h2>
-      <p class="lead">{w.economics.text}</p>
-      <div class="cluster mt-13"><a class="btn btn--ghost" href={href('calculator', locale)}><Icon name="calc" />{t('cta.calculator')}</a></div>
-    </div>
-    <div class="panel spec-edge pad" data-reveal><Blocks kind="checks" list={w.economics.list} /></div>
-  </div>
-</section>
+<Section n={3} total={TOTAL} id="conditions" titleId="k-h" label={w.conditions.eyebrow} title={w.conditions.title} take={tk.conditions.take} foot={tk.conditions.foot}>
+  <figure class="photo-panel block-photo" data-reveal><Photo photo={PHOTOS.rightBuy} sizes="(min-width: 1280px) 1700px, 100vw" /></figure>
+  <ul class="v-cards" role="list"><Blocks kind="cards" items={w.conditions.items} /></ul>
+</Section>
 
-<section class="section" aria-labelledby="k-h">
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{w.conditions.eyebrow}</p><h2 id="k-h">{w.conditions.title}</h2></div>
-    <figure class="block-photo" data-reveal><Photo photo={PHOTOS.rightBuy} sizes="(min-width: 860px) 800px, 100vw" /></figure>
-    <Blocks kind="tagged" items={w.conditions.items} />
-  </div>
-</section>
-
-<Faq locale={locale} title={w.faq.title} intro={w.faq.intro} items={w.faq.items} />
-<CtaBand locale={locale} title={w.cta.title} text={w.cta.text} />
+<Faq locale={locale} title={w.faq.title} intro={w.faq.intro} items={w.faq.items} n={4} total={TOTAL} take={sh.faq} />
+<CtaBand locale={locale} title={w.cta.title} text={w.cta.text} n={5} total={TOTAL} take={sh.cta} />
 <style>
-  .section--tight { padding-block: 0 var(--s-34); }
-  .pad { padding: var(--s-34); align-self: center; }
-  .block-photo { margin: 0 0 var(--s-34); max-inline-size: 50rem; overflow: hidden; border-radius: var(--r-13); border: 1px solid rgb(var(--soma-rgb) / 0.08); background: var(--void-2); }
+  .block-photo :global(img) { inline-size: 100%; block-size: auto; }
 </style>

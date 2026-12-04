@@ -5,37 +5,28 @@ import Blocks from '../components/Blocks.astro';
 import CtaBand from '../components/CtaBand.astro';
 import EnquiryForm from '../components/EnquiryForm.astro';
 import PageArt from '../components/geometry/PageArt.astro';
+import Section from '../components/Section.astro';
 import { TRACK_ORDER, PODS } from '../data/commercial';
 import type { ContentPack } from '../content';
 interface Props { locale: string; pageId: string; pack: ContentPack }
 const { locale, pageId, pack } = Astro.props;
 const c = pack.customPod;
 const labels = Object.fromEntries(TRACK_ORDER.map((tr) => [tr, PODS[tr].name.replace(' Pod', '')]));
+const tk = pack.takeaways.customPod;
+const sh = pack.takeaways.shared;
+const TOTAL = 3;
 ---
-<PageHero locale={locale} pageId={pageId} eyebrow={c.eyebrow} title={c.title} intro={c.intro} secondary={{ page: 'calculator', label: 'cta.calculator' }}>
+<PageHero locale={locale} pageId={pageId} eyebrow={c.eyebrow} title={c.title} intro={c.intro} secondary={{ page: 'calculator', label: 'cta.calculator' }} total={TOTAL} take={tk.hero} foot={c.eyebrow}>
   <div slot="art"><PageArt variant="pod" labels={labels} uid="custom-hero" /></div>
 </PageHero>
 
-<section class="section section--band" aria-labelledby="r-h">
-  <div class="container phi-grid">
-    <div class="stack" data-reveal>
-      <p class="eyebrow">{c.rules.eyebrow}</p>
-      <h2 id="r-h">{c.rules.title}</h2>
-      <Blocks kind="checks" list={c.rules.list} />
-    </div>
-    <div class="panel spec-edge pad" data-reveal><h3>{c.scoped.title}</h3><p class="muted mt-8">{c.scoped.text}</p></div>
-  </div>
-</section>
+<Section n={1} total={TOTAL} id="rules" titleId="r-h" label={c.rules.eyebrow} title={c.rules.title} pattern="v-rows" bodyAs="ul" take={tk.rules.take} foot={tk.rules.foot}>
+  <Blocks kind="rows" list={c.rules.list} />
+  <li class="row" data-reveal><span class="n">{String(c.rules.list.length + 1).padStart(2, '0')}</span><h3>{c.scoped.title}</h3><p>{c.scoped.text}</p></li>
+</Section>
 
-<section class="section" id="enquiry" aria-labelledby="f-h">
-  <div class="container narrow-form">
-    <div class="section-head" data-reveal><p class="eyebrow">{c.formHead.eyebrow}</p><h2 id="f-h">{c.formHead.title}</h2><p>{c.formHead.text}</p></div>
-    <EnquiryForm locale={locale} variant="pod" subject="Custom pod enquiry" />
-  </div>
-</section>
+<Section n={2} total={TOTAL} id="enquiry" titleId="f-h" label={c.formHead.eyebrow} title={c.formHead.title} lead={c.formHead.text} bodyClass="narrow-form" take={tk.form.take} foot={tk.form.foot}>
+  <EnquiryForm locale={locale} variant="pod" subject="Custom pod enquiry" />
+</Section>
 
-<CtaBand locale={locale} title={c.cta.title} text={c.cta.text} />
-<style>
-  .pad { padding: var(--s-34); align-self: center; }
-  .narrow-form { max-width: 920px; }
-</style>
+<CtaBand locale={locale} title={c.cta.title} text={c.cta.text} n={3} total={TOTAL} take={sh.cta} />

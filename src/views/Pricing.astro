@@ -10,6 +10,7 @@ import Calculator from '../components/Calculator.astro';
 import PlanCompare from '../components/layout/PlanCompare.astro';
 import LineItems from '../components/LineItems.astro';
 import PageArt from '../components/geometry/PageArt.astro';
+import Section from '../components/Section.astro';
 import { NEVER_CHARGED } from '../data/commercial';
 import { href } from '../i18n/routes';
 import { useT } from '../i18n';
@@ -18,70 +19,50 @@ interface Props { locale: string; pageId: string; pack: ContentPack }
 const { locale, pageId, pack } = Astro.props;
 const t = useT(locale);
 const p = pack.pricing;
+const tk = pack.takeaways.pricing;
+const sh = pack.takeaways.shared;
+const TOTAL = 7;
 ---
-<PageHero locale={locale} pageId={pageId} eyebrow={p.eyebrow} title={p.title} intro={p.intro} chips={[t('price.rateLine'), t('price.currencyNote')]} secondary={{ page: 'pilot', label: 'cta.pilot' }}>
+<PageHero locale={locale} pageId={pageId} eyebrow={p.eyebrow} title={p.title} intro={p.intro} chips={[t('price.rateLine'), t('price.currencyNote')]} stats={p.stats} secondary={{ page: 'pilot', label: 'cta.pilot' }} total={TOTAL} take={tk.hero} foot={p.eyebrow}>
   <div slot="art"><PageArt variant="tiles" uid="pricing-hero" /></div>
 </PageHero>
 
-<section class="section section--tight" aria-label={p.eyebrow}><div class="container"><Blocks kind="stats" stats={p.stats} /></div></section>
+<Section n={1} total={TOTAL} id="calculator" titleId="calc-h" label={p.calcHead.eyebrow} title={p.calcHead.title} lead={p.calcHead.text} take={tk.calculator.take} foot={tk.calculator.foot}>
+  <Calculator locale={locale} mode="compact" uid="pricing-calc" />
+</Section>
 
-<section class="section" id="calculator" aria-labelledby="calc-h">
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{p.calcHead.eyebrow}</p><h2 id="calc-h">{p.calcHead.title}</h2><p>{p.calcHead.text}</p></div>
-    <Calculator locale={locale} mode="compact" uid="pricing-calc" />
-    <div class="mt-34">
-      <LineItems locale={locale} items={p.examples.ids.map((id) => ({ id }))} caption={p.examples.title} captionVisible />
-      <p class="subtle mt-13 small">{p.examples.note}</p>
-    </div>
+<Section n={2} total={TOTAL} id="examples" titleId="ex-h" label={tk.examples.label} title={p.examples.title} lead={tk.examples.lead} take={tk.examples.take} foot={tk.examples.foot}>
+  <LineItems locale={locale} items={p.examples.ids.map((id) => ({ id }))} caption={p.examples.title} />
+  <p class="subtle mt-13 small">{p.examples.note}</p>
+</Section>
+
+<Section n={3} total={TOTAL} light id="plans" titleId="plans-h" label={p.podsHead.eyebrow} title={p.podsHead.title} lead={p.podsHead.text} take={tk.plans.take} foot={tk.plans.foot}>
+  <PodCards locale={locale} text={p.podText} />
+  <PlanCompare locale={locale} caption={p.podsHead.title} />
+  <div class="scoped panel" data-reveal>
+    <div><h3>{p.scopedNote.title}</h3><p class="muted">{p.scopedNote.text}</p></div>
+    <a class="btn btn--ghost ghost" href={href('custom-pod', locale)}>{t('cta.customPod')}<Icon name="arrow" /></a>
   </div>
-</section>
+</Section>
 
-<section class="section" id="plans" aria-labelledby="plans-h">
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{p.podsHead.eyebrow}</p><h2 id="plans-h">{p.podsHead.title}</h2><p>{p.podsHead.text}</p></div>
-    <PodCards locale={locale} text={p.podText} />
-    <PlanCompare locale={locale} caption={p.podsHead.title} />
-    <div class="scoped panel" data-reveal>
-      <div><h3>{p.scopedNote.title}</h3><p class="muted">{p.scopedNote.text}</p></div>
-      <a class="btn btn--ghost" href={href('custom-pod', locale)}>{t('cta.customPod')}<Icon name="arrow" /></a>
-    </div>
-  </div>
-</section>
+<Section n={4} total={TOTAL} id="pilot" titleId="pilot-h" label={p.pilotHead.eyebrow} title={p.pilotHead.title} lead={p.pilotHead.text} pattern="v-rows" bodyAs="ul" take={tk.pilot.take} foot={tk.pilot.foot}>
+  <Blocks kind="rows" list={p.pilotList} />
+  <div slot="actions" class="btns"><a class="btn btn--gold" href={href('pilot', locale)}>{t('cta.pilot')}<Icon name="arrow" /></a></div>
+</Section>
 
-<section class="section" id="pilot" aria-labelledby="pilot-h">
-  <div class="container"><div class="rpanel phi-grid">
-    <div class="stack" data-reveal>
-      <p class="eyebrow">{p.pilotHead.eyebrow}</p>
-      <h2 id="pilot-h">{p.pilotHead.title}</h2>
-      <p class="lead">{p.pilotHead.text}</p>
-      <div class="cluster mt-13"><a class="btn btn--gold" href={href('pilot', locale)}>{t('cta.pilot')}<Icon name="arrow" /></a></div>
-    </div>
-    <div class="panel spec-edge pad" data-reveal><Blocks kind="checks" list={p.pilotList} /></div>
-  </div></div>
-</section>
+<Section n={5} total={TOTAL} id="terms" titleId="terms-h" label={p.terms.eyebrow} title={p.terms.title} lead={p.terms.text} pattern="v-cards cols-2 terms" bodyAs="ul" take={tk.terms.take} foot={tk.terms.foot}>
+  <li class="card" data-reveal><span class="n">01</span><h3>{p.terms.billing.title}</h3><p>{p.terms.billing.text}</p></li>
+  <li class="card" data-reveal><span class="n">02</span><h3>{p.terms.never.title}</h3><ul class="check-list" role="list">{NEVER_CHARGED.map((n) => <li>{n}</li>)}</ul></li>
+  <li class="card" data-reveal><span class="n">03</span><h3>{p.terms.change.title}</h3><p>{p.terms.change.text}</p></li>
+  <li class="card" data-reveal><span class="n">04</span><h3>{p.terms.excluded.title}</h3><p>{p.terms.excluded.text}</p></li>
+  <p slot="actions" class="subtle small">{t('price.currencyNote')} <a class="text-link" href={href('terms', locale)}>{t('page.terms')}</a></p>
+</Section>
 
-<section class="section section--band" id="terms" aria-labelledby="terms-h">
-  <div class="container">
-    <div class="section-head" data-reveal><p class="eyebrow">{p.terms.eyebrow}</p><h2 id="terms-h">{p.terms.title}</h2><p>{p.terms.text}</p></div>
-    <ul class="grid grid--2 terms" role="list">
-      <li class="panel card" data-reveal><h3>{p.terms.billing.title}</h3><p>{p.terms.billing.text}</p></li>
-      <li class="panel card" data-reveal><h3>{p.terms.never.title}</h3><ul class="check-list" role="list">{NEVER_CHARGED.map((n) => <li>{n}</li>)}</ul></li>
-      <li class="panel card" data-reveal><h3>{p.terms.change.title}</h3><p>{p.terms.change.text}</p></li>
-      <li class="panel card" data-reveal><h3>{p.terms.excluded.title}</h3><p>{p.terms.excluded.text}</p></li>
-    </ul>
-    <p class="subtle small mt-21">{t('price.currencyNote')} <a class="text-link" href={href('terms', locale)}>{t('page.terms')}</a></p>
-  </div>
-</section>
-
-<Faq locale={locale} title={p.faq.title} intro={p.faq.intro} items={p.faq.items} />
-<CtaBand locale={locale} title={p.cta.title} text={p.cta.text} secondary={{ page: 'pilot', label: 'cta.pilot' }} />
+<Faq locale={locale} title={p.faq.title} intro={p.faq.intro} items={p.faq.items} n={6} total={TOTAL} take={sh.faq} />
+<CtaBand locale={locale} title={p.cta.title} text={p.cta.text} secondary={{ page: 'pilot', label: 'cta.pilot' }} n={7} total={TOTAL} take={sh.cta} />
 <style>
-  .section--tight { padding-block: 0 var(--s-34); }
   .scoped { margin-top: var(--s-21); padding: var(--s-21) var(--s-34); display: flex; flex-wrap: wrap; gap: var(--s-21); justify-content: space-between; align-items: center; }
   .scoped h3 { font-size: var(--fs-md); }
-  .pad { padding: var(--s-34); align-self: center; }
-  .terms { list-style: none; padding: 0; }
-  .terms .card { padding: var(--s-34); display: grid; gap: var(--s-13); align-content: start; height: 100%; }
-  .terms p { color: var(--text-muted); }
   .small { font-size: var(--fs-sm); }
+  p.small[slot], .small { margin-top: 0; }
 </style>

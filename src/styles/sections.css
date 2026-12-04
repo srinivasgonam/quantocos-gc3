@@ -35,7 +35,7 @@
   --t-accent-deep: #8f6522;
   --gold-metal: var(--gold-g);
 
-  --font-display: Newsreader, Georgia, serif;
+  --font-display: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   --font-body: 'Inter Tight', system-ui, sans-serif;
   --font-mono: 'Inter Tight', system-ui, sans-serif;
 }
@@ -176,3 +176,88 @@ main > .sec:last-child { padding-bottom: var(--sec-gap); }
    own colour detail is its existing 1px hairline (--cat-hair, categories.css),
    shown on the footer strip rule. */
 :root[data-category] .sec .foot { border-top-color: color-mix(in srgb, var(--cat-hair, var(--line)) 45%, transparent); }
+
+/* ==========================================================================
+   Shared additions for the inner pages (same anatomy, same spacing)
+   ========================================================================== */
+/* Steps: 5 columns in the reference; a block with fewer steps uses its own count. */
+.sec .v-steps[style*='--steps'] { grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
+@media (max-width: 900px) { .sec .v-steps[style*='--steps'] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .sec .v-steps[style*='--steps'] { grid-template-columns: 1fr; } }
+
+/* Rows that are one sentence (check lists): number + sentence across both columns. */
+.sec .v-rows .row--text p { grid-column: 2 / -1; color: var(--ink); font-size: 16px; }
+.sec.is-light .v-rows .row--text p { color: #16161b; }
+.sec .v-rows .row .row__tag { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+/* Definition rows (facts, glossary). */
+.sec .v-rows dt { font-family: var(--font-display); font-size: 20px; }
+.sec .v-rows dd { margin: 0; color: var(--mute); font-size: 15px; }
+
+/* Cards: a tag line instead of a number. */
+.sec .v-cards .card .tag { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.sec .v-cards .card .go { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.sec .v-cards .card .go .icon { inline-size: 16px; block-size: 16px; color: var(--gold); transition: transform var(--t-fast) var(--ease-out); }
+.sec .v-cards a.card { text-decoration: none; color: inherit; transition: border-color var(--t-base), background-color var(--t-base); }
+.sec .v-cards a.card:hover { border-color: var(--line-ui); background-color: rgb(var(--soma-rgb) / .045); }
+.sec .v-cards a.card:hover .go .icon { transform: translateX(3px); }
+[dir='rtl'] .sec .v-cards .card .go .icon { transform: scaleX(-1); }
+.sec .v-cards .card .card__media { margin: -20px -20px 6px; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--void-2); display: grid; place-items: center; }
+.sec .v-cards .card .card__media :is(img, svg) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+/* FAQ rows: native disclosures, one per row. */
+.sec .v-rows > details.disclosure { border-top: 1px solid var(--line); padding: 4px 0; }
+.sec .v-rows > details.disclosure:last-child { border-bottom: 1px solid var(--line); }
+
+/* Long text (legal, insight notes) inside a plain body. */
+.sec .body.prose { max-width: 76ch; }
+.sec .body.prose p { color: #cfcdc6; }
+.sec .body.prose h3 { margin-top: 34px; font-size: 24px; }
+
+/* Wide photo panel inside a body (unchanged image files, shown large). */
+.sec .photo-panel { margin: 0; border-radius: var(--r-13); overflow: hidden; border: 1px solid var(--line); background: var(--void-2); }
+.sec .photo-panel + * { margin-top: var(--s-34); }
+
+/* Two blocks side by side inside one body (copy + supporting list/form). */
+.sec .split { display: grid; gap: clamp(20px, 4vw, 56px); align-items: start; }
+@media (min-width: 960px) { .sec .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* Inner-page hero visual column and breadcrumbs strip. */
+.crumbs-bar { max-width: 1880px; margin: 0 auto; padding: var(--sec-gap) var(--sec-gap) 0; }
+.crumbs-bar .crumbs { padding-inline: clamp(22px, 4.5vw, 64px); }
+.crumbs-bar + .sec { padding-top: calc(var(--sec-gap) / 2); }
+.sec .v-hero.is-solo { grid-template-columns: minmax(0, 1fr); }
+.sec .hero-visual { position: relative; z-index: 1; }
+.sec .hero-visual .hero-photo { margin: 0; border-radius: var(--r-13); overflow: hidden; border: 1px solid var(--line); background: var(--void-2); }
+.sec .hero-visual .hero-photo img { inline-size: 100%; block-size: auto; }
+.sec .hero-mark { position: absolute; inset-block-start: -40px; inset-inline-end: -60px; opacity: .06; pointer-events: none; z-index: 0; }
+.sec .hero-panel { margin: clamp(26px, 3vw, 38px) 0 0; border-radius: var(--r-13); overflow: hidden; border: 1px solid var(--line); background: var(--void-2); }
+.sec .hero-panel img { inline-size: 100%; block-size: auto; }
+.sec .v-hero > * { position: relative; z-index: 1; }
+
+/* Tabs keep working; panels are full frames with the same gap. */
+.tabset.is-tabbed { padding-block: var(--sec-gap) 0 !important; }
+.tabset .tabset__bar { width: auto; max-width: 1880px; margin-inline: auto; padding-inline: var(--sec-gap); }
+.tabset.is-tabbed > .sec[data-tab-panel] { padding: calc(var(--sec-gap) / 2) var(--sec-gap) !important; }
+
+/* Page navigation strips that sit between frames (landing in-page links, pager). */
+.sec-strip { max-width: 1880px; margin: 0 auto; padding: calc(var(--sec-gap) / 2) var(--sec-gap); }
+.sec dl.v-rows { counter-reset: d; margin-bottom: 0; }
+.sec .v-rows .row--def { counter-increment: d; }
+.sec .v-rows .row--def::before { content: counter(d, decimal-leading-zero); color: var(--gold); font-size: 13px; font-weight: 600; }
+.sec .frame { position: relative; }
+/* A row whose third column holds a short list or several lines. */
+.sec .v-rows .row .row__body { display: grid; gap: 8px; color: var(--mute); font-size: 15px; }
+.sec .v-rows .row .row__body ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.sec .v-rows .row .row__body li { position: relative; padding-inline-start: 16px; }
+.sec .v-rows .row .row__body li::before { content: ''; position: absolute; inset-inline-start: 0; top: .62em; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--gold); }
+.sec .v-rows .row .row__val { color: var(--ink); font-size: 14px; }
+.sec .v-rows .row .row__val b { color: var(--gold); font-weight: 600; }
+@media (max-width: 640px) { .sec .v-rows .row :is(.row__body, .row__val, dd) { grid-column: 2; } }
+.sec .v-cards.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .sec .v-cards.cols-2 { grid-template-columns: 1fr; } }
+/* Decorative artwork that used to sit beside a block: kept, faint, in the frame corner. */
+.sec .sec-mark { position: absolute; inset-block-start: clamp(22px, 3vw, 44px); inset-inline-end: clamp(22px, 4.5vw, 64px); inline-size: clamp(120px, 16vw, 240px); opacity: .45; pointer-events: none; z-index: 0; }
+.sec .sec-mark :is(svg) { inline-size: 100%; block-size: auto; }
+@media (max-width: 760px) { .sec .sec-mark { opacity: .25; } }
+.sec:has(> .frame > .sec-mark) .frame > :is(.eyebrow, .title, .lead, .body, .btns, .take, .foot) { position: relative; z-index: 1; }
+.sec .body.narrow-form { max-width: 920px; }

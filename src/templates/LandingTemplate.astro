@@ -21,7 +21,7 @@ import type { Landing } from '../content/types';
 import type { ContentPack } from '../content';
 import { categoryFor } from '../data/categories';
 import TabPanels from '../components/layout/TabPanels.astro';
-import AltRow from '../components/layout/AltRow.astro';
+import Section from '../components/Section.astro';
 import GoldenRect from '../components/geometry/GoldenRect.astro';
 
 interface Props { locale: string; pageId: string; page: Landing; pack: ContentPack }
@@ -37,183 +37,133 @@ const trackLabels = Object.fromEntries(TRACK_ORDER.map((tr) => [tr, PODS[tr].nam
 const catalogue = isCap ? catalogueFor(primary) : [];
 const secondary = isCap && PODS[primary].published ? { page: 'pilot', label: 'cta.pilot' as UIKey } : { page: 'pricing', label: 'cta.pricing' as UIKey };
 const priceChip = isCap ? (PODS[primary].published ? `${formatUSD(PODS[primary].monthly!, locale)} ${t('price.perMonth')} · ${PODS[primary].credits} ${t('price.credits')}` : t('price.scoped')) : page.tracks.map((tr) => trackLabels[tr]).join(' · ');
+const tk = pack.takeaways.landing;
+const sh = pack.takeaways.shared;
+// Section numbers follow reading order (00 = hero).
+const TOTAL = isCap ? 10 : 9;
+let seq = 0; const next = () => ++seq;
+const nProblem = next(), nValue = next(), nTracks = next(), nHow = next(), nDel = next();
+const nCat = isCap ? next() : 0;
+const nEngT = tabbed ? next() : 0;
+const nProof = next();
+const nEng = tabbed ? nEngT : next();
+const nFaq = next(), nCta = next();
 const sections = [
   ['problem', t('sec.problem')], ['value', t('sec.value')], ['how', t('sec.how')], ['deliverables', t('sec.deliverables')],
   ['proof', t('sec.proof')], ['engagement', t('sec.pricing')], ['faq', t('sec.faq')],
 ];
 ---
-<PageHero locale={locale} pageId={pageId} eyebrow={page.eyebrow} title={page.title} intro={page.intro} chips={[priceChip]} secondary={secondary}>
+<PageHero locale={locale} pageId={pageId} eyebrow={page.eyebrow} title={page.title} intro={page.intro} chips={[priceChip]} secondary={secondary} total={TOTAL} take={tk.hero[page.kind]} foot={page.eyebrow}>
   <div slot="art" class="lp-art">
     <PageArt variant="mix" tracks={page.tracks} labels={trackLabels} uid={'hero-' + pageId} title={undefined} />
     {isCap && <div class="lp-art__glyph"><CapGlyph track={primary} size={89} /></div>}
   </div>
   {isCap && <div slot="mark"><CapGlyph track={primary} size={377} /></div>}
+  {category === 'industries' && (
+    <div slot="extra" class="lp-facts" role="group" aria-label={t('sec.capabilities')}>
+      <p class="lp-facts__label mono">{t('sec.capabilities')}</p>
+      <ul role="list">
+        {page.tracks.map((tr) => <li><a href={href('cap-' + tr, locale)}><CapGlyph track={tr} size={34} /><span>{PODS[tr].name}</span></a></li>)}
+      </ul>
+    </div>
+  )}
 </PageHero>
 
-{category === 'industries' && (
-  <div class="container lp-facts" role="group" aria-label={t('sec.capabilities')}>
-    <p class="lp-facts__label mono">{t('sec.capabilities')}</p>
-    <ul role="list">
-      {page.tracks.map((tr) => <li><a href={href('cap-' + tr, locale)}><CapGlyph track={tr} size={34} /><span>{PODS[tr].name}</span></a></li>)}
-    </ul>
-  </div>
-)}
-
-<nav class="lp-toc container" aria-label={t('sec.onThisPage')}>
+<nav class="lp-toc sec-strip" aria-label={t('sec.onThisPage')}>
   <ul role="list">{sections.map(([id, l]) => <li><a href={'#' + id}>{l}</a></li>)}</ul>
 </nav>
 
 <!-- 2 · Problem -->
-<section class="section" id="problem" aria-labelledby="problem-h">
-  <div class="container">
-    {alt ? (
-      <AltRow class="lp-alt">
-        <svg slot="media" viewBox="0 0 377 233" fill="none" aria-hidden="true"><GoldenRect n={10} size={377} ox={0} oy={0} tone="faint" labels={false} /></svg>
-        <div class="stack" data-reveal>
-          <p class="eyebrow">{t('sec.problem')}</p>
-          <h2 id="problem-h">{page.friction.title}</h2>
-        </div>
-        <Blocks kind="numbered" items={page.friction.items} />
-      </AltRow>
-    ) : (
-      <>
-        <div class="section-head" data-reveal>
-          <p class="eyebrow">{t('sec.problem')}</p>
-          <h2 id="problem-h">{page.friction.title}</h2>
-        </div>
-        <Blocks kind="numbered" items={page.friction.items} />
-      </>
-    )}
-  </div>
-</section>
+<Section n={nProblem} total={TOTAL} id="problem" titleId="problem-h" label={t('sec.problem')} title={page.friction.title} pattern="v-cards" bodyAs="ul" take={tk.problem.take} foot={tk.problem.foot}>
+  {alt && <svg slot="mark" viewBox="0 0 377 233" fill="none"><GoldenRect n={10} size={377} ox={0} oy={0} tone="faint" labels={false} /></svg>}
+  <Blocks kind="cards" items={page.friction.items} />
+</Section>
 
-<!-- 3 · Value proposition + 4 · visual story + 5 · capabilities involved -->
-<section class:list={['section', !tabbed && 'section--band']} id="value" aria-labelledby="value-h">
-  <div class:list={['container phi-grid', tabbed && 'rpanel']}>
-    <div class="stack" data-reveal>
-      <p class="eyebrow">{t('sec.value')}</p>
-      <h2 id="value-h">{page.value ?? page.fit.title}</h2>
-      {page.problems && (
-        <div class="lp-problems">
-          <p class="eyebrow eyebrow--plain">{t('sec.problemsItSolves')}</p>
-          <ul role="list">{page.problems.map((p) => <li>{p}</li>)}</ul>
-        </div>
-      )}
-      <div class="lp-fit">
-        <p class="eyebrow eyebrow--plain">{t('sec.fit')}</p>
-        {page.value && <h3>{page.fit.title}</h3>}
-        <p>{page.fit.text}</p>
-        <Blocks kind="checks" list={page.fit.list} />
-      </div>
-      {page.scenario && (
-        <div class="lp-scenario">
-          <p class="eyebrow eyebrow--plain">{page.scenario.label === 'month' ? t('sec.typicalMonth') : t('sec.typicalProject')} · {t('sec.illustrative')}</p>
-          <p>{page.scenario.text}</p>
-        </div>
-      )}
-      <div class="cluster mt-13">
-        <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
-      </div>
-    </div>
-    <div class="lp-story glass" data-reveal>
-      <p class="eyebrow eyebrow--plain">{t('sec.capabilities')}</p>
-      <ul class="lp-tracks" role="list">
-        {page.tracks.map((tr) => (
-          <li>
-            <a href={href('cap-' + tr, locale)} aria-current={pageId === 'cap-' + tr ? 'page' : undefined}>
-              <CapGlyph track={tr} size={44} />
-              <span><strong>{PODS[tr].name}</strong><span class="subtle">{PODS[tr].summary}</span></span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      {isCap && <p class="subtle lp-tracks__note">{pack.home.scene3.text}</p>}
-    </div>
-  </div>
-</section>
+<!-- 3 · Value proposition -->
+<Section n={nValue} total={TOTAL} id="value" titleId="value-h" label={t('sec.value')} title={page.value ?? page.fit.title} lead={page.value ? page.fit.title : undefined} pattern="v-rows" bodyAs="ul" take={tk.value.take} foot={tk.value.foot}>
+  {page.problems && (
+    <li class="row lp-problems" data-reveal>
+      <span class="n">01</span>
+      <h3>{t('sec.problemsItSolves')}</h3>
+      <div class="row__body"><ul role="list">{page.problems.map((p) => <li>{p}</li>)}</ul></div>
+    </li>
+  )}
+  <li class="row lp-fit" data-reveal>
+    <span class="n">{page.problems ? '02' : '01'}</span>
+    <h3>{t('sec.fit')}</h3>
+    <div class="row__body"><p>{page.fit.text}</p><ul role="list">{page.fit.list.map((l) => <li>{l}</li>)}</ul></div>
+  </li>
+  {page.scenario && (
+    <li class="row lp-scenario" data-reveal>
+      <span class="n">{page.problems ? '03' : '02'}</span>
+      <h3>{page.scenario.label === 'month' ? t('sec.typicalMonth') : t('sec.typicalProject')}<span class="row__tag">{t('sec.illustrative')}</span></h3>
+      <p>{page.scenario.text}</p>
+    </li>
+  )}
+  <div slot="actions" class="btns"><a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a></div>
+</Section>
 
-<!-- 6 · How it works -->
+<!-- 5 · Capabilities involved -->
+<Section n={nTracks} total={TOTAL} id="tracks" titleId="tracks-h" label={t('sec.capabilities')} title={tk.tracks.title} lead={isCap ? pack.home.scene3.text : tk.tracks.lead} pattern={page.tracks.length >= 4 ? 'v-cards cols-4 lp-tracks' : 'v-cards lp-tracks'} bodyAs="ul" take={tk.tracks.take} foot={tk.tracks.foot}>
+  {page.tracks.map((tr) => (
+    <li data-reveal>
+      <a class="card" href={href('cap-' + tr, locale)} aria-current={pageId === 'cap-' + tr ? 'page' : undefined}>
+        <CapGlyph track={tr} size={44} />
+        <h3>{PODS[tr].name}</h3>
+        <p>{PODS[tr].summary}</p>
+        <span class="go">{PODS[tr].published ? `${formatUSD(PODS[tr].monthly!, locale)} ${t('price.perMonth')}` : t('price.scoped')}<Icon name="arrow" /></span>
+      </a>
+    </li>
+  ))}
+</Section>
+
+<!-- 6 · How it works (tabs on solutions) -->
 <TabPanels enabled={tabbed} uid={'tabs-' + pageId} label={t('sec.onThisPage')} tabs={[{ id: 'how', label: t('sec.how') }, { id: 'deliverables', label: t('sec.deliverables') }, { id: 'engagement', label: t('sec.pricing') }]}>
-<section class="section" id="how" aria-labelledby="how-h" data-tab-panel>
-  <div class="container">
-    {alt ? (
-      <AltRow class="lp-alt">
-        <div slot="media" class="lp-alt__art" aria-hidden="true"><PageArt variant="mix" tracks={page.tracks} labels={trackLabels} uid={'how-' + pageId} /></div>
-        <div class="stack" data-reveal>
-          <p class="eyebrow">{t('sec.how')}</p>
-          <h2 id="how-h">{page.process.title}</h2>
-          <p class="muted">{page.process.intro}</p>
-        </div>
-        <Blocks kind="steps" items={page.process.items} />
-      </AltRow>
-    ) : (
-      <>
-        <div class="section-head" data-reveal>
-          <p class="eyebrow">{t('sec.how')}</p>
-          <h2 id="how-h">{page.process.title}</h2>
-          <p>{page.process.intro}</p>
-        </div>
-        <Blocks kind="steps" items={page.process.items} />
-      </>
-    )}
-  </div>
-</section>
-
-{isCap && (
-  <div class="lp-glyphband" aria-hidden="true">
-    <div class="container lp-glyphband__row">
-      {[21, 34, 55, 89, 55, 34, 21].map((s) => <CapGlyph track={primary} size={s} />)}
-    </div>
-  </div>
-)}
+<Section n={nHow} total={TOTAL} id="how" titleId="how-h" data-tab-panel label={t('sec.how')} title={page.process.title} lead={page.process.intro} pattern="v-steps" bodyAs="ol" style={`--steps:${Math.min(page.process.items.length, 5)}`} take={tk.how.take} foot={tk.how.foot}>
+  {alt && <div slot="mark" class="lp-alt__art"><PageArt variant="mix" tracks={page.tracks} labels={trackLabels} uid={'how-' + pageId} /></div>}
+  <Blocks kind="vsteps" items={page.process.items} />
+</Section>
 
 <!-- 7 · Deliverables -->
-<section class:list={['section', !tabbed && 'section--band']} id="deliverables" aria-labelledby="del-h" data-tab-panel>
-  <div class="container">
-    <div class="section-head" data-reveal>
-      <p class="eyebrow">{t('sec.deliverables')}</p>
-      <h2 id="del-h">{page.deliverables.title}</h2>
-      <p>{page.deliverables.intro}</p>
-    </div>
-    <Blocks kind="tagged" items={page.deliverables.items} />
-    {isCap && (
-      <details class="lp-cat panel" data-reveal>
-        <summary><span><strong>{t('sec.catalogue')}</strong><span class="subtle"> — {PODS[primary].name}</span></span><Icon name="plus" /></summary>
-        <p class="subtle">{t('sec.catalogueNote')}{!PODS[primary].published && ' ' + t('price.scopedNote') + '.'}</p>
-        <ul role="list">
-          {catalogue.length
-            ? catalogue.map((it) => <li><span>{it.name}</span><span class="mono gold">{formatNumber(it.credits, locale)} {t('price.creditsShort')} · {formatUSD(it.credits * 25, locale)}</span></li>)
-            : REMAU_DELIVERABLES.map((d) => <li><span>{d}</span><span class="mono subtle">{t('price.scoped')}</span></li>)}
-        </ul>
-      </details>
-    )}
-    <div class="cluster mt-34">
-      <a class="btn btn--gold" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
-      <a class="btn btn--ghost" href={href('calculator', locale)}>{t('cta.calculator')}</a>
-    </div>
+<Section n={nDel} total={TOTAL} id="deliverables" titleId="del-h" data-tab-panel label={t('sec.deliverables')} title={page.deliverables.title} lead={page.deliverables.intro} pattern="v-cards" bodyAs="ul" take={tk.deliverables.take} foot={tk.deliverables.foot}>
+  <Blocks kind="cards" items={page.deliverables.items} />
+  {isCap && (
+    <li class="lp-glyphband" aria-hidden="true" role="presentation">
+      <div class="lp-glyphband__row">{[21, 34, 55, 89, 55, 34, 21].map((s) => <CapGlyph track={primary} size={s} />)}</div>
+    </li>
+  )}
+  <div slot="actions" class="btns">
+    <a class="btn btn--gold" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
+    <a class="btn btn--ghost ghost" href={href('calculator', locale)}>{t('cta.calculator')}</a>
   </div>
-</section>
+</Section>
 
-{tabbed && <LpEngagement locale={locale} tracks={page.tracks} kind={page.kind} pilotTerms={pack.pricing.pilotList.slice(0, 3)} />}
+{isCap && (
+  <Section n={nCat} total={TOTAL} id="catalogue" titleId="cat-h" label={t('sec.catalogue')} title={PODS[primary].name} lead={t('sec.catalogueNote') + (!PODS[primary].published ? ' ' + t('price.scopedNote') + '.' : '')} pattern="v-rows lp-cat" bodyAs="ul" take={tk.catalogue.take} foot={tk.catalogue.foot}>
+    {catalogue.length
+      ? catalogue.map((it, i) => <li class="row" data-reveal><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{it.name}</h3><span class="row__val"><b>{formatNumber(it.credits, locale)} {t('price.creditsShort')}</b> · {formatUSD(it.credits * 25, locale)}</span></li>)
+      : REMAU_DELIVERABLES.map((d, i) => <li class="row" data-reveal><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{d}</h3><span class="row__val">{t('price.scoped')}</span></li>)}
+  </Section>
+)}
+
+{tabbed && <LpEngagement locale={locale} tracks={page.tracks} kind={page.kind} pilotTerms={pack.pricing.pilotList.slice(0, 3)} n={nEng} total={TOTAL} take={tk.engagement.take} foot={tk.engagement.foot} />}
 </TabPanels>
 
 <!-- 8 · Published proof and commitments -->
-<section class="section" id="proof" aria-labelledby="proof-h">
-  <div class="container">
-    <Commitments items={pack.home.scene7.items} uid={'seal-' + pageId} eyebrow={t('sec.proof')} title={pack.home.scene7.title} text={pack.home.scene7.text} headingId="proof-h" />
-  </div>
-</section>
+<Section n={nProof} total={TOTAL} id="proof" titleId="proof-h" label={t('sec.proof')} title={pack.home.scene7.title} lead={pack.home.scene7.text} take={tk.proof.take} foot={tk.proof.foot}>
+  <Commitments items={pack.home.scene7.items} uid={'seal-' + pageId} />
+</Section>
 
 <!-- 9 · Engagement (inside the tabs on solutions) -->
-{!tabbed && <LpEngagement locale={locale} tracks={page.tracks} kind={page.kind} pilotTerms={pack.pricing.pilotList.slice(0, 3)} band />}
+{!tabbed && <LpEngagement locale={locale} tracks={page.tracks} kind={page.kind} pilotTerms={pack.pricing.pilotList.slice(0, 3)} n={nEng} total={TOTAL} take={tk.engagement.take} foot={tk.engagement.foot} />}
 
 <!-- 10 · FAQ -->
-<Faq locale={locale} title={page.faq.title} intro={page.faq.intro} items={page.faq.items} />
+<Faq locale={locale} title={page.faq.title} intro={page.faq.intro} items={page.faq.items} n={nFaq} total={TOTAL} take={sh.faq} />
 
 <!-- 11 · CTA -->
-<CtaBand locale={locale} title={page.cta.title} text={page.cta.text} secondary={secondary} />
+<CtaBand locale={locale} title={page.cta.title} text={page.cta.text} secondary={secondary} n={nCta} total={TOTAL} take={sh.cta} />
 
-<nav class="container lp-pager" aria-label={t('sec.onThisPage')}>
+<nav class="sec-strip lp-pager" aria-label={t('sec.onThisPage')}>
   <a href={href(page.back.page, locale)} class="lp-pager__link"><span class="subtle mono">{t('cta.back')}</span><span>{page.back.label}</span></a>
   <a href={href(page.next.page, locale)} class="lp-pager__link lp-pager__link--next"><span class="subtle mono">{t('cta.next')}</span><span>{page.next.label}</span></a>
 </nav>
@@ -230,11 +180,11 @@ const sections = [
   .lp-facts a { display: inline-flex; align-items: center; gap: var(--s-13); min-height: 44px; text-decoration: none; font-weight: 500; font-size: var(--fs-sm); }
   .lp-facts a:hover { color: var(--gold-light); }
   /* Capabilities: the track glyph repeated along one construction line (in place of a second photo). */
-  .lp-glyphband { border-block: 1px solid var(--line); overflow: hidden; }
-  .lp-glyphband__row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s-21); padding-block: var(--s-34); opacity: 0.6; }
-  .lp-glyphband__row::before { content: ''; position: absolute; inset-inline: 0; top: 50%; block-size: 1px; background: var(--line-strong); }
-  .lp-glyphband__row :global(svg) { position: relative; background: var(--void); border-radius: 50%; }
-  @media (max-width: 680px) { .lp-glyphband__row :global(svg:nth-child(n + 6)) { display: none; } }
+  :global(.lp-glyphband) { border-block: 1px solid var(--line); overflow: hidden; }
+  :global(.lp-glyphband__row) { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s-21); padding-block: var(--s-34); opacity: 0.6; }
+  :global(.lp-glyphband__row)::before { content: ''; position: absolute; inset-inline: 0; top: 50%; block-size: 1px; background: var(--line-strong); }
+  :global(.lp-glyphband__row) :global(svg) { position: relative; background: var(--void); border-radius: 50%; }
+  @media (max-width: 680px) { :global(.lp-glyphband__row) :global(svg:nth-child(n + 6)) { display: none; } }
   .lp-art__glyph { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
   .lp-art__glyph :global(svg) { background: var(--void); border-radius: 50%; }
   .lp-toc { position: sticky; top: var(--header-h); z-index: 5; margin-block: 0; }
@@ -247,16 +197,7 @@ const sections = [
   .lp-toc ul, .lp-toc ul:is(*) { background: var(--void); -webkit-backdrop-filter: none; backdrop-filter: none;
     box-shadow: 0 0 0 100vmax var(--void); clip-path: inset(0 -100vmax); }
   .lp-toc { max-inline-size: 100%; }
-  .lp-problems { display: grid; gap: var(--s-13); padding: var(--s-21); border-inline-start: 2px solid rgb(var(--gold-rgb) / 0.45); background: rgb(var(--soma-rgb) / 0.02); }
-  .lp-problems ul { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
-  .lp-problems li { position: relative; padding-inline-start: var(--s-21); color: var(--text-muted); }
-  .lp-problems li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.62em; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--gold); }
-  .lp-fit { display: grid; gap: var(--s-13); padding-top: var(--s-21); border-top: 1px solid var(--line); }
-  .lp-fit h3 { color: var(--soma); }
-  .lp-fit > p:not(.eyebrow) { color: var(--text-muted); }
-  .lp-scenario { padding: var(--s-13) var(--s-21); border-inline-start: 2px solid rgb(var(--gold-rgb) / 0.6); background: rgb(var(--soma-rgb) / 0.02); }
-  .lp-scenario p:last-child { color: var(--text-muted); margin-top: 4px; }
-  .lp-story { padding: var(--s-34); display: grid; gap: var(--s-21); }
+  .lp-toc ul { padding-inline: clamp(22px, 4.5vw, 64px); }
   .lp-tracks { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
   .lp-tracks a { display: flex; gap: var(--s-13); align-items: center; padding: var(--s-13); border: 1px solid var(--line); border-radius: var(--r-13); text-decoration: none; }
   .lp-tracks a:hover { border-color: var(--line-ui); }
@@ -272,7 +213,10 @@ const sections = [
   .lp-cat > p { font-size: var(--fs-sm); padding-bottom: var(--s-13); }
   .lp-cat ul { list-style: none; padding: 0 0 var(--s-21); display: grid; }
   .lp-cat li { display: flex; justify-content: space-between; gap: var(--s-13); padding-block: var(--s-8); border-top: 1px solid var(--line); font-size: var(--fs-sm); }
-  .lp-pager { display: grid; gap: var(--s-13); grid-template-columns: 1fr 1fr; margin-bottom: var(--s-34); }
+  .lp-glyphband { grid-column: 1 / -1; list-style: none; }
+  .lp-facts { padding-block: 0; border-bottom: 0; }
+  .lp-tracks :global(a.card)[aria-current='page'], :global(.lp-tracks a.card[aria-current='page']) { border-color: var(--gold); background: rgb(var(--gold-rgb) / 0.05); }
+  .lp-pager { display: grid; gap: var(--s-13); grid-template-columns: 1fr 1fr; margin-bottom: 0; }
   .lp-pager__link { display: grid; gap: 4px; padding: var(--s-21); border: 1px solid var(--line); border-radius: var(--r-13); text-decoration: none; font-family: var(--font-display); font-weight: 500; }
   .lp-pager__link:hover { border-color: var(--line-ui); }
   .lp-pager__link--next { text-align: end; }

@@ -7,14 +7,21 @@
  *   kind="steps"     ordered process with connecting line
  *   kind="stats"     stat row
  *   kind="checks"    check list panel
+ * Section-system kinds (render only the children; the parent .body carries the pattern):
+ *   kind="cards"     <li class="card"> items for a ul.v-cards body (number or tag line)
+ *   kind="rows"      <li class="row"> items for a ul.v-rows body (items or a string list)
+ *   kind="vsteps"    <li class="step"> items for an ol.v-steps body
+ *   kind="defs"      <div class="row"><dt/><dd/></div> items for a dl.v-rows body
  */
 import type { TitledText, Tagged, Stat } from '../content/types';
 interface Props {
-  kind: 'head' | 'numbered' | 'tagged' | 'steps' | 'stats' | 'checks';
+  kind: 'head' | 'numbered' | 'tagged' | 'steps' | 'stats' | 'checks' | 'cards' | 'rows' | 'vsteps' | 'defs';
+  defs?: { term: string; def: string }[]; reveal?: boolean;
   eyebrow?: string; title?: string; text?: string; center?: boolean; level?: 2 | 3;
   items?: (TitledText | Tagged)[]; stats?: Stat[]; list?: string[]; cols?: 2 | 3 | 4; gateLabels?: boolean;
 }
-const { kind, eyebrow, title, text, center = false, items = [], stats = [], list = [], cols = 3, gateLabels = false } = Astro.props;
+const { kind, eyebrow, title, text, center = false, items = [], stats = [], list = [], cols = 3, gateLabels = false, defs = [], reveal = true } = Astro.props;
+const rv = reveal ? { 'data-reveal': '' } : {};
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 {kind === 'head' && (
@@ -100,3 +107,41 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .stats .stat { border-top: 1px solid var(--line-strong); padding-top: var(--s-21); display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--s-8); }
   .stats dd { margin: 0; }
 </style>
+
+{kind === 'cards' && items.map((it, i) => (
+  <li class="card" {...rv}>
+    {'tag' in it && it.tag ? <span class="tag">{it.tag}</span> : <span class="n">{pad(i + 1)}</span>}
+    <h3>{it.title}</h3>
+    <p>{it.text}</p>
+  </li>
+))}
+
+{kind === 'rows' && (items.length
+  ? items.map((it, i) => (
+      <li class="row" {...rv}>
+        <span class="n">{pad(i + 1)}</span>
+        <h3>{'tag' in it && it.tag && <span class="row__tag">{it.tag}</span>}{it.title}</h3>
+        <p>{it.text}</p>
+      </li>
+    ))
+  : list.map((l, i) => (
+      <li class="row row--text" {...rv}>
+        <span class="n">{pad(i + 1)}</span>
+        <p>{l}</p>
+      </li>
+    )))}
+
+{kind === 'vsteps' && items.map((it, i) => (
+  <li class="step" {...rv}>
+    <span class="n">{gateLabels ? `G${i + 1}` : pad(i + 1)}</span>
+    <h3>{it.title}</h3>
+    <p>{it.text}</p>
+  </li>
+))}
+
+{kind === 'defs' && defs.map((d) => (
+  <div class="row row--def" {...rv}>
+    <dt>{d.term}</dt>
+    <dd>{d.def}</dd>
+  </div>
+))}
