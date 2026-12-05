@@ -13,16 +13,16 @@ import Icon from '../components/Icon.astro';
 import Section from '../components/Section.astro';
 import StoryStage from '../components/geometry/StoryStage.astro';
 import CapabilityTabs from '../components/CapabilityTabs.astro';
-import GateStepper from '../components/GateStepper.astro';
+import GateStaircase from '../components/GateStaircase.astro';
 import PodCards from '../components/PodCards.astro';
 import Commitments from '../components/Commitments.astro';
 import DeliveryMarquee from '../components/DeliveryMarquee.astro';
 import PageArt from '../components/geometry/PageArt.astro';
 import CapGlyph from '../components/geometry/CapGlyph.astro';
-import GoldenRect from '../components/geometry/GoldenRect.astro';
 import MagicBento from '../components/MagicBento.astro';
 import DeliverableMock from '../components/DeliverableMock.astro';
-import { fibSpiral, ring } from '../lib/geometry';
+import PodDashboard from '../components/PodDashboard.astro';
+import { ring } from '../lib/geometry';
 import { PODS, PILOT, CREDIT_RATE, TRACK_ORDER, CATALOGUE, type TrackId } from '../data/commercial';
 import { href } from '../i18n/routes';
 import { useT, formatUSD } from '../i18n';
@@ -37,10 +37,6 @@ const k = pack.takeaways.home;
 const t = useT(locale);
 const TOTAL = 10;
 
-// Hero geometry
-const HS = 610, HC = 305;
-const heroSpiral = fibSpiral(10, 560, 25, 130);
-const heroDust = [[60, 90], [140, 40], [520, 70], [575, 210], [560, 470], [470, 575], [120, 560], [40, 400], [250, 25], [330, 590]];
 // Scene 4 pod model
 const PM = 377 / 2;
 const specialists = ring(PM, PM, 100, 6, 0);
@@ -57,8 +53,8 @@ const explore = [
   { page: 'industries', mock: 'phone', label: 'carousel', tag: 'nav.industries', blurb: 'mega.industries.blurb' },
 ] as const;
 ---
-<!-- 00 · HERO: the Earth fills the frame; copy on the left -->
-<Section n={0} total={TOTAL} layout="custom" class="hero hero--cine hero--earth" aria-labelledby="hero-h" take={k.hero.take} foot={k.hero.foot}>
+<!-- 00 · HERO: copy left, live pod dashboard right; Earth stays as a dim backdrop -->
+<Section n={0} total={TOTAL} layout="custom" class="hero hero--earth" aria-labelledby="hero-h" take={k.hero.take} foot={k.hero.foot}>
   <div class="hero__media" aria-hidden="true">
     <EarthHero />
   </div>
@@ -66,7 +62,7 @@ const explore = [
   <div class="v-hero hero__center">
     <div class="hero__copy">
       <p class="eyebrow" data-hv-reveal style="--i:0">{h.hero.eyebrow}</p>
-      <h1 id="hero-h" class="title display"><span class="hero__line" data-hv-reveal style="--i:1">{h.hero.title[0]} </span><span class="hero__accent" data-hv-reveal style="--i:2">{h.hero.title[1]}</span></h1>
+      <h1 id="hero-h" class="title display"><span class="hero__line" data-hv-reveal style="--i:1">{h.hero.title[0]}</span><span class="hero__accent" data-hv-reveal style="--i:2">{h.hero.title[1]}</span></h1>
       <p class="lead" data-hv-reveal style="--i:3">{h.hero.intro}</p>
       <div class="rule" aria-hidden="true" data-hv-reveal style="--i:3"></div>
       <ul class="stats hero__facts" role="list" data-hv-reveal style="--i:5">
@@ -77,25 +73,9 @@ const explore = [
         <a class="btn btn--ghost ghost" href="#capabilities">{t('cta.capabilities')}</a>
       </div>
     </div>
-    <div class="hero__space" aria-hidden="true"></div>
-  </div>
-  <div class="hero__art hero__stage" aria-hidden="true">
-    <svg viewBox={`0 0 ${HS} ${HS}`} fill="none" class="hero__svg">
-      <defs>
-        <linearGradient id="hero-spec" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ff6b6b" /><stop offset=".18" stop-color="#ffb86b" /><stop offset=".34" stop-color="#f2e06d" />
-          <stop offset=".5" stop-color="#6fe3a0" /><stop offset=".66" stop-color="#66d4f5" /><stop offset=".82" stop-color="#7d8bff" /><stop offset="1" stop-color="#c27dff" />
-        </linearGradient>
-        <radialGradient id="hero-glow"><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".45" /><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0" /></radialGradient>
-      </defs>
-      {[288, 178, 110, 68].map((r) => <circle cx={HC} cy={HC} r={r} class="h-ring" />)}
-      <GoldenRect n={10} size={560} ox={25} oy={130} />
-      <g class="h-spec"><circle cx={HC} cy={HC} r="178" stroke="url(#hero-spec)" stroke-width="1.3" /></g>
-      <circle cx={heroSpiral.eye[0]} cy={heroSpiral.eye[1]} r="55" fill="url(#hero-glow)" />
-      <circle cx={heroSpiral.eye[0]} cy={heroSpiral.eye[1]} r="7" class="h-eye" />
-      {heroDust.map(([x, y], i) => <circle cx={x} cy={y} r={i % 3 === 0 ? 3.5 : 2.2} class="h-dust" style={`--i:${i}`} />)}
-      {ring(HC, HC, 178, 6, 0).map((p) => <circle cx={p.x} cy={p.y} r="4.5" class="h-node" />)}
-    </svg>
+    <div class="hero__dash" data-hv-reveal style="--i:6">
+      <PodDashboard />
+    </div>
   </div>
 </Section>
 
@@ -134,7 +114,23 @@ const explore = [
       <figure class="scene-photo"><Photo photo={PHOTOS.h2} sizes="(min-width: 1000px) 640px, 100vw" /></figure>
     </article>
   </div>
-  <div class="story__stage"><div class="story__sticky"><StoryStage nodes={h.scene1.nodes} /></div></div>
+  <div class="story__stage">
+    <div class="story__sticky">
+      {/* The golden-spiral diagram is no longer rendered here. To restore it, put back:
+          <StoryStage nodes={h.scene1.nodes} />  (component: src/components/geometry/StoryStage.astro) */}
+      <figure class="story-photo" data-story-photo>
+        <picture>
+          <source type="image/webp" srcset="/images/hero-one-team-640.webp 640w, /images/hero-one-team.webp 1000w" sizes="(min-width: 1000px) 500px, 100vw" />
+          <img src="/images/hero-one-team.jpg" srcset="/images/hero-one-team-640.jpg 640w, /images/hero-one-team.jpg 1000w" sizes="(min-width: 1000px) 500px, 100vw"
+            width="1000" height="1500" loading="lazy" decoding="async"
+            alt="A person working alone at a laptop in a dark office at night, lit by the screen" />
+        </picture>
+        <span class="story-photo__grade" aria-hidden="true"></span>
+        <span class="story-photo__fade" aria-hidden="true"></span>
+        <figcaption class="story-photo__chip">One pod · One named manager</figcaption>
+      </figure>
+    </div>
+  </div>
 </Section>
 
 <!-- 02 · CAPABILITIES: the pod carousel sits in the body -->
@@ -176,13 +172,13 @@ const explore = [
   </div>
 </Section>
 
-<!-- 04 · GATES: photo, the five-step path, the gate stepper -->
+<!-- 04 · GATES: photo, the five-step path, the gate staircase -->
 <Section n={4} total={TOTAL} id="gates" class="scene" data-scene titleId="s5-h" label={h.scene5.eyebrow} title={h.scene5.title} lead={h.scene5.text} take={k.gates.take} foot={k.gates.foot}>
   <figure class="scene-photo scene-photo--wide" data-reveal><Photo photo={PHOTOS.h5} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
   <ol class="v-steps path" role="list">
     {h.scene4.path.map((p, i) => <li class="step" data-reveal><span class="n path__n mono">{String(i + 1).padStart(2, '0')}</span><h3>{p.title}</h3><p>{p.text}</p></li>)}
   </ol>
-  <div class="gates__stepper"><GateStepper locale={locale} uid="home-gates" /></div>
+  <div class="gates__stepper"><GateStaircase uid="home-gates" /></div>
 </Section>
 
 <!-- 05 · PRICING: the one light section; meters still grow on scroll -->
@@ -283,6 +279,8 @@ const explore = [
 
 <script>
   import '../scripts/story';
+  import '../scripts/story-photo';
+  import '../scripts/sprinkles';
 </script>
 
 <style>
@@ -294,7 +292,7 @@ const explore = [
 
   /* ---- 00 · Hero: Earth fills the frame -------------------------------- */
   .hero :global(.frame) { display: flex; flex-direction: column; min-height: min(calc(100svh - var(--header-h) - 40px), 860px); background-color: var(--void); }
-  .hero__media { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--void); }
+  .hero__media { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--void); opacity: .4; }
   .hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background:
       linear-gradient(90deg, rgb(5 6 10 / 0.8) 0%, rgb(5 6 10 / 0.5) 42%, rgb(5 6 10 / 0) 72%),
@@ -306,15 +304,32 @@ const explore = [
   .hero__accent { display: block; background: linear-gradient(100deg, var(--soma) 10%, var(--gold-light) 60%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   @media (forced-colors: active) { .hero__accent { color: CanvasText; background: none; } }
   .hero__facts b { font-size: clamp(19px, 1.6vw, 22px); }
-  .hero__space { min-height: 1px; }
-  @media (max-width: 760px) { .hero__space { min-height: 34vh; } }
-  /* The spiral art would compete with the planet: hidden (markup kept). */
-  .hero--cine.hero--earth .hero__stage { display: none; }
+  /* Split hero: widen the copy column and fill the right half with the pod dashboard. */
+  .hero .v-hero { grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .hero .v-hero .title { font-size: clamp(2rem, 3.4vw, 3.15rem); max-width: none; line-height: 1.04; letter-spacing: -0.02em; }
+  .hero__copy { display: grid; gap: var(--s-13); justify-items: start; }
+  .hero__copy .lead { max-width: 40ch; }
+  .hero__dash { position: relative; justify-self: end; inline-size: 100%; max-inline-size: 440px; }
+  .hero__dash::before { content: ''; position: absolute; inset: -14% -10%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--gold-rgb) / .16), transparent 72%); filter: blur(6px); pointer-events: none; }
+  @media (max-width: 900px) {
+    .hero .v-hero { grid-template-columns: 1fr; gap: var(--s-34); }
+    .hero__dash { justify-self: center; max-inline-size: 460px; }
+    .hero__copy .lead { max-width: 46ch; }
+  }
   /* animation, unchanged: copy fades up in order on load. */
   @media (prefers-reduced-motion: no-preference) {
     .hero--earth [data-hv-reveal] { animation: hero-up 800ms var(--ease-out) both; animation-delay: calc(150ms + var(--i, 0) * 110ms); }
     @keyframes hero-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
   }
+  /* Dashboard → sprinkles (src/scripts/sprinkles.ts sets --dis 0→1 while the hero scrolls away;
+     the card is wiped out left to right as its pixels turn into gold dust). Off under reduced motion. */
+  .hero.is-dissolving .hero__dash :global(.dash) {
+    -webkit-mask-image: linear-gradient(100deg, transparent calc(var(--dis, 0) * 140% - 25%), #000 calc(var(--dis, 0) * 140% - 5%));
+            mask-image: linear-gradient(100deg, transparent calc(var(--dis, 0) * 140% - 25%), #000 calc(var(--dis, 0) * 140% - 5%));
+  }
+  .hero.is-dissolving .hero__dash::before { opacity: calc(1 - var(--dis, 0)); }
+  .hero__dash :global(.dash) { transition: opacity 700ms var(--ease-out, ease-out); }
+  .hero.is-assembling .hero__dash :global(.dash) { opacity: 0; }
   .hero__svg { inline-size: 100%; block-size: auto; }
   .h-ring { stroke: rgb(var(--soma-rgb) / 0.08); stroke-width: 1; }
   .h-spec { transform-origin: 305px 305px; opacity: .85; }
@@ -342,6 +357,46 @@ const explore = [
   .story__sticky { position: sticky; top: calc(var(--header-h) + 8vh); }
   @media (max-width: 999px) { .story__stage { order: -1; max-inline-size: 420px; margin-inline: auto; inline-size: 100%; } .story__sticky { position: static; } }
   .story__step > .btn { justify-self: start; }
+
+  /* ---- 01 · Story photo (replaces the StoryStage diagram in the right column) ---- */
+  .story-photo {
+    --sp-bg: var(--panel);                       /* the section frame's background */
+    position: relative; margin: 0; overflow: hidden;
+    block-size: var(--table-h, auto); aspect-ratio: 7 / 5;   /* 7:5 until JS syncs the height to the comparison table by story-photo.ts */
+    border-radius: var(--r-13);
+    border: 1px solid rgb(var(--gold-rgb) / .15);
+    box-shadow: 0 0 60px -18px rgb(var(--gold-rgb) / .35), 0 24px 60px -30px rgb(0 0 0 / .8);   /* warm glow, same gold as the Book button */
+    background: var(--sp-bg);
+  }
+  .story-photo[style*='--table-h'] { aspect-ratio: auto; }
+  .story-photo picture, .story-photo img { display: block; inline-size: 100%; block-size: 100%; }
+  .story-photo img { object-fit: cover; object-position: 60% 58%; }
+  /* light grade: navy in the shadows only (multiply leaves the highlights alone) */
+  .story-photo__grade { position: absolute; inset: 0; background: #1a2a52; mix-blend-mode: multiply; opacity: .12; pointer-events: none; }
+  /* blend into the starry panel: left edge 35%, top and bottom 15% */
+  .story-photo__fade { position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(90deg, var(--sp-bg) 0%, transparent 35%),
+      linear-gradient(180deg, var(--sp-bg) 0%, transparent 15%, transparent 85%, var(--sp-bg) 100%); }
+  .story-photo__chip {
+    position: absolute; inset-inline-start: var(--s-13); inset-block-end: var(--s-13);
+    padding: 6px 12px; border-radius: var(--r-pill);
+    font-size: 12px; letter-spacing: .04em; color: var(--gold-light);
+    background: rgb(11 13 20 / .55); border: 1px solid rgb(var(--gold-rgb) / .3);
+    backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  }
+  @media (max-width: 999px) {
+    .story__stage:has(.story-photo) { max-inline-size: none; }
+    .story-photo, .story-photo[style] { block-size: auto; aspect-ratio: 4 / 3; }
+    .story-photo__fade { background: linear-gradient(180deg, var(--sp-bg) 0%, transparent 15%, transparent 85%, var(--sp-bg) 100%); }
+  }
+  /* fade in + settle from 1.04 when it scrolls into view */
+  @media (prefers-reduced-motion: no-preference) {
+    .story-photo.sp-wait { opacity: 0; }
+    .story-photo.sp-wait img { transform: scale(1.04); }
+    .story-photo { transition: opacity 800ms var(--ease-out, ease-out); }
+    .story-photo img { transition: transform 800ms var(--ease-out, ease-out); }
+  }
   .story__label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
   .story__h { font-size: clamp(26px, 2.8vw, 34px); max-width: 22ch; }
   .vs .vs__k { font-family: var(--font-display); font-size: 19px; font-weight: 400; text-align: start; padding: 16px 14px 16px 0; border-top: 1px solid var(--line); vertical-align: top; width: 22%; }

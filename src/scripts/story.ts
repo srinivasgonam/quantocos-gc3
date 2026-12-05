@@ -6,7 +6,7 @@
  */
 const stage = document.querySelector<SVGSVGElement>('[data-stage]');
 const steps = Array.from(document.querySelectorAll<HTMLElement>('[data-story-step]'));
-if (stage && steps.length) {
+if (steps.length) {   // steps still highlight on scroll even when the stage diagram isn't rendered
   let ticking = false;
   const update = () => {
     ticking = false;
@@ -14,7 +14,7 @@ if (stage && steps.length) {
     let active = steps[0];
     for (const s of steps) if (s.getBoundingClientRect().top < line) active = s;
     const state = active.dataset.storyStep || '1';
-    if (stage.dataset.state !== state) stage.dataset.state = state;
+    if (stage && stage.dataset.state !== state) stage.dataset.state = state;
     steps.forEach((s) => s.classList.toggle('is-active', s === active));
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };

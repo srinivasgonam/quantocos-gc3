@@ -1,0 +1,177 @@
+---
+/**
+ * The five approval gates as an ascending staircase.
+ *
+ * Every bar is one gate, in the published order (src/data/commercial.ts → GATES).
+ * Bar height encodes progression from step 1 to step 5 — no invented statistics.
+ * The colour ramp is derived from the brand gold tokens (--gold-deep → --gold-light);
+ * the darkest bar is kept light enough that the dark in-bar type stays over 4.5:1.
+ * Bars grow from the bottom, staggered, when the figure scrolls into view (once).
+ * Hover, focus or tap opens that gate's published description.
+ */
+import { GATES } from '../data/commercial';
+
+interface Props { uid?: string }
+const { uid = 'gates-stairs' } = Astro.props;
+
+/** Bar height as a share of the chart (ascending, step 1 → step 5). */
+const HEIGHTS = [38, 52, 67, 84, 100];
+const steps = GATES.map((g, i) => ({ ...g, h: HEIGHTS[i] ?? 100, mix: (i + 1) * 20 }));
+const flow = GATES.map((g) => g.name).join(' → ');
+const summary = `Five approval gates, in order: ${GATES.map((g) => `${g.code} ${g.name}`).join(', ')}. Each gate is a decision point; work waits there until the named approver clears it.`;
+---
+
+<figure class="stairs" data-stairs aria-label="The five approval gates shown as an ascending staircase">
+  <p class="visually-hidden">{summary}</p>
+
+  <div class="stairs__grid">
+    <div class="stairs__chart">
+      <ol class="stairs__bars" role="list">
+        {steps.map((s, i) => (
+          <li class="stair" data-stair-item style={`--h:${s.h}%;--mix:${s.mix}%;--i:${i}`}>
+            <button
+              type="button"
+              class="stair__btn"
+              data-stair-btn
+              aria-expanded="false"
+              aria-label={`${s.code}: ${s.name}`}
+              aria-describedby={`${uid}-t-${i}`}
+            >
+              <span class="stair__n" aria-hidden="true">{s.code}</span>
+              <span class="stair__label" aria-hidden="true">{s.name}</span>
+            </button>
+            <span class="stair__pop" id={`${uid}-t-${i}`} role="tooltip">
+              <span class="stair__pop-h" aria-hidden="true">{s.code} — {s.name}</span>
+              <span class="stair__pop-b">{s.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="stairs__flow mono">{flow}</p>
+    </div>
+
+    <aside class="stairs__notes" aria-label="How the gates work">
+      <div class="note">
+        <p class="note__eyebrow">What it develops</p>
+        <p>A progression from an agreed brief to released files, with a decision at every step.</p>
+      </div>
+      <div class="note">
+        <p class="note__eyebrow">How it works</p>
+        <p>A gate is a decision, not a status update. Work waits at each point until the named approver clears it.</p>
+      </div>
+    </aside>
+  </div>
+</figure>
+
+<script>
+  import '../scripts/staircase';
+</script>
+
+<style>
+  .stairs { margin: 0; }
+  .stairs__grid { display: grid; gap: clamp(24px, 4vw, 56px); }
+  @media (min-width: 900px) {
+    .stairs__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 0.58fr);
+      align-items: center;
+      gap: clamp(28px, 5vw, 72px);
+    }
+  }
+
+  .stairs__chart { display: grid; gap: var(--s-13); }
+  .stairs__bars {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; align-items: flex-end;
+    gap: clamp(6px, 1.1vw, 12px);
+    block-size: clamp(210px, 27vw, 330px);
+  }
+
+  .stair { flex: 1 1 0; block-size: var(--h); position: relative; min-inline-size: 0; }
+  .stair:hover, .stair:focus-within, .stair.is-open { z-index: 6; }
+
+  .stair__btn {
+    inline-size: 100%; block-size: 100%;
+    display: block; position: relative;
+    border: 0; border-radius: 4px; cursor: pointer; padding: 0;
+    color: #14110a;
+    background: color-mix(in srgb, var(--gold-light) var(--mix), var(--gold-deep));
+    transform-origin: bottom center;
+    transition: transform var(--t-slow) var(--ease-phi) calc(var(--i) * 90ms),
+                filter var(--t-base) var(--ease-out) 0s;
+  }
+  .stair__btn:hover, .stair.is-open .stair__btn { filter: brightness(1.08); }
+  .stair__btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+
+  /* Grow from the bottom, only when JS is available; no-JS shows the final state. */
+  :global(html.js) .stairs:not(.is-in) .stair__btn { transform: scaleY(0); }
+  .stairs.is-in .stair__btn { transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .stairs:not(.is-in) .stair__btn { transform: none; }
+    .stair__btn { transition: none; }
+  }
+
+  .stair__n {
+    position: absolute; top: 8px; inset-inline-start: 9px;
+    font-family: var(--font-mono); font-weight: 700;
+    font-size: clamp(9px, 1vw, 11px); letter-spacing: 0.02em;
+  }
+  .stair__label {
+    position: absolute; inset-inline: 9px; bottom: 8px;
+    font-size: clamp(9px, 1.05vw, 11.5px); line-height: 1.14;
+    font-weight: 600; letter-spacing: 0.01em; text-wrap: balance;
+  }
+
+  .stair__pop {
+    --tx: -50%;
+    position: absolute; z-index: 20;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-start: 50%;
+    inline-size: max-content; max-inline-size: min(240px, 74vw);
+    background: rgb(5 6 10 / 0.97);
+    color: var(--ink);
+    border: 1px solid var(--line-strong); border-radius: 8px;
+    padding: 10px 12px; text-align: start;
+    font-size: var(--fs-xs); line-height: 1.45;
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateX(var(--tx)) translateY(5px);
+    transition: opacity var(--t-fast) var(--ease-out),
+                transform var(--t-fast) var(--ease-out),
+                visibility var(--t-fast);
+  }
+  .stair:nth-child(-n + 2) .stair__pop { --tx: 0; inset-inline-start: 0; }
+  .stair:nth-last-child(-n + 2) .stair__pop { --tx: 0; inset-inline-start: auto; inset-inline-end: 0; }
+  .stair:hover .stair__pop,
+  .stair__btn:focus-visible + .stair__pop,
+  .stair.is-open .stair__pop {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translateX(var(--tx)) translateY(0);
+  }
+  .stair__pop-h {
+    display: block; margin-bottom: 3px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-light);
+  }
+  .stair__pop-b { display: block; color: var(--text-muted); }
+
+  .stairs__flow {
+    margin: 0; color: var(--mute);
+    font-size: clamp(10px, 1.1vw, 12px); letter-spacing: 0.06em;
+    text-transform: uppercase; line-height: 1.7;
+  }
+
+  .stairs__notes { display: grid; gap: clamp(16px, 2vw, 24px); }
+  .note { border-top: 1px solid var(--line); padding-top: 14px; }
+  .note__eyebrow {
+    margin: 0 0 6px; color: var(--gold);
+    font-family: var(--font-body); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .note p:last-child { margin: 0; color: var(--mute); font-size: 14.5px; line-height: 1.55; max-inline-size: 34ch; }
+
+  @media (max-width: 420px) {
+    .stairs__bars { gap: 5px; }
+    .stair__n { top: 6px; inset-inline-start: 6px; }
+    .stair__label { inset-inline: 6px; bottom: 6px; }
+  }
+</style>

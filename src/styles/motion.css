@@ -1,0 +1,175 @@
+/* ==========================================================================
+   MOTION LAYER (2026-12-05) — styles for src/scripts/motion.ts.
+   Every hidden state is gated by html.motion, which the script only sets when
+   the visitor has not asked for reduced motion. Existing animations
+   (data-reveal, data-scene, story, gates, carousel, MagicBento, EarthHero,
+   .btn-glow) are untouched; where an element already reveals itself
+   (data-reveal), only a stagger delay is added. Separate `translate`/`scale`
+   properties are used so existing `transform` animations still compose.
+   ========================================================================== */
+
+/* 1. Scroll progress hairline */
+.scroll-progress {
+  position: fixed; inset: 0 0 auto; block-size: 2px; z-index: calc(var(--z-header) + 1);
+  background: var(--gold-g, var(--gold)); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none;
+  box-shadow: 0 0 12px rgb(var(--gold-rgb) / .45);
+}
+[dir='rtl'] .scroll-progress { transform-origin: 100% 50%; }
+
+/* 2. Word-by-word titles */
+.motion .wsplit .w { display: inline-block; overflow: clip; overflow-clip-margin: .12em; vertical-align: top; padding-block-end: .1em; margin-block-end: -.1em; }
+.motion .wsplit .w__i {
+  display: inline-block; translate: 0 108%; opacity: 0;
+  transition: translate 900ms var(--ease-phi) calc(var(--wi, 0) * 55ms), opacity 600ms var(--ease-out) calc(var(--wi, 0) * 55ms);
+}
+.motion .wsplit.wsplit-in .w__i { translate: 0 0; opacity: 1; }
+
+/* 3. Frames open out; the gold top line draws in */
+.motion .sec .frame.frame-anim {
+  clip-path: inset(34px 2.5% 0 2.5% round 6px);
+  transition: clip-path 1100ms var(--ease-phi);
+}
+.motion .sec .frame.frame-anim.framed-in { clip-path: inset(0 0 0 0 round 0); }
+.motion .sec .frame::before { transform: scaleX(0); transform-origin: 0 50%; transition: transform 1400ms var(--ease-phi) 150ms; }
+[dir='rtl'].motion .sec .frame::before { transform-origin: 100% 50%; }
+.motion .sec .frame.framed-in::before { transform: scaleX(1); }
+
+/* 4. Staggered children */
+.motion .stagger > :not([data-reveal]) {
+  opacity: 0; translate: 0 21px;
+  transition: opacity 700ms var(--ease-out), translate 800ms var(--ease-phi);
+  transition-delay: calc(var(--si, 0) * 70ms);
+}
+.motion .stagger.stagger-in > :not([data-reveal]) { opacity: 1; translate: 0 0; }
+.motion .stagger > [data-reveal] { transition-delay: calc(var(--si, 0) * 70ms); }
+
+/* 6. Magnetic buttons */
+.motion .magnetic { transition-property: translate, transform, box-shadow, background-color, border-color, color; transition-duration: 350ms, var(--t-base), var(--t-base), var(--t-base), var(--t-base), var(--t-base); transition-timing-function: var(--ease-out); }
+
+/* 8. Photo wipes (the figure is clipped and the picture settles; files untouched) */
+.motion .wipe { clip-path: inset(0 0 100% 0 round var(--r-13)); transition: clip-path 1200ms var(--ease-phi); }
+.motion .wipe img { scale: 1.12; transition: scale 1600ms var(--ease-phi); }
+.motion .wipe.wipe-in { clip-path: inset(0 0 0 0 round var(--r-13)); }
+.motion .wipe.wipe-in img { scale: 1; }
+
+/* 9. Parallax marks: smooth the per-frame updates */
+.motion .sec :is(.sec-mark, .hero-mark) { transition: translate 120ms linear; will-change: translate; }
+
+/* Smooth cross-page fades (supporting browsers; others navigate normally). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 280ms var(--ease-out) both vt-out; }
+  ::view-transition-new(root) { animation: 420ms var(--ease-out) both vt-in; }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+
+@media (forced-colors: active) { .scroll-progress { display: none; } }
+@media print {
+  .motion .wsplit .w__i, .motion .stagger > *, .motion .wipe, .motion .sec .frame { opacity: 1 !important; translate: none !important; clip-path: none !important; }
+}
+
+/* ==========================================================================
+   CREATIVE LAYER (2026-12-05, round 2) — ideas from the Awwwards business /
+   corporate gallery, rebuilt in the Quantocos system (not copied):
+   a. a photo-reveal signature per category
+   b. aurora light waves behind category heroes (solutions, industries, company)
+   c. gold highlighter sweep under every takeaway
+   d. gold sweep across rows on hover
+   f. decoding eyebrows (capabilities, model) — motion.ts
+   g. 3D tilt on pod cards (capabilities)
+   ========================================================================== */
+@property --dot { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --iris { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --blind { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+
+/* a. Photo reveals per category (replace the default clip wipe) */
+/* capabilities — dot-matrix dissolve */
+:root[data-category='capabilities'] .motion .wipe {
+  clip-path: none; --dot: 0px;
+  -webkit-mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .5px)) 0 0 / 14px 14px;
+          mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .5px)) 0 0 / 14px 14px;
+  transition: --dot 1300ms var(--ease-phi);
+}
+:root[data-category='capabilities'] .motion .wipe.wipe-in { --dot: 11px; }
+/* solutions — curtain from the start side */
+:root[data-category='solutions'] .motion .wipe { clip-path: inset(0 100% 0 0 round var(--r-13)); }
+[dir='rtl']:root[data-category='solutions'] .motion .wipe { clip-path: inset(0 0 0 100% round var(--r-13)); }
+:root[data-category='solutions'] .motion .wipe.wipe-in { clip-path: inset(0 0 0 0 round var(--r-13)); }
+/* industries — lens / iris opening */
+:root[data-category='industries'] .motion .wipe { clip-path: circle(0% at 50% 55%); transition: clip-path 1500ms var(--ease-phi); }
+:root[data-category='industries'] .motion .wipe.wipe-in { clip-path: circle(75% at 50% 55%); }
+/* model — blueprint scan: a lit line runs down as the photo appears */
+:root[data-category='model'] .motion .wipe { position: relative; }
+:root[data-category='model'] .motion .wipe::after {
+  content: ''; position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 2px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--cat-hair), var(--gold-light), var(--cat-hair), transparent);
+  box-shadow: 0 0 18px var(--cat-hair); opacity: 0;
+}
+:root[data-category='model'] .motion .wipe.wipe-in::after { animation: scan 1200ms var(--ease-phi) both; }
+@keyframes scan { 0% { inset-block-start: 0; opacity: 1; } 90% { opacity: 1; } 100% { inset-block-start: 100%; opacity: 0; } }
+/* pricing — venetian blinds (ledger rows) */
+:root[data-category='pricing'] .motion .wipe {
+  clip-path: none; --blind: 0%;
+  -webkit-mask: repeating-linear-gradient(to bottom, #000 0 var(--blind), transparent var(--blind) 10%);
+          mask: repeating-linear-gradient(to bottom, #000 0 var(--blind), transparent var(--blind) 10%);
+  transition: --blind 1100ms var(--ease-phi);
+}
+:root[data-category='pricing'] .motion .wipe.wipe-in { --blind: 10.5%; }
+/* resources — diagonal page wipe */
+:root[data-category='resources'] .motion .wipe { clip-path: polygon(0 0, 0 0, 0 0, 0 0); transition: clip-path 1300ms var(--ease-phi); }
+:root[data-category='resources'] .motion .wipe.wipe-in { clip-path: polygon(0 0, 200% 0, 0 200%, 0 0); }
+/* company — cinematic: slow fade with the picture settling from further out */
+:root[data-category='company'] .motion .wipe { clip-path: none; opacity: 0; transition: opacity 1600ms var(--ease-out); }
+:root[data-category='company'] .motion .wipe img { scale: 1.18; transition: scale 2600ms var(--ease-phi); }
+:root[data-category='company'] .motion .wipe.wipe-in { opacity: 1; }
+
+/* b. Aurora waves behind the hero (slow, paused off-screen by motion.ts) */
+:root:is([data-category='solutions'], [data-category='industries'], [data-category='company']) .motion .phero .frame { isolation: isolate; }
+:root:is([data-category='solutions'], [data-category='industries'], [data-category='company']) .motion .phero .frame::after {
+  content: ''; position: absolute; inset: auto -10% -2px -10%; block-size: 62%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 20% 100%, color-mix(in srgb, var(--cat-hair) 22%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 60% 100%, rgb(var(--gold-rgb) / .16), transparent 70%),
+    radial-gradient(45% 55% at 90% 100%, color-mix(in srgb, var(--cat-hair) 14%, transparent), transparent 70%);
+  background-size: 140% 100%, 160% 100%, 130% 100%;
+  filter: blur(18px); opacity: .9;
+  -webkit-mask: linear-gradient(to top, #000 20%, transparent);
+          mask: linear-gradient(to top, #000 20%, transparent);
+  animation: aurora 26s ease-in-out infinite alternate;
+}
+.motion .phero .frame.is-offscreen::after { animation-play-state: paused; }
+@keyframes aurora {
+  0% { background-position: 0% 0, 100% 0, 50% 0; }
+  50% { background-position: 60% 0, 30% 0, 0% 0; }
+  100% { background-position: 100% 0, 0% 0, 100% 0; }
+}
+
+/* c. Highlighter sweep under the takeaway */
+.motion .sec .take .mark {
+  background: linear-gradient(rgb(var(--gold-rgb) / .2), rgb(var(--gold-rgb) / .2)) no-repeat 0 88% / 0% .42em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-size 1400ms var(--ease-phi) 500ms;
+}
+[dir='rtl'].motion .sec .take .mark { background-position: 100% 88%; }
+.motion .sec .frame.framed-in .take .mark { background-size: 100% .42em; }
+.motion .sec.is-light .take .mark { background-image: linear-gradient(rgb(143 101 34 / .16), rgb(143 101 34 / .16)); }
+
+/* d. Gold sweep across rows on hover */
+@media (hover: hover) {
+  .motion .sec .v-rows > .row {
+    background: linear-gradient(90deg, rgb(var(--gold-rgb) / .08), transparent 85%) no-repeat 0 0 / 0% 100%;
+    transition: background-size 500ms var(--ease-phi);
+  }
+  [dir='rtl'].motion .sec .v-rows > .row { background-image: linear-gradient(270deg, rgb(var(--gold-rgb) / .08), transparent 85%); background-position: 100% 0; }
+  .motion .sec .v-rows > .row:hover { background-size: 100% 100%; }
+  .motion .sec .v-rows > .row .n { transition: translate 400ms var(--ease-phi); }
+  .motion .sec .v-rows > .row:hover .n { translate: 6px 0; }
+}
+
+/* g. 3D tilt on pod cards (capabilities); the lift uses `translate` */
+:root[data-category='capabilities'] .motion .sec .v-cards > li > .card {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 500ms var(--ease-out), translate var(--t-base) var(--ease-out), border-color var(--t-base), box-shadow var(--t-base);
+}
+:root[data-category='capabilities'] .motion .sec .v-cards > li > a.card:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); translate: 0 -3px; }

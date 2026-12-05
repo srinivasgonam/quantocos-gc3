@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import Blocks from '../components/Blocks.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import GateStepper from '../components/GateStepper.astro';
+import GateStaircase from '../components/GateStaircase.astro';
 import TabPanels from '../components/layout/TabPanels.astro';
 import PageArt from '../components/geometry/PageArt.astro';
 import Section from '../components/Section.astro';
@@ -38,7 +38,7 @@ const TOTAL = 7;
 </TabPanels>
 
 <Section n={5} total={TOTAL} id="gates" titleId="g-h" label={h.gatesHead.eyebrow} title={h.gatesHead.title} lead={h.gatesHead.text} take={tk.gates.take} foot={tk.gates.foot}>
-  <GateStepper locale={locale} uid="how-gates" />
+  <GateStaircase uid="how-gates" />
 </Section>
 
 <Faq locale={locale} title={h.faq.title} intro={h.faq.intro} items={h.faq.items} n={6} total={TOTAL} take={sh.faq} />

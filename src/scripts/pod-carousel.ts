@@ -85,6 +85,8 @@ function init(root: HTMLElement) {
   const ring = document.createElement('div'); ring.className = 'pc-ring';
   const glyphSources = Array.from(root.querySelectorAll<HTMLElement>('[data-pc-glyph] svg'));
   const cardEls: HTMLElement[] = [];
+  const shadeEls: HTMLElement[][] = [];   // each card's shade layers, so depth fade touches only these
+  const depthCache: string[] = [];
 
   const buildFace = (item: PCItem, i: number) => {
     const face = document.createElement('div');
@@ -160,6 +162,7 @@ function init(root: HTMLElement) {
     });
     ring.append(card);
     cardEls.push(card);
+    shadeEls.push(Array.from(card.querySelectorAll<HTMLElement>('.pc-shade')));
   });
   camera.append(ring);
   stage.append(camera);
@@ -310,8 +313,13 @@ function init(root: HTMLElement) {
       // Highlight: the card nearest the front steps forward and rises, easing in as it arrives.
       const pop = reduced ? 0 : Math.pow(Math.max(0, facing), POP_SHARP);
       card.style.transform = `rotateY(${base}deg) translateZ(${R + pop * POP_Z}px) translateY(${lift - pop * POP_Y}px)`;
-      const fade = DEPTH_FADE * Math.pow((1 - facing) / 2, 1.25);
-      card.style.setProperty('--pc-depth', fade.toFixed(3));
+      // Depth fade: write opacity straight onto the shade layers, and only when it changes.
+      // (Setting a CSS variable on the card restyled its whole subtree every frame.)
+      const fade = (DEPTH_FADE * Math.pow((1 - facing) / 2, 1.25)).toFixed(2);
+      if (depthCache[i] !== fade) {
+        depthCache[i] = fade;
+        for (const s of shadeEls[i]) s.style.opacity = fade;
+      }
     }
 
     const active = ((Math.round(-state.angle / step) % count) + count) % count || 0;
@@ -488,6 +496,16 @@ function init(root: HTMLElement) {
   wake();
 }
 
-document.querySelectorAll<HTMLElement>('[data-pod-carousel]').forEach(init);
+// Build each carousel only as it nears the viewport, so its ~70 card slices don't slow the
+// page load. The static fallback list shows until then (and without JS).
+document.querySelectorAll<HTMLElement>('[data-pod-carousel]').forEach((root) => {
+  if (!('IntersectionObserver' in window)) { init(root); return; }
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    init(root);
+  }, { rootMargin: '800px 0px' });
+  io.observe(root);
+});
 
 export {};

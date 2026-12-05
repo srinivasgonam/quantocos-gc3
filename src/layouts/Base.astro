@@ -2,12 +2,16 @@
 import { themeFor } from '../data/themes';
 import { categoryFor } from '../data/categories';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/newsreader';
 import '@fontsource/ibm-plex-sans-arabic/400.css';
 import '@fontsource/ibm-plex-sans-arabic/600.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/categories.css';
 import '../styles/sections.css';
+import '../styles/themes.css';
+import '../styles/layouts.css';
+import '../styles/motion.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -111,6 +115,7 @@ const allSchema = [...baseSchema, ...schema];
     {!noMobileBar && <MobileCtaBar locale={locale} />}
     <script>
       import '../scripts/reveal';
+      import '../scripts/motion';
     </script>
   </body>
 </html>

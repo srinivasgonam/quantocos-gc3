@@ -1,0 +1,134 @@
+---
+/**
+ * PodDashboard — a small, illustrative "live pod" card used beside the home hero.
+ * Static product mock-up only: it shows the account model (named manager, one credit
+ * pool, five gates) with representative figures. No client data, no invented staff.
+ */
+import Icon from './Icon.astro';
+
+const CREDIT_USED = 213.5;
+const CREDIT_TOTAL = 240;
+const CREDIT_PCT = (CREDIT_USED / CREDIT_TOTAL) * 100;
+
+const gates = [
+  { code: 'G1', name: 'Brief approval', state: 'done' },
+  { code: 'G2', name: 'Direction', state: 'done' },
+  { code: 'G3', name: 'Internal QA', state: 'active' },
+  { code: 'G4', name: 'Client review', state: 'todo' },
+  { code: 'G5', name: 'Go-live', state: 'todo' },
+] as const;
+
+const stateLabel: Record<string, string> = { done: 'Approved', active: 'In QA', todo: 'Queued' };
+---
+<aside class="dash glass" aria-label="Example pod dashboard">
+  <header class="dash__head">
+    <span class="dash__dot" aria-hidden="true"></span>
+    <span class="dash__title">Pod dashboard</span>
+    <span class="dash__live mono">Live</span>
+  </header>
+
+  <div class="dash__manager">
+    <span class="dash__avatar" aria-hidden="true">PM</span>
+    <div>
+      <p class="dash__role mono">Named pod manager</p>
+      <p class="dash__name">Your pod manager</p>
+      <p class="dash__sub subtle">Creative + Digital · 4 specialists</p>
+    </div>
+  </div>
+
+  <div class="dash__credits">
+    <div class="dash__row">
+      <span class="dash__label mono">Credit pool</span>
+      <span class="dash__fig"><b>{CREDIT_USED}</b> / {CREDIT_TOTAL}</span>
+    </div>
+    <div class="dash__bar" aria-hidden="true">
+      <span style={`--w:${CREDIT_PCT.toFixed(2)}%`}></span>
+    </div>
+    <p class="dash__note subtle">{CREDIT_TOTAL - CREDIT_USED} credits available this month</p>
+  </div>
+
+  <div class="dash__gates">
+    <div class="dash__row">
+      <span class="dash__label mono">Approval gates</span>
+      <span class="dash__note mono">2 of 5 approved</span>
+    </div>
+    <ol class="gates" role="list">
+      {gates.map((g) => (
+        <li class:list={['gate', `gate--${g.state}`]}>
+          <span class="gate__dot" aria-hidden="true">{g.state === 'done' && <Icon name="check" />}</span>
+          <span class="gate__code mono">{g.code}</span>
+          <span class="gate__name">{g.name}</span>
+          <span class="gate__state">{stateLabel[g.state]}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <footer class="dash__foot">
+    <Icon name="check" />
+    <span>Scope agreed at G1 · reported each month</span>
+  </footer>
+</aside>
+
+<style>
+  .dash {
+    inline-size: 100%;
+    max-inline-size: 460px;
+    padding: var(--s-34);
+    display: grid;
+    gap: var(--s-21);
+    border-radius: var(--r-21);
+    border-color: rgb(var(--gold-rgb) / 0.34);
+    box-shadow: var(--edge-highlight), var(--edge-shadow), 0 0 55px -21px rgb(var(--gold-rgb) / 0.5);
+    position: relative;
+  }
+  .dash::before {
+    content: ''; position: absolute; inset-inline: var(--s-21); top: 0; block-size: 1px;
+    background: var(--gold-metal); opacity: 0.8;
+  }
+
+  .dash__head { display: flex; align-items: center; gap: var(--s-8); }
+  .dash__dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px rgb(var(--gold-rgb) / 0.9); flex: none; }
+  .dash__title { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-muted); }
+  .dash__live { margin-inline-start: auto; padding: 2px 8px; border-radius: var(--r-pill); border: 1px solid rgb(var(--gold-rgb) / 0.42); color: var(--gold-light); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .dash__manager { display: flex; align-items: center; gap: var(--s-13); padding-block: var(--s-13); border-block: 1px solid var(--line); }
+  .dash__avatar {
+    flex: none; inline-size: 48px; block-size: 48px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0.02em; color: var(--gold-light);
+    background: radial-gradient(circle at 32% 26%, rgb(var(--gold-rgb) / 0.28), rgb(var(--soma-rgb) / 0.04) 70%);
+    border: 1px solid rgb(var(--gold-rgb) / 0.5);
+  }
+  .dash__role { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-subtle); }
+  .dash__name { font-family: var(--font-display); font-size: var(--fs-md); line-height: 1.2; color: var(--soma); }
+  .dash__sub { font-size: var(--fs-xs); margin-top: 2px; }
+
+  .dash__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-13); }
+  .dash__label { font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-subtle); }
+  .dash__fig { font-family: var(--font-display); font-size: var(--fs-md); color: var(--soma); font-feature-settings: 'tnum'; }
+  .dash__fig b { color: var(--gold-light); font-weight: 600; }
+  .dash__bar { margin-top: var(--s-8); block-size: 10px; border-radius: var(--r-pill); background: rgb(var(--soma-rgb) / 0.08); overflow: hidden; }
+  .dash__bar span { display: block; block-size: 100%; inline-size: var(--w); border-radius: inherit; background: var(--gold-metal); box-shadow: 0 0 18px -4px rgb(var(--gold-rgb) / 0.8); }
+  .dash__note { font-size: var(--fs-xs); }
+
+  .gates { list-style: none; margin: var(--s-13) 0 0; padding: 0; display: grid; }
+  .gate { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: var(--s-8); padding-block: 7px; border-top: 1px solid var(--line); }
+  .gate:first-child { border-top: 0; }
+  .gate__dot { inline-size: 20px; block-size: 20px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); color: var(--on-gold); }
+  .gate__dot :global(.icon) { inline-size: 12px; block-size: 12px; }
+  .gate--done .gate__dot { background: var(--gold); border-color: var(--gold); }
+  .gate--active .gate__dot { border-color: var(--gold); box-shadow: inset 0 0 0 4px rgb(var(--gold-rgb) / 0.2); }
+  .gate__code { font-size: var(--fs-xs); color: var(--gold); }
+  .gate__name { font-size: var(--fs-sm); color: var(--soma); }
+  .gate__state { font-size: 0.6875rem; color: var(--text-subtle); }
+  .gate--active .gate__state { color: var(--gold-light); }
+
+  .dash__foot { display: flex; align-items: center; gap: var(--s-8); border-top: 1px solid var(--line); padding-top: var(--s-13); font-size: var(--fs-xs); color: var(--text-muted); }
+  .dash__foot :global(.icon) { inline-size: 16px; block-size: 16px; color: var(--gold); flex: none; }
+
+  @media (max-width: 480px) {
+    .dash { padding: var(--s-21); }
+    .gate__name { font-size: var(--fs-xs); }
+    .dash__fig { font-size: var(--fs-base); }
+  }
+</style>

@@ -1,0 +1,165 @@
+/* ==========================================================================
+   CATEGORY LAYOUTS (2026-12-05)
+   One layout per category, used the same way on every page of that category.
+   Every section keeps the homepage anatomy and order:
+     eyebrow → title → lead → body → actions → takeaway → footer strip
+   Only the arrangement of those parts inside the frame changes (CSS grid on
+   the frame), plus how the hero and the body patterns are arranged. No
+   markup, content, image or animation hook changes. Below 900px every
+   category falls back to the plain stacked section, as on the homepage.
+
+     capabilities (pods) → split head (title | lead), hero photo bleeds to the
+                           frame edge, 6-card bento
+     solutions           → centred editorial head, hero mirrored (photo first),
+                           ledger rows
+     industries          → split head, stacked hero with a full-width photo
+     model               → sidebar: head column 38.2 % | body 61.8 % for rows
+                           and steps (steps become a vertical timeline)
+     pricing             → split head, joined cards (one ruled table of cells)
+     resources           → margin-note: eyebrow in a narrow margin column,
+                           everything else in the main column; 2-up cards
+     company             → centred statement head, centred stacked hero with a
+                           full-width photo
+   ========================================================================== */
+
+/* A "standard" section = its frame holds a .body directly (heroes and CTAs
+   use their own inner layout and are handled separately). */
+
+@media (min-width: 900px) {
+  /* ---- Split head: title start, lead end ------------------------------- */
+  :root:is([data-category='capabilities'], [data-category='industries'], [data-category='pricing'])
+    .sec:not(.phero) .frame:has(> .title + .lead) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 89px); align-items: end;
+  }
+  :root:is([data-category='capabilities'], [data-category='industries'], [data-category='pricing'])
+    .sec:not(.phero) .frame:has(> .title + .lead) > * { grid-column: 1 / -1; }
+  :root:is([data-category='capabilities'], [data-category='industries'], [data-category='pricing'])
+    .sec:not(.phero) .frame:has(> .title + .lead) > .eyebrow { grid-column: 1; grid-row: 1; }
+  :root:is([data-category='capabilities'], [data-category='industries'], [data-category='pricing'])
+    .sec:not(.phero) .frame:has(> .title + .lead) > .title { grid-column: 1; grid-row: 2; }
+  :root:is([data-category='capabilities'], [data-category='industries'], [data-category='pricing'])
+    .sec:not(.phero) .frame:has(> .title + .lead) > .lead { grid-column: 2; grid-row: 2; margin: 0; padding-block-end: .35em; }
+  :root:is([data-category='capabilities'], [data-category='industries'], [data-category='pricing'])
+    .sec:not(.phero) .frame:has(> .title + .lead) > .sec-mark { grid-column: auto; }
+  /* Industries: the lead sits under a short hairline, like a caption. */
+  :root[data-category='industries'] .sec:not(.phero) .frame:has(> .title + .lead) > .lead { border-inline-start: 1px solid var(--line-strong); padding-inline-start: 21px; }
+
+  /* ---- Centred head (solutions, company) ------------------------------ */
+  :root:is([data-category='solutions'], [data-category='company']) .sec:not(.phero) .frame:has(> .body) > :is(.eyebrow, .title, .lead) {
+    text-align: center; margin-inline: auto;
+  }
+  :root[data-category='solutions'] .sec:not(.phero) .frame:has(> .body) > .eyebrow { justify-content: center; }
+  :root[data-category='solutions'] .sec:not(.phero) .frame:has(> .body) > .eyebrow::after { content: ''; inline-size: 55px; block-size: 1px; background: var(--gold-g); flex: none; }
+  :root[data-category='company'] .sec:not(.phero) .frame:has(> .body) > .title { max-width: 18ch; }
+  :root[data-category='company'] .sec:not(.phero) .frame:has(> .body) > .take { text-align: center; margin-inline: auto; }
+  :root[data-category='company'] .sec:not(.phero) .frame:has(> .body) > .btns { justify-content: center; }
+
+  /* ---- Sidebar (model): head 38.2 % | body 61.8 % ---------------------- */
+  :root[data-category='model'] .sec:not(.phero) .frame:has(> .body:is(.v-rows, .v-steps)) {
+    display: grid; grid-template-columns: minmax(0, .382fr) minmax(0, .618fr); column-gap: clamp(28px, 5vw, 89px);
+    grid-template-rows: auto auto auto 1fr auto auto;
+  }
+  :root[data-category='model'] .sec:not(.phero) .frame:has(> .body:is(.v-rows, .v-steps)) > * { grid-column: 1 / -1; }
+  :root[data-category='model'] .sec:not(.phero) .frame:has(> .body:is(.v-rows, .v-steps)) > .eyebrow { grid-column: 1; grid-row: 1; }
+  :root[data-category='model'] .sec:not(.phero) .frame:has(> .body:is(.v-rows, .v-steps)) > .title { grid-column: 1; grid-row: 2; font-size: clamp(28px, 3vw, 40px); }
+  :root[data-category='model'] .sec:not(.phero) .frame:has(> .body:is(.v-rows, .v-steps)) > .lead { grid-column: 1; grid-row: 3; }
+  :root[data-category='model'] .sec:not(.phero) .frame:has(> .body:is(.v-rows, .v-steps)) > .body { grid-column: 2; grid-row: 1 / 5; margin-top: 0; }
+  :root[data-category='model'] .sec:not(.phero) .frame:has(> .body:is(.v-rows, .v-steps)) > .btns { grid-column: 2; }
+  :root[data-category='model'] .sec:not(.phero) .frame:has(> .body:is(.v-rows, .v-steps)) > .take { grid-column: 2; }
+  /* Steps in the sidebar become a vertical timeline. */
+  :root[data-category='model'] .sec .frame > .body.v-steps { grid-template-columns: minmax(0, 1fr) !important; gap: 0; border-inline-start: 1px solid var(--line-strong); }
+  :root[data-category='model'] .sec .frame > .body.v-steps > .step { background: none; border: 0; border-radius: 0; padding: 4px 0 26px 34px; }
+  :root[data-category='model'] .sec .frame > .body.v-steps > .step::after {
+    inset-inline-start: -5px; inset-inline-end: auto; inset-block-start: 8px; inline-size: 9px; block-size: 9px; border-radius: 0; transform: rotate(45deg); opacity: .6;
+  }
+  :root[data-category='model'] .sec .frame > .body.v-steps > .step:last-child::after { opacity: 1; }
+  :root[data-category='model'] .sec .frame > .body.v-steps > .step:last-child { padding-block-end: 4px; }
+
+  /* ---- Margin note (resources): eyebrow column | main column ----------- */
+  :root[data-category='resources'] .sec:not(.phero) .frame:has(> .body) {
+    display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); column-gap: clamp(21px, 3vw, 55px);
+  }
+  :root[data-category='resources'] .sec:not(.phero) .frame:has(> .body) > * { grid-column: 2; }
+  :root[data-category='resources'] .sec:not(.phero) .frame:has(> .body) > .eyebrow {
+    grid-column: 1; grid-row: 1 / span 3; padding-block-start: 14px; border-top: 1px solid rgb(var(--gold-rgb) / .5); align-self: start; line-height: 1.6;
+  }
+  :root[data-category='resources'] .sec:not(.phero) .frame:has(> .body) > .foot { grid-column: 1 / -1; }
+  :root[data-category='resources'] .sec:not(.phero) .frame:has(> .body) > .sec-mark { grid-column: auto; }
+}
+
+/* ==========================================================================
+   Heroes (section 00 of each inner page)
+   ========================================================================== */
+@media (min-width: 900px) {
+  /* capabilities: the photo runs to the frame's end edge. */
+  :root[data-category='capabilities'] .phero .v-hero:not(.is-solo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  :root[data-category='capabilities'] .phero .v-hero:not(.is-solo) > .hero-visual:has(.hero-photo) {
+    margin-inline-end: calc(-1 * clamp(22px, 4.5vw, 64px));
+  }
+  :root[data-category='capabilities'] .phero .v-hero:not(.is-solo) > .hero-visual .hero-photo {
+    border-start-end-radius: 0; border-end-end-radius: 0; border-inline-end: 0;
+  }
+
+  /* solutions: mirrored — photo first, copy second. */
+  :root[data-category='solutions'] .phero .v-hero:not(.is-solo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+  :root[data-category='solutions'] .phero .v-hero:not(.is-solo) > .hero-visual { order: -1; }
+
+  /* industries + company: stacked — copy on top, the photo full width below. */
+  :root:is([data-category='industries'], [data-category='company']) .phero .v-hero:not(.is-solo):has(> .hero-visual .hero-photo) {
+    grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 3.6vw, 44px);
+  }
+  :root[data-category='industries'] .phero .v-hero:has(> .hero-visual .hero-photo) .phero__copy {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 89px); align-items: end;
+  }
+  :root[data-category='industries'] .phero .v-hero:has(> .hero-visual .hero-photo) .phero__copy > * { grid-column: 2; }
+  :root[data-category='industries'] .phero .v-hero:has(> .hero-visual .hero-photo) .phero__copy > :is(.eyebrow, .title) { grid-column: 1; }
+  :root[data-category='industries'] .phero .v-hero:has(> .hero-visual .hero-photo) .phero__copy > .eyebrow { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+  :root[data-category='industries'] .phero .v-hero:has(> .hero-visual .hero-photo) .phero__copy > .title { grid-row: 2 / span 3; align-self: start; }
+  :root[data-category='industries'] .phero .v-hero:has(> .hero-visual .hero-photo) .phero__copy > .lead { grid-row: 2; margin-top: 0; }
+
+  :root[data-category='company'] .phero .v-hero .phero__copy { text-align: center; }
+  :root[data-category='company'] .phero .v-hero .phero__copy > :is(.title, .lead, .rule) { margin-inline: auto; }
+  :root[data-category='company'] .phero .v-hero .phero__copy :is(.phero__chips, .stats, .btns) { justify-content: center; }
+  :root[data-category='company'] .phero .v-hero .phero__copy .title { max-width: 18ch; font-size: clamp(40px, 5.6vw, 76px); }
+
+  /* model: a drafting margin line on the copy, offset outline on the visual. */
+  :root[data-category='model'] .phero .phero__copy { border-inline-start: 1px solid var(--line-strong); padding-inline-start: clamp(21px, 2.5vw, 34px); }
+  :root[data-category='model'] .phero .hero-visual:has(.hero-photo)::before {
+    content: ''; position: absolute; inset: 13px -13px -13px 13px; border: 1px dashed color-mix(in srgb, var(--cat-hair) 45%, transparent); pointer-events: none; z-index: -1;
+  }
+  [dir='rtl']:root[data-category='model'] .phero .hero-visual:has(.hero-photo)::before { inset: 13px 13px -13px -13px; }
+
+  /* resources: bigger, magazine-cover title. */
+  :root[data-category='resources'] .phero .title { font-size: clamp(44px, 6vw, 84px); max-width: 14ch; }
+
+  /* pricing: compact hero, the figures lead. */
+  :root[data-category='pricing'] .phero .stats b { font-size: 34px; font-family: 'Inter Tight', var(--font-body); font-weight: 500; letter-spacing: -.03em; }
+}
+
+/* ==========================================================================
+   Body patterns per category
+   ========================================================================== */
+@media (min-width: 900px) {
+  /* capabilities: 6 cards → staggered bento, three rows of a wide + a narrow card:
+     [1 1 2] [3 4 4] [5 5 6]. */
+  :root[data-category='capabilities'] .sec .v-cards:not(.cols-4):not(.cols-2):has(> :nth-child(6):last-child) > :is(:nth-child(1), :nth-child(4), :nth-child(5)) { grid-column: span 2; }
+  :root[data-category='capabilities'] .sec .v-cards:not(.cols-4):not(.cols-2):has(> :nth-child(6):last-child) > :is(:nth-child(1), :nth-child(4), :nth-child(5)) h3 { font-size: 27px; }
+
+  /* solutions: ledger rows — wider heading column, big serif numerals. */
+  :root[data-category='solutions'] .sec .v-rows .row { grid-template-columns: 4.2em minmax(0, 1fr) minmax(0, 1.3fr); padding-block: 21px; }
+  :root[data-category='solutions'] .sec .v-rows .row .n { font-family: var(--font-display); font-size: 26px; font-weight: 300; line-height: 1; }
+
+  /* pricing: joined cards — one ruled table of cells, no gaps. */
+  :root[data-category='pricing'] .sec .v-cards { gap: 0; }
+  :root[data-category='pricing'] .sec .v-cards > .card,
+  :root[data-category='pricing'] .sec .v-cards > li > .card { border-radius: 0; margin: 0 -1px -1px 0; block-size: calc(100% + 1px); }
+  :root[data-category='pricing'] .sec .v-steps { gap: 0; }
+  :root[data-category='pricing'] .sec .v-steps > .step { border-radius: 0; margin-inline-end: -1px; }
+
+  /* resources: 3-up card grids become 2-up (wider, editorial reading). */
+  :root[data-category='resources'] .sec .v-cards:not(.cols-4):not(.cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* company: rows centred under the statement head, narrower measure. */
+  :root[data-category='company'] .sec .frame > .body.v-rows { max-width: 1000px; margin-inline: auto; }
+  :root[data-category='company'] .sec .frame > .body.v-cards:not(.cols-4) { max-width: 1240px; margin-inline: auto; }
+}
