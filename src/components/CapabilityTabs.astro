@@ -118,8 +118,12 @@ const t = useT(locale);
       ind.style.setProperty('--h', tab.offsetHeight + 'px');
       if (!ind.classList.contains('is-on')) requestAnimationFrame(() => ind.classList.add('is-on'));
     };
-    new MutationObserver(place).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
-    new ResizeObserver(place).observe(list);
+    // Perf (2026-12-08): read positions on the next frame (coalesced) instead of synchronously
+    // inside the carousel's animation frame, which forced an ~90 ms whole-page layout per swap.
+    let placeRaf = 0;
+    const schedulePlace = () => { if (!placeRaf) placeRaf = requestAnimationFrame(() => { placeRaf = 0; place(); }); };
+    new MutationObserver(schedulePlace).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    new ResizeObserver(schedulePlace).observe(list);
     place();
   });
 </script>

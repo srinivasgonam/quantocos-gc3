@@ -1,0 +1,126 @@
+/* ==========================================================================
+   FLOWSTATE HERO EFFECT (2026-12-07) — home page hero only.
+   WebGL ink fluid + radial scrim, glass badge / bar, white pill, Onest type and the
+   load stagger (nav 150 · badge 320 · heading 480 · sub 1150 · bar 1450 · foot 1650 ms).
+   The spec's adaptive rem grid is reproduced with a local unit (--u) so the rest of
+   the site's rem sizes are untouched.
+   Revert: sh _backups/REVERT-FLOWSTATE.sh
+   ========================================================================== */
+
+.fs-hero {
+  --hero-base: #04050c; --heading: #eef0f6; --body-muted: #b9becf; --on-media: #ffffff;
+  --action-inverse: #ffffff; --action-inverse-fg: #2f2f33;
+  --glass-fill: rgba(255, 255, 255, .08); --glass-border: rgba(255, 255, 255, .16);
+  --scrim: rgba(4, 5, 12, .46); --scrim-strong: rgba(4, 5, 12, .68); --scrim-soft: rgba(4, 5, 12, .12);
+  --duration-fast: 150ms; --ease-entrance: cubic-bezier(0.2, 0, 0, 1);
+  --u: 16px;
+}
+@media (max-width: 1920px) { .fs-hero, body[data-page='home'] .site-header { --u: 0.833333vw; } }
+@media (max-width: 1440px) { .fs-hero, body[data-page='home'] .site-header { --u: 1.111111vw; } }
+@media (max-width: 1024px) { .fs-hero, body[data-page='home'] .site-header { --u: 1.5625vw; } }
+@media (max-width: 640px)  { .fs-hero, body[data-page='home'] .site-header { --u: 4.444444vw; } }
+
+/* ---- Section shell (overrides the Ascend .a-hero box) ------------------ */
+.a-hero.fs-hero {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; min-height: 100lvh; width: 100%; overflow: hidden; overflow: clip;
+  margin-top: calc(-1 * var(--header-h, 72px)); padding: 0 calc(1.25 * var(--u));
+  /* see-through: the fixed Ascend globe peeks up from the bottom, dimmed by this veil + the scrim */
+  background: linear-gradient(180deg, rgba(4, 5, 12, .62) 0%, rgba(4, 5, 12, .42) 55%, rgba(4, 5, 12, .18) 100%); text-align: center;
+  font-family: 'Onest', sans-serif; font-weight: 400; color: var(--heading);
+}
+@media (min-width: 640px) { .a-hero.fs-hero { padding: 0 calc(2.5 * var(--u)); } }
+
+.fs-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+.fs-scrim {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(115% 95% at 50% 46%, var(--scrim-strong) 0%, var(--scrim-strong) 24%, var(--scrim) 52%, var(--scrim-soft) 100%);
+}
+
+/* ---- Centre column ----------------------------------------------------- */
+.fs-col { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: calc(22 * var(--u)); }
+@media (min-width: 640px) { .fs-col { max-width: calc(40 * var(--u)); } }
+@media (min-width: 1024px) { .fs-col { max-width: calc(52 * var(--u)); } }
+
+.fs-badge {
+  display: inline-flex; align-items: center; margin: 0; border-radius: 9999px;
+  border: 1px solid var(--glass-border); background: var(--glass-fill);
+  padding: calc(.4 * var(--u)) calc(.875 * var(--u)); font-size: calc(.72 * var(--u)); font-weight: 500;
+  color: var(--body-muted); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+@media (min-width: 640px) { .fs-badge { font-size: calc(.8 * var(--u)); } }
+
+.a-hero.fs-hero .fs-h1 {
+  margin: calc(1.25 * var(--u)) 0 0; max-width: calc(20 * var(--u));
+  font-family: 'Onest', sans-serif !important; font-size: calc(2 * var(--u)) !important; font-weight: 500 !important;
+  line-height: 1.1 !important; letter-spacing: -.02em !important; color: var(--heading); text-align: center; text-shadow: none;
+}
+@media (min-width: 640px) { .a-hero.fs-hero .fs-h1 { margin-top: calc(1.75 * var(--u)); max-width: calc(34 * var(--u)); font-size: calc(3.5 * var(--u)) !important; } }
+@media (min-width: 1024px) { .a-hero.fs-hero .fs-h1 { max-width: calc(46 * var(--u)); font-size: calc(5 * var(--u)) !important; } }
+
+.fs-sub {
+  margin: calc(1 * var(--u)) 0 0; max-width: calc(20 * var(--u));
+  font-size: calc(1 * var(--u)); line-height: 1.5; color: var(--body-muted);
+}
+@media (min-width: 640px) { .fs-sub { margin-top: calc(1.25 * var(--u)); max-width: calc(34 * var(--u)); font-size: calc(1.1 * var(--u)); } }
+@media (min-width: 1024px) { .fs-sub { max-width: none; font-size: calc(1.2 * var(--u)); } }
+
+/* ---- Glass bar (the waitlist bar, carrying the two hero CTAs) ---------- */
+.fs-formwrap { margin-top: calc(1.75 * var(--u)); display: flex; justify-content: center; width: 100%; }
+@media (min-width: 640px) { .fs-formwrap { margin-top: calc(2.5 * var(--u)); } }
+.fs-bar {
+  display: flex; align-items: center; width: calc(37 * var(--u)); max-width: 100%; height: calc(3.5 * var(--u));
+  border-radius: 9999px; border: 1px solid var(--glass-border); background: var(--glass-fill);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+  padding-left: calc(1.25 * var(--u)); padding-right: calc(.35 * var(--u));
+}
+@media (min-width: 640px) { .fs-bar { height: calc(4 * var(--u)); padding-left: calc(1.5 * var(--u)); padding-right: calc(.4 * var(--u)); } }
+.fs-bar-link {
+  flex: 1; min-width: 0; text-align: left; color: var(--body-muted); font-size: calc(.95 * var(--u));
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color var(--duration-fast) var(--ease-entrance);
+}
+.fs-bar-link:hover { color: var(--heading); }
+@media (min-width: 640px) { .fs-bar-link { font-size: calc(1.15 * var(--u)); } }
+
+/* Shared white pill */
+.fs-pill {
+  display: inline-flex; align-items: center; justify-content: center; height: calc(2.5 * var(--u));
+  border-radius: 9999px; border: 0; background: var(--action-inverse, #fff); padding: 0 calc(1.125 * var(--u));
+  font-family: 'Onest', sans-serif; font-size: calc(.85 * var(--u)); font-weight: 500; color: var(--action-inverse-fg, #2f2f33);
+  text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+  transition: background var(--duration-fast, 150ms) var(--ease-entrance, cubic-bezier(.2, 0, 0, 1));
+}
+@media (min-width: 640px) {
+  .fs-pill { height: calc(2.75 * var(--u)); padding: 0 calc(1.375 * var(--u)); font-size: calc(.95 * var(--u)); }
+}
+.fs-pill:hover:hover { background: rgba(255, 255, 255, .85); }
+.fs-pill:focus-visible, .fs-bar-link:focus-visible:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+
+/* ---- Footer line --------------------------------------------------------- */
+.fs-foot {
+  position: absolute; inset-inline: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; margin: 0;
+  padding: calc(1.25 * var(--u)); font-size: calc(.72 * var(--u)); color: var(--body-muted);
+}
+@media (min-width: 640px) { .fs-foot { padding: calc(1.5 * var(--u)) calc(2.5 * var(--u)); font-size: calc(.8 * var(--u)); } }
+
+/* ---- Header: Flowstate nav look while over the hero ---------------------- */
+body[data-page='home'] .site-header { font-family: 'Onest', sans-serif; animation: fs-nav-in 400ms cubic-bezier(.2, 0, 0, 1) 0ms backwards; /* 2026-12-08: was 700ms after 150ms */ }
+body[data-page='home'] .site-header:not(.a-scrolled):not(.is-mega-open) .mega__list {
+  border-radius: 9999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08); padding-inline: calc(1.25 * var(--u));
+}
+body[data-page='home'] .site-header .mega__trigger { color: #b9becf; transition: color 150ms cubic-bezier(.2, 0, 0, 1); }
+body[data-page='home'] .site-header .mega__trigger:hover, body[data-page='home'] .site-header .mega__trigger[aria-expanded='true'] { color: #eef0f6; }
+@keyframes fs-nav-in { from { opacity: 0; transform: translateY(-0.75rem); } }
+
+/* ---- Load stagger ---------------------------------------------------------- */
+.fs-rv { opacity: 0; transform: translateY(calc(1.25 * var(--u))); transition: opacity 500ms cubic-bezier(.2, 0, 0, 1), transform 500ms cubic-bezier(.2, 0, 0, 1); transition-delay: var(--d, 0ms); }
+.fs-w { display: inline-block; opacity: 0; transition-property: opacity, transform; transition-timing-function: cubic-bezier(.33, 1, .68, 1); transition-delay: var(--d, 0ms); }
+.fs-w--h { transform: translateY(26px); transition-duration: 520ms; }
+.fs-w--s { transform: translateY(14px); transition-duration: 420ms; }
+.fs-go .fs-rv, .fs-go .fs-w { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-rv, .fs-w { opacity: 1 !important; transform: none !important; transition: none !important; }
+  body[data-page='home'] .site-header { animation: none; }
+}

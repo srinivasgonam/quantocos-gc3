@@ -42,7 +42,7 @@
 /* Arabic keeps its companion typeface (tokens.css :root[lang^='ar'] wins on specificity). */
 
 body { background: var(--bg); color: var(--ink); overflow-x: clip; }
-.display, h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; line-height: 1.08; text-wrap: balance; }
+.display, h1:not(:where(astro-island *)), h1:where(astro-slot *), h2:not(:where(astro-island *)), h2:where(astro-slot *), h3:not(:where(astro-island *)), h3:where(astro-slot *), h4:not(:where(astro-island *)), h4:where(astro-slot *) { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; line-height: 1.08; text-wrap: balance; }
 html { scroll-padding-top: 72px; }
 
 /* ---- Section anatomy ---------------------------------------------------- */

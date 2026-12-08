@@ -5,6 +5,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/newsreader';
 import '@fontsource/ibm-plex-sans-arabic/400.css';
 import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '../styles/global.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/categories.css';
@@ -66,6 +67,16 @@ const allSchema = [...baseSchema, ...schema];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {pageId === 'home' && (
+      /* Ascend home planet: three r0.143 for AscendPlanet.astro only (revert: sh _backups/REVERT-ASCEND.sh) */
+      <script type="importmap" is:inline set:html={JSON.stringify({ imports: {
+        three: 'https://unpkg.com/three@0.143.0/build/three.module.js',
+        'three/examples/jsm/': 'https://unpkg.com/three@0.143.0/examples/jsm/',
+      } })} />
+    )}
+    {pageId === 'home' && <link rel="preconnect" href="https://unpkg.com" crossorigin />}
+    {/* Flowstate hero type (revert: sh _backups/REVERT-FLOWSTATE.sh) */}
+    {pageId === 'home' && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter+Tight:wght@400;500;600;700&display=swap" />

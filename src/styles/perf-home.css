@@ -1,0 +1,24 @@
+/* ==========================================================================
+   HOME PERFORMANCE PASS (2026-12-08) — smooth scrolling over the live WebGL globe.
+   backdrop-filter over an animating canvas has to be re-blurred EVERY frame for
+   every panel on screen, which was the main source of scroll lag. Large content
+   panels drop the blur and get a slightly denser glass so they read the same.
+   The hero badge / glass bar and the scrolled header keep their blur (small areas).
+   No animation, class, keyframe or hook is changed.
+   Revert: sh _backups/REVERT-PERF.sh
+   ========================================================================== */
+:root:has(> body[data-page='home']) {
+  --a-glass: rgba(12, 18, 38, .74);
+  --a-glass-2: rgba(16, 24, 48, .82);
+}
+
+body[data-page='home'] main :is(
+  .needs a, .ecard, .bento-card, .magic-bento__card, .pod-card, .podcard, .commit, .step, .vs, .glass,
+  .a-card, .a-stat, .a-stats, .a-dashboard, .plans, .a-cta-card, .a-btn-outline
+) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep the fixed globe and the hero ink on their own compositor layers. */
+.planet-canvas, .fs-canvas { transform: translateZ(0); }

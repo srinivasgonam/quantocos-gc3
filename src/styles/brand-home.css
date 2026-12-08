@@ -1,0 +1,60 @@
+/* ==========================================================================
+   QUANTOCOS BRAND ON THE HOME PAGE (2026-12-07)
+   Puts the site's own identity back over the Ascend/Lumora skin:
+     fonts   — Newsreader (display) + Inter Tight (body), as in sections.css
+     colour  — gold #e2b450, warm ink #e9e6df, on-gold #05060a
+     buttons — metallic gold gradient #f6d98a → #d9a441 45% → #8f6522
+     spectrum stays a 1px edge only (DESIGN-SYSTEM §1.2)
+   Layout, the Flowstate ink hero and the globe are untouched: only fonts and
+   colours change. Loaded last on the home page.
+   Revert: sh _backups/REVERT-BRAND.sh (buttons: sh _backups/REVERT-LIVEBTN.sh)
+   ========================================================================== */
+
+:root:has(> body[data-page='home']) {
+  /* type */
+  --a-font: 'Inter Tight', system-ui, sans-serif;
+  --q-display: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  --font-display: var(--q-display);
+  --font-body: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'Inter Tight', system-ui, sans-serif;
+
+  /* colour: Ascend tokens → brand gold */
+  --a-ink: #e9e6df; --a-muted: #a9a8ae;
+  --a-accent: #e2b450; --a-accent-2: #8f6522; --a-accent-ink: #05060a;
+  --q-gold-g: linear-gradient(90deg, #f6d98a, #d9a441 45%, #8f6522);
+  --q-gold-v: linear-gradient(180deg, #f6d98a, #d9a441 55%, #8f6522);
+
+  /* site tokens → brand (same values as sections.css :root) */
+  --ink: #e9e6df; --soma: #e9e6df; --soma-rgb: 233 230 223;
+  --gold: #e2b450; --gold-light: #f6d98a; --gold-deep: #8f6522; --gold-rgb: 226 180 80;
+  --gold-g: var(--q-gold-g); --gold-metal: var(--q-gold-g);
+  --t-accent: #e2b450; --t-accent-rgb: 226 180 80; --t-accent-light: #f6d98a; --t-accent-deep: #8f6522;
+  --on-gold: #05060a;
+}
+body[data-page='home'] { color: #e9e6df; font-family: var(--font-body); }
+
+/* ---- Fonts: Newsreader on every display heading ------------------------ */
+body[data-page='home'] :is(.sec .title, .a-h2, .a-hero-title, .fs-hero .fs-h1, .a-cta-card .final__title, .a-stat-value) {
+  font-family: var(--q-display) !important; font-weight: 400 !important; letter-spacing: -.015em !important;
+}
+body[data-page='home'] :is(.a-card h3, .sec .needs.v-cards strong) { font-family: var(--q-display) !important; font-weight: 500 !important; letter-spacing: -.005em; }
+body[data-page='home'] :is(.fs-hero, .fs-badge, .fs-sub, .fs-bar-link, .fs-foot, .fs-pill, .site-header, .site-header .mega__trigger, .site-header .header-cta, .sec .eyebrow, .a-eyebrow) {
+  font-family: var(--font-body);
+}
+
+/* ---- Buttons: the live site's own classes (.btn .btn--gold .btn-glow .btn--ghost) are used
+   in the markup, so their styles and the edge-glow effect come straight from base.css.
+   Only fit the hero CTA into the glass bar. ------------------------------- */
+body[data-page='home'] .fs-bar .fs-cta { flex: none; margin-left: 8px; }
+body[data-page='home'] .fs-bar-link:focus-visible { outline: 2px solid #e2b450; outline-offset: 3px; box-shadow: none; }
+body[data-page='home'] .btn .a-ic { width: 1.05em; height: 1.05em; }
+
+/* ---- Gradients + accents that were hard-coded mint ---------------------- */
+body[data-page='home'] .a-stat-value { background: linear-gradient(180deg, #fff3d6, #e2b450 70%, #b8862e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+body[data-page='home'] .a-dash-bar { background: linear-gradient(180deg, #f6d98a, #d9a441 55%, rgb(143 101 34 / .3)); }
+body[data-page='home'] .a-dash-fill { background: var(--q-gold-g); }
+body[data-page='home'] .a-card::before { background: radial-gradient(120% 120% at 0% 0%, rgb(226 180 80 / .1), transparent 45%); }
+body[data-page='home'] .a-card-icon { background: rgb(226 180 80 / .1); border-color: rgb(226 180 80 / .22); }
+body[data-page='home'] .a-dashboard::after { background: linear-gradient(160deg, rgb(226 180 80 / .35), transparent 40%); }
+body[data-page='home'] .a-cta-card { background-image: radial-gradient(120% 140% at 50% 0%, rgb(226 180 80 / .1), transparent 55%); }
+body[data-page='home'] .a-hero-title em { background: var(--q-gold-v); -webkit-background-clip: text; background-clip: text; }

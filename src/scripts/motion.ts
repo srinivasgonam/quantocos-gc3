@@ -37,16 +37,24 @@ if (!reduce && 'IntersectionObserver' in window) {
   document.body.appendChild(bar);
   let ticking = false;
   const marks = Array.from(document.querySelectorAll<HTMLElement>('.sec .sec-mark, .sec .hero-mark'));
+  // Perf: page height cached (re-measured on resize / content changes), not read per frame.
+  let scrollMax = root.scrollHeight - window.innerHeight;
+  const remeasure = () => { scrollMax = root.scrollHeight - window.innerHeight; };
+  if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
+  window.addEventListener('resize', remeasure, { passive: true });
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
-      const max = root.scrollHeight - window.innerHeight;
+      // Perf (2026-12-08): all layout reads first, then all writes — the old read/write
+      // interleave forced a fresh layout per mark on every scroll frame. Same motion.
+      const max = scrollMax;
+      const vh = window.innerHeight;
+      const rects = marks.map((m) => m.getBoundingClientRect());
       bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
       /* 9. Parallax on decorative marks (aria-hidden artwork only). */
-      const vh = window.innerHeight;
-      marks.forEach((m) => {
-        const r = m.getBoundingClientRect();
+      marks.forEach((m, i) => {
+        const r = rects[i];
         if (r.bottom < -200 || r.top > vh + 200) return;
         const p = (r.top + r.height / 2 - vh / 2) / vh; // -1 … 1 around centre
         m.style.translate = `0 ${(p * -34).toFixed(1)}px`;
@@ -61,7 +69,7 @@ if (!reduce && 'IntersectionObserver' in window) {
   /* 2. Word-by-word titles ------------------------------------------------ */
   // Skips the home hero title, which has its own staged entrance.
   const titles = Array.from(document.querySelectorAll<HTMLElement>('.sec .title, .sec .v-hero h1'))
-    .filter((h) => !h.closest('.hero--earth') && !h.querySelector('[data-hv-reveal]'));
+    .filter((h) => !h.closest('.hero--earth') && !h.querySelector('[data-hv-reveal]') && (!h.closest('astro-island') || !!h.closest('astro-slot'))); // React islands (21st.dev) animate their own titles
   titles.forEach((h) => {
     let i = 0;
     const walk = (node: Node) => {

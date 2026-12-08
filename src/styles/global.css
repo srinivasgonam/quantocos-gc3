@@ -1,0 +1,71 @@
+/* Tailwind v4 + shadcn/ui tokens, mapped onto the existing Quantocos tokens (tokens.css).
+   No new colours: every shadcn variable points at --void / --soma / --gold.
+   Tailwind sits in cascade layers, so the site's own (unlayered) CSS still wins. */
+/* Utilities are generated only from the React components, so existing .astro class names
+   (container, hidden, grid...) never pick up Tailwind rules. Preflight still applies. */
+@import "tailwindcss" source(none);
+@source "../components/ui";
+@source "../components/react";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.8125rem;
+  --background: var(--void);
+  --foreground: var(--soma);
+  --card: var(--void-2);
+  --card-foreground: var(--soma);
+  --popover: var(--void-2);
+  --popover-foreground: var(--soma);
+  --primary: var(--gold);
+  --primary-foreground: var(--on-gold);
+  --secondary: var(--void-3);
+  --secondary-foreground: var(--soma);
+  --muted: var(--void-1);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--void-3);
+  --accent-foreground: var(--gold-light);
+  --destructive: var(--spec-1);
+  --destructive-foreground: var(--soma);
+  --border: var(--line);
+  --input: var(--line-ui);
+  --ring: var(--gold-light);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* brand names, for component restyling */
+  --color-void: var(--void);
+  --color-void-1: var(--void-1);
+  --color-void-2: var(--void-2);
+  --color-void-3: var(--void-3);
+  --color-soma: var(--soma);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-deep: var(--gold-deep);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}

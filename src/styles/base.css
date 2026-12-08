@@ -4,7 +4,7 @@
    ========================================================================== */
 
 *, *::before, *::after { box-sizing: border-box; }
-* { margin: 0; }
+*:not(:where(astro-island *)), *:where(astro-slot *) { margin: 0; } /* 21st.dev: islands get margins from Tailwind preflight + utilities */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -29,7 +29,7 @@ body {
 img, svg, video { display: block; max-width: 100%; }
 svg { overflow: visible; }
 input, button, textarea, select { font: inherit; color: inherit; }
-button { cursor: pointer; background: none; border: 0; padding: 0; }
+/* 21st.dev: element rules skip React islands (astro-island) so Tailwind utilities apply there; specificity unchanged */ button:not(:where(astro-island *)), button:where(astro-slot *) { cursor: pointer; background: none; border: 0; padding: 0; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 p, li { text-wrap: pretty; }
 h1, h2, h3, h4 { text-wrap: balance; }
@@ -54,7 +54,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
 }
 
 /* ---- Typography -------------------------------------------------------- */
-.display, h1, h2, h3, h4 {
+.display, h1:not(:where(astro-island *)), h1:where(astro-slot *), h2:not(:where(astro-island *)), h2:where(astro-slot *), h3:not(:where(astro-island *)), h3:where(astro-slot *), h4:not(:where(astro-island *)), h4:where(astro-slot *) {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: var(--tracking-display);
@@ -62,10 +62,10 @@ h1, h2, h3, h4 { text-wrap: balance; }
   color: var(--soma);
 }
 .display { font-size: var(--fs-display); font-weight: 700; letter-spacing: -0.024em; line-height: 1.1; }
-h1 { font-size: var(--fs-3xl); font-weight: 700; letter-spacing: -0.024em; line-height: 1.1; }
-h2 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; }
-h3 { font-size: var(--fs-md); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
-h4 { font-size: var(--fs-base); line-height: var(--lh-snug); }
+h1:not(:where(astro-island *)), h1:where(astro-slot *) { font-size: var(--fs-3xl); font-weight: 700; letter-spacing: -0.024em; line-height: 1.1; }
+h2:not(:where(astro-island *)), h2:where(astro-slot *) { font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; }
+h3:not(:where(astro-island *)), h3:where(astro-slot *) { font-size: var(--fs-md); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+h4:not(:where(astro-island *)), h4:where(astro-slot *) { font-size: var(--fs-base); line-height: var(--lh-snug); }
 .lead { font-size: var(--fs-md); line-height: 1.5; color: var(--text-muted); max-width: 40em; }
 .muted { color: var(--text-muted); }
 .subtle { color: var(--text-subtle); }

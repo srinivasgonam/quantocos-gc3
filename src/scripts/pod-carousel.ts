@@ -10,7 +10,7 @@
 interface PCItem { index: number; name: string; full: string; summary: string; price: string; credits: string; href: string; track: string; photo?: { src: string; srcset: string; alt: string } | null }
 
 const PRESET = { tilt: -5, perspective: 2500, spread: 1, curve: 1, inward: false } as const;
-const TILES = 6;
+const TILES = 4; // perf 2026-12-08: was 6 (user chose 4 slices per card)
 const OVERLAP = 2.5;
 const DRAG_THRESHOLD = 5;
 const SPRING = 118;
@@ -188,9 +188,10 @@ function init(root: HTMLElement) {
   const openName = root.querySelector<HTMLElement>('[data-pc-open-name]');
   const restart = (el: Element | null, cls: string) => {
     if (!el || reduced) return;
+    // Perf (2026-12-08): replay the one-shot animation on the next frame instead of forcing a
+    // synchronous whole-page reflow (offsetWidth), which cost ~170 ms per swap on the home page.
     el.classList.remove(cls);
-    void (el as HTMLElement).offsetWidth;  // reflow so the one-shot animation replays
-    el.classList.add(cls);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add(cls)));
   };
   const live = root.querySelector<HTMLElement>('[data-pc-live]');
 
@@ -477,8 +478,11 @@ function init(root: HTMLElement) {
 
   const ro = new ResizeObserver(() => { measure(); wake(); });
   ro.observe(root);
+  let seen = false;
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    // The ring may be pre-built off-screen; play the rise intro the first time it's actually seen.
+    if (visible && !seen) { seen = true; if (!reduced) { state.introDone = false; state.introStart = 0; } }
     if (visible) wake(); else { cancelAnimationFrame(raf); raf = 0; state.last = 0; }
   }, { threshold: 0.1 });
   io.observe(root);
@@ -498,14 +502,27 @@ function init(root: HTMLElement) {
 
 // Build each carousel only as it nears the viewport, so its ~70 card slices don't slow the
 // page load. The static fallback list shows until then (and without JS).
+// Perf (2026-12-08): building the ring (~2,000 nodes) cost ~1 s of main thread, and doing it on
+// approach meant it landed mid-scroll. Now it is pre-built while the page is idle AND the user
+// isn't scrolling (shortly after load); approaching it still builds it as a fallback.
 document.querySelectorAll<HTMLElement>('[data-pod-carousel]').forEach((root) => {
   if (!('IntersectionObserver' in window)) { init(root); return; }
-  const io = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    init(root);
-  }, { rootMargin: '800px 0px' });
+  let built = false;
+  const build = () => { if (built) return; built = true; io.disconnect(); init(root); };
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) build(); }, { rootMargin: '1200px 0px' });
   io.observe(root);
+
+  let lastScroll = 0;
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  const idle = (cb: () => void) =>
+    'requestIdleCallback' in window ? (window as any).requestIdleCallback(cb, { timeout: 2000 }) : setTimeout(cb, 200);
+  const tryPrebuild = () => {
+    if (built) return;
+    if (performance.now() - lastScroll < 500) { setTimeout(tryPrebuild, 300); return; }
+    idle(build);
+  };
+  const afterLoad = () => setTimeout(tryPrebuild, 1400); // after the hero's load animation
+  if (document.readyState === 'complete') afterLoad(); else addEventListener('load', afterLoad, { once: true });
 });
 
 export {};

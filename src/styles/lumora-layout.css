@@ -1,0 +1,132 @@
+/* ==========================================================================
+   LUMORA LAYOUT SYSTEM (2026-12-07) — home page only, layout grammar only.
+   Taken from the getlayers.ai "Lumora" template (free, commercial licence):
+   one shell width, one section-head pattern (dot-pill eyebrow → H2 → muted lead,
+   always left-aligned), 2rem-radius ink panels, numbered hover-fill rows,
+   a black stats panel and a rounded footer with a watermark. Onest everywhere.
+   Kept from the site: dark palette, mint accent, the Ascend globe, the Flowstate
+   ink hero, every section, photo and animation hook (CSS only, no markup removed).
+   Revert: sh _backups/REVERT-LUMORA.sh
+   ========================================================================== */
+
+:root:has(> body[data-page='home']) {
+  --a-font: 'Onest', 'Inter', system-ui, sans-serif;
+  --l-shell: 1280px;
+  --l-pad-x: clamp(20px, 3vw, 32px);
+  --l-pad-y: clamp(80px, 9vw, 112px);
+  --l-radius-card: 32px;   /* Lumora 2rem */
+  --l-radius-sm: 20px;     /* Lumora 1.25rem */
+  --l-ink: rgba(10, 10, 12, .62);
+  --l-line: rgba(255, 255, 255, .1);
+  --a-radius: var(--l-radius-sm);
+  --a-radius-lg: var(--l-radius-card);
+}
+
+/* ---- 1. One shell + one vertical rhythm ------------------------------- */
+body[data-page='home'] .sec .frame {
+  max-width: calc(var(--l-shell) + 2 * var(--l-pad-x));
+  padding: var(--l-pad-y) var(--l-pad-x) 0;
+}
+
+/* ---- 2. One section head: dot-pill eyebrow → H2 → muted lead ------------- */
+body[data-page='home'] .sec .eyebrow,
+body[data-page='home'] .a-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+  margin: 0 0 20px; padding: 6px 14px; border: 1px solid var(--l-line); border-radius: 9999px;
+  background: rgba(255, 255, 255, .03);
+  font-family: var(--a-font); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--a-ink);
+}
+body[data-page='home'] .sec .eyebrow::before,
+body[data-page='home'] .a-eyebrow::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--a-accent); flex: none;
+}
+body[data-page='home'] .sec .title,
+body[data-page='home'] .a-h2 {
+  font-family: var(--a-font) !important; font-size: clamp(32px, 4vw, 52px) !important; font-weight: 600 !important;
+  line-height: 1.08 !important; letter-spacing: -.02em !important; max-width: 20ch; text-align: left; margin-inline: 0;
+}
+body[data-page='home'] .sec .lead,
+body[data-page='home'] .a-section-head p {
+  margin-top: 20px; max-width: 60ch; font-size: 18px; line-height: 1.6; color: var(--a-muted); text-align: left;
+}
+/* the previously centred custom heads (capabilities) line up with every other section */
+body[data-page='home'] .a-section-head { max-width: none; margin: 0 0 clamp(40px, 5vw, 64px); text-align: left; }
+body[data-page='home'] .a-section-head .a-h2 { margin-inline: 0; }
+body[data-page='home'] .sec .body { margin-top: clamp(40px, 5vw, 64px); }
+
+/* ---- 3. Ink panels: every card / showcase sits on the same 2rem surface ---- */
+body[data-page='home'] .a-card,
+body[data-page='home'] .sec :is(.ecard, .bento-card, .magic-bento__card, .pod-card, .podcard, .commit, .vs) {
+  border-radius: var(--l-radius-card);
+}
+body[data-page='home'] .a-card { padding: 32px; background: var(--l-ink); border-color: var(--l-line); }
+body[data-page='home'] .a-card:hover { transform: translateY(-8px) scale(1.012); }
+body[data-page='home'] .a-dashboard { border-radius: var(--l-radius-card); background: var(--l-ink); border-color: var(--l-line); }
+
+/* ---- 4. Find-your-pod as Lumora's numbered hover-fill rows ------------- */
+body[data-page='home'] .sec .needs.v-cards {
+  display: block; counter-reset: lneed; border-bottom: 1px solid var(--l-line);
+}
+body[data-page='home'] .sec .needs.v-cards > li { counter-increment: lneed; border-top: 1px solid var(--l-line); }
+body[data-page='home'] .sec .needs.v-cards > li > a {
+  display: grid; grid-template-columns: 3.5rem 40px 1fr auto; align-items: center; gap: 20px;
+  padding: 26px 24px; border: 0 !important; border-radius: var(--l-radius-sm);
+  background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  transition: background .35s cubic-bezier(.2, 0, 0, 1), padding .35s cubic-bezier(.2, 0, 0, 1);
+}
+body[data-page='home'] .sec .needs.v-cards > li > a::before {
+  content: counter(lneed, decimal-leading-zero); font-size: 14px; font-weight: 500; color: var(--a-muted-2); font-variant-numeric: tabular-nums;
+}
+body[data-page='home'] .sec .needs.v-cards > li > a:hover,
+body[data-page='home'] .sec .needs.v-cards > li > a:focus-visible {
+  background: rgba(255, 255, 255, .06) !important; padding-left: 32px; padding-right: 20px;
+}
+body[data-page='home'] .sec .needs.v-cards strong { display: block; font-size: clamp(18px, 1.8vw, 22px); font-weight: 500; letter-spacing: -.01em; }
+body[data-page='home'] .sec .needs.v-cards .subtle { display: block; margin-top: 4px; color: var(--a-muted); }
+body[data-page='home'] .sec .needs.v-cards .needs__pod {
+  padding: 6px 14px; border: 1px solid var(--l-line); border-radius: 9999px; font-size: 13px; color: var(--a-ink); white-space: nowrap;
+}
+
+/* ---- 5. Stats as Lumora's black "by the numbers" panel ----------------- */
+body[data-page='home'] .a-stats {
+  margin-top: clamp(48px, 6vw, 80px); padding: clamp(40px, 5vw, 64px) clamp(24px, 4vw, 64px);
+  border-radius: var(--l-radius-card); background: rgba(6, 6, 8, .82); border: 1px solid var(--l-line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  column-gap: 32px; row-gap: 48px;
+}
+body[data-page='home'] .a-stat { background: none; border: 0; padding: 0; text-align: left; }
+body[data-page='home'] .a-stat-value { font-family: var(--a-font); font-size: clamp(40px, 5vw, 72px); font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+body[data-page='home'] .a-stat-label { margin-top: 12px; font-size: 14px; color: var(--a-muted); }
+
+/* ---- 6. Final CTA as Lumora's footer CTA row: heading left, actions right -- */
+body[data-page='home'] .a-cta-card {
+  max-width: none; margin: 0; text-align: left; border-radius: var(--l-radius-card); background: var(--l-ink); border-color: var(--l-line);
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 80px); align-items: end;
+}
+body[data-page='home'] .a-cta-card > * { grid-column: 1; }
+body[data-page='home'] .a-cta-card > .a-hero-actions { grid-column: 2; grid-row: 1 / span 3; align-self: end; justify-content: flex-end; }
+body[data-page='home'] .a-cta-card > p { margin: 20px 0 0; }
+@media (max-width: 900px) {
+  body[data-page='home'] .a-cta-card { grid-template-columns: 1fr; }
+  body[data-page='home'] .a-cta-card > .a-hero-actions { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 32px; }
+}
+body[data-page='home'] .a-cta-card :is(.a-h2, h2, p) { margin-inline: 0; text-align: left; }
+/* scrolled header: solid enough that content passing underneath doesn't read through */
+body[data-page='home'] .site-header.a-scrolled { background: rgba(4, 6, 15, .92); }
+
+/* ---- 7. Footer: rounded top + giant watermark -------------------------- */
+body[data-page='home'] .footer { position: relative; overflow: hidden; border-radius: var(--l-radius-card) var(--l-radius-card) 0 0; background: #060608; }
+body[data-page='home'] .footer::after {
+  content: 'QUANTOCOS'; position: absolute; inset-inline: 0; bottom: -.12em; z-index: 0; text-align: center;
+  font-family: var(--a-font); font-size: clamp(64px, 15vw, 208px); font-weight: 700; line-height: 1; letter-spacing: -.02em;
+  color: rgba(255, 255, 255, .04); pointer-events: none; user-select: none;
+}
+body[data-page='home'] .footer > * { position: relative; z-index: 1; }
+
+@media (max-width: 720px) {
+  body[data-page='home'] .sec .needs.v-cards > li > a { grid-template-columns: 2.5rem 1fr; padding: 22px 12px; }
+  body[data-page='home'] .sec .needs.v-cards > li > a > svg,
+  body[data-page='home'] .sec .needs.v-cards > li > a > :first-child:not(span) { display: none; }
+  body[data-page='home'] .sec .needs.v-cards .needs__pod { grid-column: 2; justify-self: start; }
+}

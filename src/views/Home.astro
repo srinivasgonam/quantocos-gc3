@@ -30,12 +30,43 @@ import type { ContentPack } from '../content';
 import EarthHero from '../components/EarthHero.astro';
 import Photo from '../components/Photo.astro';
 import { PHOTOS } from '../data/photos';
+import PodOrbit from '../components/react/PodOrbit';
+import { CtaPathsLayer, CtaPathsTitle } from '../components/react/CtaPaths';
+import AscendPlanet from '../components/AscendPlanet.astro';
+import FluidHero from '../components/FluidHero.astro';
+import { GATES } from '../data/commercial';
+import { COMPANY } from '../data/site';
+import '../styles/ascend.css';
+import '../styles/flowstate.css';
+import '../styles/lumora-layout.css';
+import '../styles/brand-home.css';
+import '../styles/perf-home.css'; // 2026-12-08 animation performance pass; revert: sh _backups/REVERT-PERF.sh
+// 21st.dev section A: the old operating-model SVG diagram is unrendered, not deleted. Set true to restore it.
+const SHOW_MODEL_DIAGRAM = false;
+// Ascend (2026-12-06): the previous Earth hero + pod dashboard (with its sprinkles dissolve) is unrendered,
+// not deleted. The Ascend planet behind the page replaces EarthHero. Set true to restore the old hero.
+// Full revert: sh _backups/REVERT-ASCEND.sh
+const SHOW_OLD_HERO = false;
+// 2026-12-07 (user request): the two full-width banner photos are hidden on the home page, not deleted.
+// h5 = under the $3,000 stats panel (04 gates) · h7 = under "Built on commitments, not adjectives" (09 trust). Set true to restore.
+const SHOW_GATES_PHOTO = false;
+const SHOW_TRUST_PHOTO = false;
+const capIcon: Record<TrackId, string> = { creative: 'a-pen', digital: 'a-globe', strategy: 'a-analytics', interactive: 'a-cube', automation: 'a-workflow', remau: 'a-home' };
+const gateFill = [100, 90, 72, 48, 34];
+const barH = [62, 88, 47, 95, 71, 80, 58];
 interface Props { locale: string; pack: ContentPack }
 const { locale, pack } = Astro.props;
 const h = pack.home;
 const k = pack.takeaways.home;
 const t = useT(locale);
+const heroWords = h.hero.title[1].split(' ');
+const heroLast = heroWords.pop();
+const heroLead = heroWords.join(' ');
 const TOTAL = 10;
+// Flowstate hero: words split server-side for the word-by-word reveal
+const heroTitle = `${h.hero.title[0]} ${h.hero.title[1]}`;
+const heroTitleWords = heroTitle.split(' ');
+const heroIntroWords = h.hero.intro.split(' ');
 
 // Scene 4 pod model
 const PM = 377 / 2;
@@ -53,7 +84,44 @@ const explore = [
   { page: 'industries', mock: 'phone', label: 'carousel', tag: 'nav.industries', blurb: 'mega.industries.blurb' },
 ] as const;
 ---
-<!-- 00 · HERO: copy left, live pod dashboard right; Earth stays as a dim backdrop -->
+<!-- ASCEND: fixed WebGL planet behind the whole page + icon sprite -->
+<AscendPlanet />
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="a-workflow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v3a3 3 0 0 0 3 3h3"/></symbol>
+    <symbol id="a-analytics" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-4"/><path d="M13 16V8"/><path d="M18 16v-7"/></symbol>
+    <symbol id="a-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></symbol>
+    <symbol id="a-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="a-cube" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="a-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="a-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  </defs>
+</svg>
+
+<!-- 00 · HERO (Flowstate effect, 2026-12-07): WebGL ink fluid + scrim, centred glass column, word-by-word load stagger.
+     Previous Ascend hero markup: _backups/pre-flowstate-2026-12-07 · revert: sh _backups/REVERT-FLOWSTATE.sh -->
+<section class="a-hero fs-hero" aria-labelledby="hero-h">
+  <FluidHero />
+  <div class="fs-col">
+    <p class="fs-badge fs-rv" style="--d:0ms">{h.hero.eyebrow}</p>
+    <h1 id="hero-h" class="fs-h1" aria-label={heroTitle}>
+      {heroTitleWords.map((w, i) => <><span class="fs-w fs-w--h" aria-hidden="true" style={`--d:${100 + i * 40}ms`}>{w}</span>{' '}</>)}
+    </h1>
+    <p class="fs-sub" aria-label={h.hero.intro}>
+      {heroIntroWords.map((w, i) => <><span class="fs-w fs-w--s" aria-hidden="true" style={`--d:${380 + i * 8}ms`}>{w}</span>{' '}</>)}
+    </p>
+    <div class="fs-formwrap fs-rv" style="--d:520ms">
+      <div class="fs-bar">
+        <a class="fs-bar-link" href={href('pricing', locale)}>{t('cta.pricing')}</a>
+        <a class="btn btn--gold btn-glow fs-cta" href={href('book', locale)}>{t('cta.book')}</a>
+      </div>
+    </div>
+  </div>
+  <p class="fs-foot fs-rv" style="--d:600ms">{[...h.hero.chips, COMPANY.operatingGeography.join(' · ')].join(' — ')}</p>
+</section>
+
+<!-- 00 · HERO (previous, unrendered while SHOW_OLD_HERO = false): copy left, live pod dashboard right, Earth backdrop -->
+{SHOW_OLD_HERO && (
 <Section n={0} total={TOTAL} layout="custom" class="hero hero--earth" aria-labelledby="hero-h" take={k.hero.take} foot={k.hero.foot}>
   <div class="hero__media" aria-hidden="true">
     <EarthHero />
@@ -78,6 +146,7 @@ const explore = [
     </div>
   </div>
 </Section>
+)}
 
 <!-- DELIVERY MARQUEE: a strip between sections, unchanged -->
 <DeliveryMarquee locale={locale} />
@@ -134,14 +203,36 @@ const explore = [
 </Section>
 
 <!-- 02 · CAPABILITIES: the pod carousel sits in the body -->
-<Section n={2} total={TOTAL} id="capabilities" class="scene" data-scene titleId="s3-h" label={h.scene3.eyebrow} title={h.scene3.title} lead={h.scene3.text} take={k.capabilities.take} foot={k.capabilities.foot}>
-  <CapabilityTabs locale={locale} caps={pack.capabilities} />
+<!-- Ascend: centred head + six glass pod cards; the pod carousel (photos + animation) stays below -->
+<Section n={2} total={TOTAL} layout="custom" id="capabilities" class="scene" data-scene aria-labelledby="s3-h" take={k.capabilities.take} foot={k.capabilities.foot}>
+  <div class="a-section-head">
+    <span class="a-eyebrow" data-a-reveal>{h.scene3.eyebrow}</span>
+    <h2 id="s3-h" class="a-h2" data-a-reveal style="--rd:80ms">{h.scene3.title}</h2>
+    <p data-a-reveal style="--rd:160ms">{h.scene3.text}</p>
+  </div>
+  <ul class="a-feature-grid" role="list">
+    {TRACK_ORDER.map((tr, i) => {
+      const pod = PODS[tr];
+      return (
+        <li data-a-reveal style={`--rd:${i * 90}ms`}>
+          <a class="a-card" href={href('cap-' + tr, locale)}>
+            <span class="a-card-icon"><svg class="a-ic"><use href={`#${capIcon[tr]}`} /></svg></span>
+            <span class="a-card-tag">{pod.published ? `${formatUSD(pod.monthly!, locale)} ${t('price.perMonth')} · ${pod.credits} ${t('price.credits')}` : t('price.scoped')}</span>
+            <h3>{pod.name}</h3>
+            <p>{pod.summary}</p>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+  <div class="a-after"><CapabilityTabs locale={locale} caps={pack.capabilities} /></div>
 </Section>
 
 <!-- 03 · OPERATING MODEL: diagram + photo, then the bento -->
 <Section n={3} total={TOTAL} id="model" class="scene" data-scene titleId="s4-h" label={h.scene4.eyebrow} title={h.scene4.title} lead={h.scene4.text} take={k.model.take} foot={k.model.foot}>
-  <div class="model__layout">
-    <div class="model__art" aria-hidden="true">
+  <div class="model__layout model__layout--orbit">
+    <div class="model__orbit"><PodOrbit client:visible /></div>
+    {SHOW_MODEL_DIAGRAM && (<div class="model__art" aria-hidden="true">
       <svg viewBox="0 0 377 377" fill="none" class="model__svg">
         <circle cx={PM} cy={PM} r="150" class="m-agents-ring" />
         {agents.map((p) => <rect x={p.x - 3} y={p.y - 3} width="6" height="6" class="m-agent" transform={`rotate(45 ${p.x} ${p.y})`} />)}
@@ -164,7 +255,7 @@ const explore = [
         <li><span class="lg lg--agent"></span>{h.scene4.pillars[2].title}</li>
         <li><span class="lg lg--pool"></span>{h.scene4.pillars[4].title}</li>
       </ul>
-    </div>
+    </div>)}
     <figure class="scene-photo" data-reveal><Photo photo={PHOTOS.h4} sizes="(min-width: 960px) 680px, 100vw" /></figure>
   </div>
   <div class="model__bento">
@@ -173,8 +264,40 @@ const explore = [
 </Section>
 
 <!-- 04 · GATES: photo, the five-step path, the gate staircase -->
-<Section n={4} total={TOTAL} id="gates" class="scene" data-scene titleId="s5-h" label={h.scene5.eyebrow} title={h.scene5.title} lead={h.scene5.text} take={k.gates.take} foot={k.gates.foot}>
-  <figure class="scene-photo scene-photo--wide" data-reveal><Photo photo={PHOTOS.h5} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
+<Section n={4} total={TOTAL} layout="custom" id="gates" class="scene" data-scene aria-labelledby="s5-h" take={k.gates.take} foot={k.gates.foot}>
+  <!-- Ascend showcase: copy + illustrative credit-pool dashboard, then the published figures -->
+  <div class="a-showcase-grid">
+    <div class="a-showcase-copy">
+      <span class="a-eyebrow" data-a-reveal>{h.scene5.eyebrow}</span>
+      <h2 id="s5-h" class="a-h2" data-a-reveal style="--rd:90ms">{h.scene5.title}</h2>
+      <p data-a-reveal style="--rd:180ms">{h.scene5.text} {h.scene4.pillars[0].text}</p>
+      <div data-a-reveal style="--rd:270ms">
+        <a class="btn btn--gold" href={href('how', locale)}>{t('page.how')}<svg class="a-ic a-ic-arrow"><use href="#a-arrow" /></svg></a>
+      </div>
+    </div>
+    <div class="a-dashboard" data-a-reveal style="--rd:160ms" aria-label="Example credit pool and gate progress (illustrative)">
+      <div class="a-dash-top">
+        <span class="a-dash-title">Credit pool · Example month</span>
+        <span class="a-dash-live"><span class="a-dash-dot"></span>Live</span>
+      </div>
+      <div class="a-dash-bars" aria-hidden="true">
+        {barH.map((v, i) => <span class="a-dash-bar" style={`--h:${v}%;--i:${i}`}></span>)}
+      </div>
+      <div class="a-dash-rows">
+        {GATES.map((g, i) => (
+          <div class="a-dash-row"><span>{g.code} {g.name}</span><div class="a-dash-track"><div class="a-dash-fill" style={`--w:${gateFill[i]}%`}></div></div></div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <ul class="a-stats" role="list">
+    <li class="a-stat" data-a-reveal style="--rd:0ms"><div class="a-stat-value">{formatUSD(PODS.creative.monthly!, locale)}</div><div class="a-stat-label">{PODS.creative.name} {t('price.perMonth')}</div></li>
+    <li class="a-stat" data-a-reveal style="--rd:80ms"><div class="a-stat-value">{formatUSD(CREDIT_RATE, locale)}</div><div class="a-stat-label">{t('price.perCredit')} · {h.hero.chips[1].split(', ')[1] ?? ''}</div></li>
+    <li class="a-stat" data-a-reveal style="--rd:160ms"><div class="a-stat-value">{GATES.length}</div><div class="a-stat-label">{t('trust.gates')}</div></li>
+    <li class="a-stat" data-a-reveal style="--rd:240ms"><div class="a-stat-value">{formatUSD(PILOT.price, locale)}</div><div class="a-stat-label">{t('page.pilot').split(' —')[0]} · {PILOT.credits} {t('price.credits')}</div></li>
+  </ul>
+  <div class="a-after"></div>
+  {SHOW_GATES_PHOTO && <figure class="scene-photo scene-photo--wide" data-reveal><Photo photo={PHOTOS.h5} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>}
   <ol class="v-steps path" role="list">
     {h.scene4.path.map((p, i) => <li class="step" data-reveal><span class="n path__n mono">{String(i + 1).padStart(2, '0')}</span><h3>{p.title}</h3><p>{p.text}</p></li>)}
   </ol>
@@ -182,7 +305,7 @@ const explore = [
 </Section>
 
 <!-- 05 · PRICING: the one light section; meters still grow on scroll -->
-<Section n={5} total={TOTAL} id="pricing" class="scene" data-scene light titleId="s6-h" label={h.scene6.eyebrow} title={h.scene6.title} lead={h.scene6.text} take={h.scene6.pilot} foot={k.pricing.foot}>
+<Section n={5} total={TOTAL} id="pricing" class="scene" data-scene titleId="s6-h" label={h.scene6.eyebrow} title={h.scene6.title} lead={h.scene6.text} take={h.scene6.pilot} foot={k.pricing.foot}>
   <div class="price-split">
     <figure class="scene-photo" data-reveal><Photo photo={PHOTOS.h6} sizes="(min-width: 960px) 680px, 100vw" /></figure>
     <figure class="plans" data-reveal>
@@ -247,7 +370,7 @@ const explore = [
 <!-- 09 · TRUST: the commitments seal, photo, links -->
 <Section n={9} total={TOTAL} id="trust" class="scene" data-scene titleId="s7-h" label={h.scene7.eyebrow} title={h.scene7.title} lead={h.scene7.text} take={k.trust.take} foot={k.trust.foot}>
   <Commitments items={h.scene7.items} uid="home-seal" />
-  <figure class="scene-photo scene-photo--wide trust__photo" data-reveal><Photo photo={PHOTOS.h7} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>
+  {SHOW_TRUST_PHOTO && <figure class="scene-photo scene-photo--wide trust__photo" data-reveal><Photo photo={PHOTOS.h7} sizes="(min-width: 1280px) 1200px, 100vw" /></figure>}
   <div slot="actions" class="btns">
     <a class="btn btn--ghost ghost" href={href('trust', locale)}>{t('page.trust')}</a>
     <a class="btn btn--text" href={href('security', locale)}>{t('page.security')}<Icon name="arrow" /></a>
@@ -256,11 +379,22 @@ const explore = [
 
 <!-- 10 · NEXT STEP -->
 <Section n={10} total={TOTAL} layout="custom" id="start" class="final" aria-labelledby="s8-h" take={k.next.take} foot={k.next.foot}>
-  <div class="v-cta final__inner">
+  <!-- 21st.dev B: gold Background Paths behind the final CTA -->
+  <div class="final__paths" aria-hidden="true"><CtaPathsLayer client:visible /></div>
+  <!-- Ascend CTA card; the 21st.dev letter-spring title animation is kept on the card heading -->
+  <div class="a-cta-card">
+    <span class="a-eyebrow" data-a-reveal style="--rd:60ms">{h.scene8.eyebrow}</span>
+    {/* 21st.dev B: previous heading, unrendered: <h2 id="s8-h" class="title final__title">{h.scene8.title}</h2> */}
+    <div data-a-reveal style="--rd:140ms"><CtaPathsTitle client:visible id="s8-h" className="a-h2 final__title" title={h.scene8.title} /></div>
+    <p data-a-reveal style="--rd:220ms">{h.scene8.text}</p>
+    <div class="a-hero-actions" data-a-reveal style="--rd:300ms">
+      <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<svg class="a-ic a-ic-arrow"><use href="#a-arrow" /></svg></a>
+      <a class="btn btn--ghost ghost" href={href('pilot', locale)}>{t('cta.pilot')}</a>
+    </div>
+  </div>
+  <div class="v-cta final__inner a-after">
     <div>
-      <p class="eyebrow">10 · {h.scene8.eyebrow}</p>
-      <h2 id="s8-h" class="title final__title">{h.scene8.title}</h2>
-      <p class="lead final__text">{h.scene8.text}</p>
+      <p class="lead final__text">{h.scene6.pilot}</p>
       <div class="btns cluster final__ctas">
         <a class="btn btn--gold btn-glow" href={href('book', locale)}>{t('cta.book')}<Icon name="arrow" /></a>
         <a class="btn btn--ghost ghost" href={href('capabilities', locale)}>{t('cta.capabilities')}</a>
@@ -406,6 +540,9 @@ const explore = [
   .model__layout { display: grid; gap: var(--s-34); align-items: center; }
   @media (min-width: 960px) { .model__layout { grid-template-columns: var(--col-minor) var(--col-major); gap: var(--s-55); } }
   .model__art { display: grid; gap: var(--s-21); justify-items: center; }
+  /* 21st.dev A: the orbit takes the diagram column; columns go 1:1 so the orbit keeps its full 200px radius */
+  .model__orbit { inline-size: 100%; min-inline-size: 0; }
+  @media (min-width: 960px) { .model__layout--orbit { grid-template-columns: 1fr 1fr; } }
   .model__svg { inline-size: 100%; max-inline-size: 420px; }
   .m-agents-ring { stroke: rgb(var(--soma-rgb) / 0.1); stroke-dasharray: 2 6; }
   .m-agent { fill: rgb(125 139 255 / 0.75); }
@@ -435,19 +572,19 @@ const explore = [
   @media (min-width: 960px) { .price-split { grid-template-columns: var(--col-major) var(--col-minor); gap: var(--s-55); } }
   .plans { margin: 0; }
   .price-split .v-price { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .price-split .v-price > .plan, .price-split .v-price > .plan + .plan { padding: 18px 14px 18px 0; border-right: 0; border-bottom: 1px solid #16161b1a; }
-  .price-split .v-price > .plan:nth-child(even) { padding-inline-start: 14px; border-inline-start: 1px solid #16161b1a; }
-  .plan__name { color: #16161b; }
-  .plan__price { color: #16161b; font-feature-settings: 'tnum'; }
-  .plan.hl .plan__price { color: #8f6522; }
-  .plan__meter { display: block; margin-top: 14px; block-size: 8px; border-radius: var(--r-pill); background: rgb(22 22 27 / 0.08); overflow: hidden; }
+  .price-split .v-price > .plan, .price-split .v-price > .plan + .plan { padding: 18px 14px 18px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .price-split .v-price > .plan:nth-child(even) { padding-inline-start: 14px; border-inline-start: 1px solid var(--line); }
+  .plan__name { color: var(--ink); }  /* Ascend: was #16161b on the light section */
+  .plan__price { color: var(--ink); font-feature-settings: 'tnum'; }
+  .plan.hl .plan__price { color: var(--gold); }
+  .plan__meter { display: block; margin-top: 14px; block-size: 8px; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.06); overflow: hidden; }
   .plan__meter span { display: block; block-size: 100%; inline-size: var(--w); background: var(--gold-metal); border-radius: inherit; transform-origin: left; }
   [dir='rtl'] .plan__meter span { transform-origin: right; }
   /* animation, unchanged: meters grow when the section scrolls in */
   .js .scene .plan__meter span { transform: scaleX(0); transition: transform var(--t-scene) var(--ease-phi); }
   .js .scene.is-in .plan__meter span { transform: none; }
   @media (prefers-reduced-motion: reduce) { .js .scene .plan__meter span { transform: none; } }
-  .plans__rate { margin-top: var(--s-21); font-size: var(--fs-xs); color: #5f5d58; }
+  .plans__rate { margin-top: var(--s-21); font-size: var(--fs-xs); color: var(--mute); }
 
   /* ---- 06 · Find your pod ---------------------------------------------- */
   :global(.needs) a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; gap: var(--s-8) var(--s-13); align-content: start; padding: 20px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; height: 100%; background: var(--card); transition: border-color var(--t-base), background-color var(--t-base); }
@@ -480,6 +617,10 @@ const explore = [
 
   /* ---- 10 · Next step --------------------------------------------------- */
   .final__art { inline-size: 144px; margin-top: var(--s-34); }
+  /* 21st.dev B: paths fill the section frame behind the content */
+  :global(#start > .frame) { position: relative; isolation: isolate; }
+  .final__paths { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+  .final__inner { position: relative; z-index: 1; }
   .final__side { display: grid; gap: var(--s-21); }
   .final__trust li { display: flex; align-items: center; gap: 10px; padding-inline-start: 0; }
   .final__trust li::before { content: none; }
