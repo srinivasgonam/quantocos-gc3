@@ -11,6 +11,9 @@ import PageArt from '../components/geometry/PageArt.astro';
 import CapGlyph from '../components/geometry/CapGlyph.astro';
 import TabPanels from '../components/layout/TabPanels.astro';
 import Section from '../components/Section.astro';
+import ScatterList from '../components/ui/scatter-list';
+import SectorZoom from '../components/SectorZoom.astro';
+import { PHOTOS, type Photo as PhotoT } from '../data/photos';
 import { PODS, TRACK_ORDER, type TrackId } from '../data/commercial';
 import { href } from '../i18n/routes';
 import { useT, formatUSD } from '../i18n';
@@ -36,12 +39,28 @@ const tc = TH.capabilities, ts = TH.solutions, ti = TH.industries;
 const sh = pack.takeaways.shared;
 const TOTAL = pageId === 'capabilities' ? 7 : 6;
 const nFaq = TOTAL - 1;
+// Capabilities: the six tracks as a scatter field (scroll, swipe or click to shuffle; List lines them up)
+const scatterItems = pageId === 'capabilities' ? caps.cards.map((c) => ({ title: c.title, note: c.text, href: href(c.page, locale) })) : [];
+// Industries: the four sectors as a scroll zoom, each with its own photo
+const zoomItems = pageId === 'industries'
+  ? inds.cards.map((c) => ({ title: c.title, text: c.text, href: href(c.page, locale), photo: (PHOTOS as Record<string, PhotoT>)[c.page], cta: t(openKey) })).filter((z) => z.photo)
+  : [];
 const rows = (list: string[], start = 1) => list.map((l, i) => ({ l, n: String(i + start).padStart(2, '0') }));
 ---
 <PageHero locale={locale} pageId={pageId} eyebrow={hub.eyebrow} title={hub.title} intro={hub.intro} stats={hub.stats} total={TOTAL} take={tk.hero} foot={hub.eyebrow}>
   <div slot="art"><PageArt variant={art} labels={labels} uid={'hub-' + pageId} /></div>
   {pageId === 'capabilities' && <div slot="mark"><PageArt variant="pod" labels={labels} uid="hub-mark" /></div>}
 </PageHero>
+
+{pageId === 'capabilities' && (
+  <section class="sec scatter-sec" aria-labelledby="scatter-h">
+    <div class="frame">
+      <ScatterList client:visible items={scatterItems} captureScroll={false} className="scatter-field">
+        <h2 id="scatter-h" class="scatter-sec__h">{head.eyebrow}{locale.startsWith('en') && <span> Scroll to shuffle.</span>}</h2>
+      </ScatterList>
+    </div>
+  </section>
+)}
 
 <Section n={1} total={TOTAL} id="overview" titleId="hub-cards-h" label={head.eyebrow} title={head.title} lead={head.text} pattern={pageId === 'capabilities' ? 'v-cards hub-grid' : 'v-cards cols-2 hub-grid'} bodyAs="ul" take={tk.overview.take} foot={tk.overview.foot}>
   {cards.map((c, i) => {
@@ -102,6 +121,8 @@ const rows = (list: string[], start = 1) => list.map((l, i) => ({ l, n: String(i
   </TabPanels>
 )}
 
+{pageId === 'industries' && zoomItems.length > 1 && <SectorZoom label={inds.head.eyebrow} items={zoomItems} />}
+
 {pageId === 'industries' && (
   <>
     <Section n={2} total={TOTAL} id="who" titleId="who-h" label={inds.who.eyebrow} title={inds.who.title} lead={inds.who.text} pattern="v-rows" bodyAs="ul" take={ti.who.take} foot={ti.who.foot}>
@@ -120,6 +141,17 @@ const rows = (list: string[], start = 1) => list.map((l, i) => ({ l, n: String(i
 <CtaBand locale={locale} title={hub.cta.title} text={hub.cta.text} secondary={pageId === 'capabilities' ? { page: 'pricing', label: 'cta.pricing' } : { page: 'pilot', label: 'cta.pilot' }} n={TOTAL} total={TOTAL} take={sh.cta} />
 
 <style>
+  /* Capabilities scatter field: one screen tall under the header, site type, light ink on the glass frame */
+  .scatter-sec .frame { padding: 0; overflow: hidden; }
+  .scatter-sec :global(.scatter-field) { height: min(calc(100svh - 72px), 860px); color: var(--soma, #f4efe6); }
+  .scatter-sec :global(.scatter-field ul) { list-style: none; margin: 0; padding: 0; }
+  .scatter-sec :global(.scatter-field li) { margin: 0; padding: 0; max-width: none; }
+  .scatter-sec :global(.scatter-field a) { color: inherit; text-decoration: none; }
+  .scatter-sec :global(.scatter-field [data-switch]) { top: 28px; right: 2.4%; }
+  .scatter-sec :global(.scatter-field [data-switch] button) { background: none; border: 0; color: inherit; cursor: pointer; padding: 6px 2px; min-height: 0; }
+  .scatter-sec__h { position: absolute; top: 28px; left: 2.4%; z-index: 10; margin: 0; pointer-events: none;
+    font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: inherit; max-width: none; }
+  .scatter-sec__h span { opacity: .55; }
   .hub-card { height: 100%; }
   .hub-card__top { display: flex; justify-content: space-between; align-items: start; }
   .hub-card p { color: var(--text-muted); }

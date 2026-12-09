@@ -1,0 +1,134 @@
+---
+/**
+ * Sector Zoom (Industries hub): a scroll-driven zoom through the four sector photos.
+ * Each sector fills the screen with the next one framed small at its centre; scrolling zooms
+ * into that frame until it is the whole screen, then on to the next. Written for this site
+ * (own photos, own copy); the scroll-zoom idea is a common technique, nothing copied.
+ *
+ * - Per frame only transform/opacity change (compositor work): no layout, no repaint.
+ * - Without JS, with reduced motion or below 900px: a plain 2×2 grid of photo cards.
+ */
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import type { Photo as P } from '../data/photos';
+interface Item { title: string; text: string; href: string; photo: P; cta: string }
+interface Props { label: string; items: Item[] }
+const { label, items } = Astro.props;
+const total = String(items.length).padStart(2, '0');
+---
+<section class="izoom" aria-labelledby="izoom-h" style={`--n:${items.length}`}>
+  <div class="izoom__stage">
+    <h2 id="izoom-h" class="izoom__label">{label}</h2>
+    <ol class="izoom__list" role="list">
+      {items.map((it, i) => (
+        <li class="izoom__item" style={`--i:${i}`}>
+          <div class="izoom__media"><Photo photo={it.photo} sizes="100vw" /></div>
+          <div class="izoom__cap">
+            <span class="izoom__n mono">{String(i + 1).padStart(2, '0')} / {total}</span>
+            <h3 class="izoom__title">{it.title}</h3>
+            <p class="izoom__text">{it.text}</p>
+            <a class="izoom__go" href={it.href}>{it.cta}<span class="visually-hidden">: {it.title}</span><Icon name="arrow" /></a>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* ---- fallback (no JS, reduced motion, small screens): a 2×2 grid of photo cards ---- */
+  .izoom { padding-block: var(--s-55, 55px); }
+  .izoom__stage { width: min(1180px, 92vw); margin-inline: auto; }
+  .izoom__label { font-size: var(--fs-sm, 15px); font-weight: 500; letter-spacing: .02em; color: var(--text-muted, #b9b4aa); margin: 0 0 var(--s-21, 21px); }
+  .izoom__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-21, 21px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .izoom__item { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 10; background: #070b1a; }
+  .izoom__media, .izoom__media :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .izoom__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 6, 15, 0) 35%, rgba(4, 6, 15, .82)); }
+  .izoom__cap { position: absolute; inset: auto 0 0 0; padding: var(--s-21, 21px) var(--s-34, 34px) var(--s-34, 34px); color: #f4efe6; }
+  .izoom__n { font-size: 12px; letter-spacing: .12em; opacity: .7; }
+  .izoom__title { font-size: clamp(1.5rem, 2.6vw, 2.4rem); line-height: 1.05; margin: .3em 0 .35em; max-width: 18ch; }
+  .izoom__text { margin: 0 0 .9em; max-width: 46ch; opacity: .82; font-size: var(--fs-sm, 15px); }
+  .izoom__go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--gold-light, #e9c98a); font-weight: 600; font-size: var(--fs-sm, 15px); text-decoration: none; }
+  .izoom__go:hover { text-decoration: underline; }
+
+  /* ---- zoom mode (JS adds .is-on): a sticky full-screen stage, one screen of scroll per sector ---- */
+  .izoom.is-on { padding: 0; height: calc(var(--n) * 100svh); position: relative; }
+  .izoom.is-on .izoom__stage { position: sticky; top: var(--izh, 72px); width: 100%; height: calc(100svh - var(--izh, 72px)); overflow: hidden; background: #04060f; }
+  .izoom.is-on .izoom__label { position: absolute; top: 24px; left: 2.4%; z-index: 40; margin: 0; color: #f4efe6; text-shadow: 0 1px 12px rgba(0, 0, 0, .6); }
+  .izoom.is-on .izoom__list { display: block; position: absolute; inset: 0; }
+  .izoom.is-on .izoom__item { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; overflow: visible; background: none;
+    z-index: calc(10 + var(--i)); pointer-events: none; }
+  .izoom.is-on .izoom__media { inset: 0; overflow: hidden; border-radius: 18px; transform-origin: 50% 50%;
+    will-change: transform, opacity; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7); }
+  .izoom.is-on .izoom__media::after { background: linear-gradient(180deg, rgba(4, 6, 15, .25), rgba(4, 6, 15, 0) 30%, rgba(4, 6, 15, .78)); }
+  .izoom.is-on .izoom__cap { padding: 0 2.4% 5.5vh; max-width: 760px; opacity: 0; translate: 0 18px; will-change: opacity, translate;
+    transition: opacity .45s ease, translate .6s cubic-bezier(.2, .8, .2, 1); }
+  .izoom.is-on .izoom__item.is-current { pointer-events: auto; }
+  .izoom.is-on .izoom__item.is-current .izoom__cap { opacity: 1; translate: 0 0; }
+  .izoom :global(.izoom__count) { position: absolute; right: 2.4%; bottom: 5.5vh; z-index: 30; color: #f4efe6; font-size: 12px; letter-spacing: .12em; }
+  .izoom :global(.izoom__bar) { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; z-index: 30; transform-origin: 0 50%;
+    background: var(--gold, #c9a45c); transform: scaleX(var(--p, 0)); }
+  :global([dir='rtl']) .izoom :global(.izoom__bar) { transform-origin: 100% 50%; }
+</style>
+
+<script>
+  // The zoom: with Z = how much one sector magnifies to reach the next, layer k's scale is
+  // Z^(p - k), where p runs 0 → n-1 over the section's scroll. At p = k sector k fills the stage,
+  // sector k+1 sits at 1/Z in its centre, and sector k-1 has grown past the edges and faded.
+  const Z = 3.6;
+  const init = (root: HTMLElement) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || innerWidth < 900) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('.izoom__item'));
+    const media = items.map((it) => it.querySelector<HTMLElement>('.izoom__media')!);
+    const n = items.length;
+    if (n < 2) return;
+    root.classList.add('is-on');
+    // decode every photo up front so the first zoom never waits on an image
+    root.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; im.decode?.().catch(() => {}); });
+    const stage = root.querySelector<HTMLElement>('.izoom__stage')!;
+    const count = document.createElement('span'); count.className = 'izoom__count mono'; count.setAttribute('aria-hidden', 'true');
+    const bar = document.createElement('span'); bar.className = 'izoom__bar'; bar.setAttribute('aria-hidden', 'true');
+    stage.append(count, bar);
+
+    let top = 0, span = 1, cur = -1, raf = 0, on = false;
+    const measure = () => {
+      const hdr = document.querySelector<HTMLElement>('.site-header');
+      const hh = hdr ? hdr.offsetHeight : 72;
+      root.style.setProperty('--izh', `${hh}px`);
+      top = root.getBoundingClientRect().top + scrollY - hh;
+      span = Math.max(1, root.offsetHeight - (innerHeight - hh));
+    };
+    const render = () => {
+      raf = 0;
+      const t = Math.min(1, Math.max(0, (scrollY - top) / span));
+      // hold briefly on each sector: ease the progress so it settles near whole numbers
+      const raw = t * (n - 1), k0 = Math.floor(raw), f = raw - k0;
+      const p = k0 + (f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f));
+      bar.style.setProperty('--p', t.toFixed(4));
+      for (let k = 0; k < n; k++) {
+        const e = p - k;                      // 0: full screen; -1: small card; +1: grown past the edges
+        const s = Math.pow(Z, e);
+        const m = media[k];
+        if (e < -1.35 || e > 0.9) { if (m.style.opacity !== '0') m.style.opacity = '0'; continue; }
+        const o = e > 0 ? Math.max(0, 1 - e / 0.9) : Math.min(1, (e + 1.35) / 0.35);
+        m.style.opacity = o.toFixed(3);
+        m.style.transform = `scale(${s.toFixed(4)})`;
+      }
+      const c = Math.min(n - 1, Math.round(p));
+      if (c !== cur) {
+        if (cur >= 0) items[cur].classList.remove('is-current');
+        items[c].classList.add('is-current');
+        items.forEach((it, k) => { it.inert = k !== c; });
+        count.textContent = `${String(c + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+        cur = c;
+      }
+    };
+    const req = () => { if (on && !raf) raf = requestAnimationFrame(render); };
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) req(); }, { rootMargin: '100px 0px' }).observe(root);
+    addEventListener('scroll', req, { passive: true });
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { measure(); render(); }, 120); });
+    measure(); render();
+  };
+  document.querySelectorAll<HTMLElement>('.izoom').forEach(init);
+</script>
