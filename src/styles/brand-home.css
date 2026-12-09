@@ -45,7 +45,9 @@ body[data-page='home'] :is(.fs-hero, .fs-badge, .fs-sub, .fs-bar-link, .fs-foot,
 /* ---- Buttons: the live site's own classes (.btn .btn--gold .btn-glow .btn--ghost) are used
    in the markup, so their styles and the edge-glow effect come straight from base.css.
    Only fit the hero CTA into the glass bar. ------------------------------- */
-body[data-page='home'] .fs-bar .fs-cta { flex: none; margin-left: 8px; }
+body[data-page='home'] .fs-bar { padding-right: 6px; }
+/* inset the CTA so the glass bar shows an even 6px gap around it (it used to fill the bar edge to edge) */
+body[data-page='home'] .fs-bar .fs-cta { flex: none; margin-left: 8px; height: calc(100% - 12px); min-height: 0; padding-block: 0; }
 body[data-page='home'] .fs-bar-link:focus-visible { outline: 2px solid #e2b450; outline-offset: 3px; box-shadow: none; }
 body[data-page='home'] .btn .a-ic { width: 1.05em; height: 1.05em; }
 

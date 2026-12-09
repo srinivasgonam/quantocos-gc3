@@ -243,6 +243,8 @@ const items = TRACK_ORDER.map((tr, i) => {
   .pc-face.has-photo .pc-name { text-shadow: 0 2px 12px rgb(0 0 0 / .5); }
   .pc-card.is-front .pc-photo { transform: scale(1); }
   .pc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-8); }
+  /* number badge + glyph row at the top of each card is hidden (kept in the DOM so card layout and motion are unchanged) */
+  .pc-head { visibility: hidden; }
   .pc-body { display: grid; align-content: end; gap: var(--s-8); }
   .pc-foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-8); padding-top: var(--s-13); border-top: 1px solid rgb(var(--soma-rgb) / .1); }
   .pc-name { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.05; letter-spacing: -0.02em; }
