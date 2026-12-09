@@ -1,0 +1,146 @@
+/* ==========================================================================
+   CATEGORY EFFECTS (2026-12-09): styles for src/scripts/fx/* (one effect per category).
+   Layers sit inside a frame at z-index -1 (the frame becomes a stacking context), so
+   they paint over the frame's background but under all of its content.
+   Revert: delete this file + its import in Base.astro, and src/scripts/fx.
+   ========================================================================== */
+
+.fx-host { isolation: isolate; }
+.fx-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+canvas.fx-layer { width: 100%; height: 100%; display: block; }
+
+/* ---- Capabilities: Photo Trail ---------------------------------------- */
+.fx-trail { overflow: hidden; }
+.fx-trail__img {
+  position: absolute; left: 0; top: 0; width: clamp(200px, 17vw, 280px); aspect-ratio: 3 / 2; height: auto; object-fit: cover; border-radius: 14px;
+  scale: .7; rotate: var(--r, 0deg); opacity: 0; visibility: hidden;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .7); border: 1px solid rgba(255, 255, 255, .14);
+  filter: brightness(.55) saturate(1.1);   /* dimmed so white text over a photo stays readable */
+  transition: opacity .35s ease, scale .45s cubic-bezier(.2, .8, .2, 1);
+}
+/* live photos get their own GPU layer; idle ones cost nothing */
+.fx-trail__img.is-live { visibility: visible; will-change: opacity, scale, translate; }
+.fx-trail__img.is-in { opacity: .85; scale: 1; }
+.fx-trail__img.is-out { opacity: 0; scale: .92; transition-duration: .6s; }
+
+/* ---- Solutions: Follow Text ------------------------------------------- */
+.fx-follow .fx-l { display: inline-block; will-change: transform; }   /* moved per frame by a spring in follow-text.ts */
+/* the word mask (motion.css) is only needed for the entrance; lift it once that's done */
+.fx-follow.fx-ready .w { overflow: visible; }
+
+/* ---- Industries: Sunset Scroll ---------------------------------------- */
+.fx-sky { --p: 0; overflow: hidden; }
+.fx-sky > i { position: absolute; inset: 0 0 auto; height: 760px; display: block; }   /* the visible sky above the hero photo */
+.fx-sky > .fx-sky__day   { background: linear-gradient(180deg, rgba(120, 172, 240, .42) 0%, rgba(150, 192, 240, .2) 50%, transparent 100%);
+                           opacity: calc(1 - var(--p) * 2.2); }
+.fx-sky > .fx-sky__dusk  { background: linear-gradient(180deg, rgba(80, 64, 150, .42) 0%, rgba(214, 96, 92, .4) 40%, rgba(246, 168, 92, .38) 70%, transparent 100%);
+                           opacity: calc(1 - max(var(--p) - .5, .5 - var(--p)) * 2.4); }
+.fx-sky > .fx-sky__night { background: linear-gradient(180deg, rgba(4, 8, 30, .78) 0%, rgba(12, 20, 60, .5) 60%, transparent 100%);
+                           opacity: calc((var(--p) - .45) * 1.9); }
+.fx-sky > .fx-sky__stars { background:
+                             radial-gradient(1.4px 1.4px at 14% 22%, #fff 50%, transparent 51%) 0 0 / 300px 240px,
+                             radial-gradient(1px 1px at 68% 14%, #fff 50%, transparent 51%) 0 0 / 300px 240px,
+                             radial-gradient(1.2px 1.2px at 40% 48%, #fff 50%, transparent 51%) 0 0 / 420px 300px,
+                             radial-gradient(1px 1px at 86% 38%, #fff 50%, transparent 51%) 0 0 / 420px 300px;
+                           opacity: calc((var(--p) - .6) * 1.8); }
+.fx-sky > .fx-sky__sun   { inset: auto; left: 27%; top: 250px; width: 200px; height: 200px; border-radius: 50%;
+                           background: radial-gradient(circle, rgba(255, 238, 196, .95) 0%, rgba(255, 200, 120, .6) 30%, rgba(255, 150, 90, .22) 55%, transparent 70%);
+                           translate: -50% calc(var(--p) * 220px); scale: calc(1 + var(--p) * .3);
+                           opacity: calc(1 - max(0, var(--p) - .7) * 3.3); }
+.fx-sky > .fx-sky__haze  { top: 260px; height: 420px; background: radial-gradient(60% 60% at 27% 40%, rgba(246, 150, 90, calc(.28 * (1 - max(var(--p) - .5, .5 - var(--p)) * 2))), transparent 70%); }
+/* ---- Pricing: Liquid Glass nav ---------------------------------------- */
+.site-header.fx-lg {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015)), rgba(6, 9, 22, .42) !important;
+  backdrop-filter: blur(10px) saturate(1.6) brightness(1.05) !important; -webkit-backdrop-filter: blur(10px) saturate(1.6) brightness(1.05) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(255, 255, 255, .05), 0 10px 30px -18px rgba(0, 0, 0, .8);
+}
+.site-header.fx-lg.fx-lg--refract {
+  backdrop-filter: url(#fx-lg-filter) blur(6px) saturate(1.6) brightness(1.05) !important;
+}
+.fx-lg__shine {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .07) 32%, transparent 44%, transparent 62%, rgba(255, 255, 255, .04) 72%, transparent 82%);
+}
+.site-header.fx-lg > :not(.fx-lg__shine) { position: relative; z-index: 1; }
+
+/* ---- Resources: Flashlight mode --------------------------------------- */
+.fx-torch-btn {
+  position: fixed; inset-inline-end: 18px; bottom: 18px; z-index: 9990;
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px;
+  font: 600 13px/1 var(--font-body); color: var(--soma, #f3efe6); cursor: pointer;
+  background: rgba(8, 12, 28, .78); border: 1px solid rgb(var(--t-accent-rgb) / .45);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.fx-torch-btn svg { width: 16px; height: 16px; color: rgb(var(--t-accent-rgb)); }
+.fx-torch-btn[aria-pressed='true'] { background: rgb(var(--t-accent-rgb)); color: #0b0b0e; }
+.fx-torch-btn[aria-pressed='true'] svg { color: currentColor; }
+.fx-torch-btn:focus-visible { outline: 2px solid rgb(var(--t-accent-rgb)); outline-offset: 3px; }
+@media (max-width: 760px) { .fx-torch-btn { bottom: 84px; } } /* clear the mobile CTA bar */
+.fx-torch {
+  position: fixed; inset: 0; z-index: 9980; pointer-events: none; opacity: 0; visibility: hidden;
+  background: radial-gradient(circle 190px at var(--x, 50%) var(--y, 50%), transparent 0, transparent 45%, rgba(2, 3, 8, .55) 72%, rgba(2, 3, 8, .93) 100%);
+  transition: opacity .35s ease, visibility 0s linear .35s;
+}
+.fx-torch-on .fx-torch { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+@media (prefers-reduced-motion: reduce) { .fx-torch { transition: none; } }
+
+/* ---- Pricing: Pond Ripple --------------------------------------------- */
+.fx-pond { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; mix-blend-mode: screen; }
+
+/* ---- Resources: Book Flip (pages turn sideways like a paper book) ------ */
+.fx-book { position: relative; }
+.fx-book__stage { position: sticky; overflow: hidden; }
+.fx-book__page { position: absolute !important; inset: 0 0 auto 0; width: 100%; backface-visibility: visible; will-change: transform;
+  /* each page is an opaque sheet (the glass frame sits on it), so pages never show through */
+  background: linear-gradient(180deg, #05070f, #070b1a 60%, #05070f); }
+.fx-book__page.is-hidden { visibility: hidden; }
+/* paper shading on the turning page; past 90 degrees it reads as the back of the sheet */
+.fx-book__page::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 20;
+  background: linear-gradient(90deg, rgba(4, 6, 15, .2), rgba(4, 6, 15, .85));
+  opacity: var(--shade, 0);
+}
+[dir='rtl'] .fx-book__page::after { background: linear-gradient(270deg, rgba(4, 6, 15, .2), rgba(4, 6, 15, .85)); }
+/* shadow the turning sheet casts on the page underneath, darkest at the spine */
+.fx-book__page::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 19;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 55%);
+  opacity: var(--under, 0);
+}
+[dir='rtl'] .fx-book__page::before { background: linear-gradient(270deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 55%); }
+.fx-book__page.is-turning { box-shadow: 24px 0 50px -10px rgba(0, 0, 0, .6); }
+
+/* ---- Company: Glass Shatter ------------------------------------------- */
+.fx-shatter { position: fixed; inset: 0; z-index: 10000; pointer-events: none; overflow: hidden;
+  background: radial-gradient(60vmax 45vmax at 80% 10%, rgb(var(--t-accent-rgb) / .12), transparent 62%), #04060f; }
+.fx-shatter__shard { position: absolute; inset: 0; overflow: hidden;
+  transition: transform .62s cubic-bezier(.5, 0, .9, .5), opacity .5s ease-in, filter .3s ease; }
+.fx-shatter__shard::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, .05) 70%, rgba(255, 255, 255, 0)); }
+.fx-shatter__snap { position: absolute; inset: 0 auto auto 0; width: 100vw; }
+/* pre-built while hovering a link: laid out, kept invisible (opacity restyles nothing inside) */
+.fx-shatter.is-prep { opacity: 0; }
+.fx-shatter__snap > body { margin: 0; }
+/* the fall itself is set inline per shard (transform / opacity / delay) by glass-shatter.ts */
+.fx-shatter__cracks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fx-shatter__cracks line, .fx-shatter__cracks polygon { stroke: rgba(255, 255, 255, .8); stroke-width: 1.3; fill: none; stroke-linejoin: round; }
+.fx-shatter__shard { contain: layout paint; }
+.fx-shatter__shard.is-inner { transition-duration: .55s, .45s, .3s; }
+.fx-shatter__cracks circle { fill: rgba(255, 255, 255, .9); filter: blur(4px); }
+.fx-shatter.is-breaking .fx-shatter__cracks { opacity: 0; transition: opacity .25s ease .08s; }
+html.fx-fading body { opacity: 0; transition: opacity .2s ease; }
+
+/* ---- Reduced motion: every moving part stops (static versions stay) ---- */
+@media (prefers-reduced-motion: reduce) {
+  .fx-trail, .fx-follow .fx-l { transition: none !important; transform: none !important; }
+  .fx-pond, .fx-shatter { display: none !important; }
+}
+/* dev review only (?fxhold): freeze the shards mid-fall */
+.fx-shatter.is-held .fx-shatter__shard { transition-duration: 6s, 6s, .3s; transition-timing-function: cubic-bezier(0, .35, .1, 1); }
+/* shatter copies: freeze everything and drop the costly paint work (blur, fixed backdrop) so
+   all shards paint on the next frame */
+.fx-shatter__snap *, .fx-shatter__snap *::before, .fx-shatter__snap *::after {
+  animation: none !important; transition: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; will-change: auto !important;
+}
+.fx-shatter__snap > body::before { display: none !important; }
