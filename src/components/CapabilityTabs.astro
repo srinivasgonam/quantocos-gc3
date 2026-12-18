@@ -35,7 +35,7 @@ const t = useT(locale);
       const c = caps['cap-' + tr];
       const items = catalogueFor(tr, 'home');
       return (
-        <article class="ctabs__panel glass" data-tabpanel={i} id={`${uid}-p${i}`} aria-labelledby={`${uid}-h${i}`}>
+        <div class="ctabs__panel glass" data-tabpanel={i} id={`${uid}-p${i}`} aria-labelledby={`${uid}-h${i}`}>
           <header class="ctabs__head">
             <CapGlyph track={tr} size={44} />
             <div>
@@ -74,7 +74,7 @@ const t = useT(locale);
             <a class="btn btn--text" href={href('cap-' + tr, locale)}>{t('page.cap-' + tr as any)}: {t('cta.openTrack')}<Icon name="arrow" /></a>
             <span class="mono subtle">{pod.published ? `${pod.credits} ${t('price.credits')} · ${formatUSD(CREDIT_RATE, locale)} ${t('price.perCredit')}` : t('price.scopedNote')}</span>
           </footer>
-        </article>
+        </div>
       );
     })}
   </div>

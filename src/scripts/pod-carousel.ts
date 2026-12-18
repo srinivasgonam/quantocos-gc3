@@ -109,6 +109,8 @@ function init(root: HTMLElement) {
       // Full-bleed photo card (self-hosted Unsplash, see src/data/photos.ts) under a dark scrim so text stays readable.
       face.classList.add('has-photo');
       const img = document.createElement('img');
+      // PageSpeed pass 2026-12-18: lazy so the photos load as the carousel nears the viewport, not during page load.
+      img.loading = 'lazy';
       img.className = 'pc-photo'; img.src = item.photo.src; img.srcset = item.photo.srcset;
       img.sizes = '(max-width: 640px) 200px, 300px'; img.alt = item.photo.alt;
       img.width = 800; img.height = 1000; img.decoding = 'async'; img.draggable = false;

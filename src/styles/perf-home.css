@@ -22,3 +22,19 @@ body[data-page='home'] main :is(
 
 /* Keep the fixed globe and the hero ink on their own compositor layers. */
 .planet-canvas, .fs-canvas { transform: translateZ(0); }
+
+/* PageSpeed pass (2026-12-18; revert: sh _backups/REVERT-PAGESPEED.sh).
+   The globe now starts after page load, so the canvas carries a CSS copy of the globe shader's own
+   backdrop (navy #040a1e fading toward the edges + a soft blue halo). The WebGL frame paints over it
+   opaquely once it runs, so there is no colour jump. Where WebGL is skipped (html[data-gpu='none'])
+   this stays as the static backdrop, with the halo in the globe's resting spot. */
+.planet-canvas {
+  background:
+    radial-gradient(38vmax 38vmax at 50% 112%, rgba(58, 108, 255, .22), transparent 70%),
+    radial-gradient(120% 120% at 50% 50%, #040a1e 0%, #030716 55%, #02040d 100%);
+}
+html[data-gpu='none'] .planet-canvas {
+  background:
+    radial-gradient(30vmax 30vmax at 50% 58%, rgba(58, 108, 255, .28), rgba(193, 250, 255, .05) 55%, transparent 72%),
+    radial-gradient(120% 120% at 50% 50%, #040a1e 0%, #030716 55%, #02040d 100%);
+}

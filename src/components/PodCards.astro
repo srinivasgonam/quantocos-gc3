@@ -38,7 +38,7 @@ const maxCredits = 360;
               </ul>
             </details>
           )}
-          <a class="btn btn--text" href={href(pageOf(tr), locale)}>{t('cta.podDetails')}<Icon name="arrow" /></a>
+          <a class="btn btn--text" href={href(pageOf(tr), locale)}>{t('cta.podDetails')}<span class="visually-hidden"> · {p.name}</span><Icon name="arrow" /></a>
         </li>
       );
     })}

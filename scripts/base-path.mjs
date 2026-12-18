@@ -36,6 +36,8 @@ for (const f of files) {
   s = s.replace(re(String.raw`(":\s*")ROOT`), add);
   // CSS url(/…).
   s = s.replace(re(String.raw`(url\(['"]?)ROOT`), add);
+  // Bundled JS asset URLs, e.g. the globe worker: new URL(`/_astro/worker-….js`, import.meta.url) (2026-12-18).
+  if (f.endsWith('.js')) s = s.replace(re(String.raw`(new URL\([\x60'"])ROOT`), add);
   // Absolute URLs on this origin (canonicals, hreflang, sitemap, robots, og).
   if (ORIGIN) s = s.split(ORIGIN + '/').join(ORIGIN + BASE + '/').split(ORIGIN + BASE + BASE + '/').join(ORIGIN + BASE + '/');
   if (s !== before) { writeFileSync(f, s); changed++; }

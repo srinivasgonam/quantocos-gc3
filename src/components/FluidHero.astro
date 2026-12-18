@@ -65,6 +65,13 @@ function fluidSimulation(canvas) {
 
     if (isMobile())
         config.SHADING = false;
+    // PageSpeed pass 2026-12-18: phones / low-end machines get a coarser simulation grid and fewer
+    // pressure solves. The ink still looks the same at hero size; it just costs ~half the GPU time.
+    if (window.__qcGpu === 'low') {
+        config.SIM_RESOLUTION = 128;
+        config.DYE_RESOLUTION = 384;
+        config.PRESSURE_ITERATIONS = 12;
+    }
     if (!ext.supportLinearFiltering) {
         config.SHADING = false;
         config.BLOOM = false;
@@ -1238,7 +1245,10 @@ function fluidSimulation(canvas) {
 }
 
 const fsCanvas = document.querySelector('.fs-canvas');
-if (fsCanvas) {
+// PageSpeed pass 2026-12-18 (revert: sh _backups/REVERT-PAGESPEED.sh): with no real GPU
+// (window.__qcGpu === 'none', see Base.astro) the sim would run on the CPU at 100+ ms a frame,
+// so the static hero base shows instead. The headline stagger above still plays.
+if (fsCanvas && window.__qcGpu !== 'none') {
     try { fluidSimulation(fsCanvas); }
     catch (err) { console.warn('[FluidHero] WebGL unavailable, showing the static base.', err); }
 }

@@ -107,7 +107,8 @@ const explore = [
     <h1 id="hero-h" class="fs-h1" aria-label={heroTitle}>
       {heroTitleWords.map((w, i) => <><span class="fs-w fs-w--h" aria-hidden="true" style={`--d:${100 + i * 40}ms`}>{w}</span>{' '}</>)}
     </h1>
-    <p class="fs-sub" aria-label={h.hero.intro}>
+    <p class="fs-sub">
+      <span class="visually-hidden">{h.hero.intro}</span>
       {heroIntroWords.map((w, i) => <><span class="fs-w fs-w--s" aria-hidden="true" style={`--d:${380 + i * 8}ms`}>{w}</span>{' '}</>)}
     </p>
     <div class="fs-formwrap fs-rv" style="--d:520ms">
