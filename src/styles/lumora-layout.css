@@ -16,8 +16,8 @@
   --l-pad-y: clamp(80px, 9vw, 112px);
   --l-radius-card: 32px;   /* Lumora 2rem */
   --l-radius-sm: 20px;     /* Lumora 1.25rem */
-  --l-ink: rgba(10, 10, 12, .62);
-  --l-line: rgba(255, 255, 255, .1);
+  --l-ink: rgb(var(--bindu-void-rgb) / .62);
+  --l-line: rgb(var(--bindu-shunya-rgb) / .1);
   --a-radius: var(--l-radius-sm);
   --a-radius-lg: var(--l-radius-card);
 }
@@ -33,7 +33,7 @@ body[data-page='home'] .sec .eyebrow,
 body[data-page='home'] .a-eyebrow {
   display: inline-flex; align-items: center; gap: 8px; width: fit-content;
   margin: 0 0 20px; padding: 6px 14px; border: 1px solid var(--l-line); border-radius: 9999px;
-  background: rgba(255, 255, 255, .03);
+  background: rgb(var(--bindu-shunya-rgb) / .03);
   font-family: var(--a-font); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
   color: var(--a-ink);
 }
@@ -80,7 +80,7 @@ body[data-page='home'] .sec .needs.v-cards > li > a::before {
 }
 body[data-page='home'] .sec .needs.v-cards > li > a:hover,
 body[data-page='home'] .sec .needs.v-cards > li > a:focus-visible {
-  background: rgba(255, 255, 255, .06) !important; padding-left: 32px; padding-right: 20px;
+  background: rgb(var(--bindu-shunya-rgb) / .06) !important; padding-left: 32px; padding-right: 20px;
 }
 body[data-page='home'] .sec .needs.v-cards strong { display: block; font-size: clamp(18px, 1.8vw, 22px); font-weight: 500; letter-spacing: -.01em; }
 body[data-page='home'] .sec .needs.v-cards .subtle { display: block; margin-top: 4px; color: var(--a-muted); }
@@ -91,7 +91,7 @@ body[data-page='home'] .sec .needs.v-cards .needs__pod {
 /* ---- 5. Stats as Lumora's black "by the numbers" panel ----------------- */
 body[data-page='home'] .a-stats {
   margin-top: clamp(48px, 6vw, 80px); padding: clamp(40px, 5vw, 64px) clamp(24px, 4vw, 64px);
-  border-radius: var(--l-radius-card); background: rgba(6, 6, 8, .82); border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-card); background: rgb(var(--bindu-void-rgb) / .82); border: 1px solid var(--l-line);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   column-gap: 32px; row-gap: 48px;
 }
@@ -113,14 +113,14 @@ body[data-page='home'] .a-cta-card > p { margin: 20px 0 0; }
 }
 body[data-page='home'] .a-cta-card :is(.a-h2, h2, p) { margin-inline: 0; text-align: left; }
 /* scrolled header: solid enough that content passing underneath doesn't read through */
-body[data-page='home'] .site-header.a-scrolled { background: rgba(4, 6, 15, .92); }
+body[data-page='home'] .site-header.a-scrolled { background: rgb(var(--bindu-void-rgb) / .92); }
 
 /* ---- 7. Footer: rounded top + giant watermark -------------------------- */
-body[data-page='home'] .footer { position: relative; overflow: hidden; border-radius: var(--l-radius-card) var(--l-radius-card) 0 0; background: #060608; }
+body[data-page='home'] .footer { position: relative; overflow: hidden; border-radius: var(--l-radius-card) var(--l-radius-card) 0 0; background: var(--bindu-void); }
 body[data-page='home'] .footer::after {
   content: 'QUANTOCOS'; position: absolute; inset-inline: 0; bottom: -.12em; z-index: 0; text-align: center;
   font-family: var(--a-font); font-size: clamp(64px, 15vw, 208px); font-weight: 700; line-height: 1; letter-spacing: -.02em;
-  color: rgba(255, 255, 255, .04); pointer-events: none; user-select: none;
+  color: rgb(var(--bindu-shunya-rgb) / .04); pointer-events: none; user-select: none;
 }
 body[data-page='home'] .footer > * { position: relative; z-index: 1; }
 

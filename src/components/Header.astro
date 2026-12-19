@@ -141,7 +141,7 @@ const trackPrice = (track: keyof typeof PODS) => {
 <style>
   .site-header {
     position: sticky; top: 0; z-index: var(--z-header);
-    background: rgb(5 6 10 / 0.9); border-bottom: 1px solid var(--line);
+    background: rgb(var(--bindu-void-rgb) / 0.9); border-bottom: 1px solid var(--line);
   }
   @supports (backdrop-filter: blur(1px)) {
     .site-header { backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
@@ -167,12 +167,12 @@ const trackPrice = (track: keyof typeof PODS) => {
   .mega__panel {
     position: absolute; inset-inline: 0; top: 100%; z-index: var(--z-menu);
     background: var(--void-1); border-bottom: 1px solid var(--line);
-    box-shadow: 0 34px 55px -21px rgb(0 0 0 / .7);
+    box-shadow: 0 34px 55px -21px rgb(var(--bindu-void-rgb) / .7);
     animation: megaIn var(--t-base) var(--ease-out);
   }
   .mega__panel::before { content: ''; position: absolute; inset-inline: 0; top: 0; block-size: 1px; background: var(--spectrum); opacity: .35; }
   @keyframes megaIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-  .mega-scrim { position: fixed; inset: var(--header-h) 0 0; z-index: calc(var(--z-menu) - 1); background: rgb(2 3 6 / .62); animation: scrimIn var(--t-base) var(--ease-out); }
+  .mega-scrim { position: fixed; inset: var(--header-h) 0 0; z-index: calc(var(--z-menu) - 1); background: rgb(var(--bindu-void-rgb) / .62); animation: scrimIn var(--t-base) var(--ease-out); }
   @keyframes scrimIn { from { opacity: 0; } }
 
   .mega__grid {
@@ -232,7 +232,7 @@ const trackPrice = (track: keyof typeof PODS) => {
 
   /* Drawer */
   .drawer { position: fixed; inset: 0; z-index: var(--z-drawer); }
-  .drawer__scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.6); }
+  .drawer__scrim { position: absolute; inset: 0; background: rgb(var(--bindu-void-rgb) / 0.6); }
   .drawer__panel {
     position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: min(420px, 100%);
     background: var(--void-1); border-inline-start: 1px solid var(--line); overflow-y: auto;

@@ -67,7 +67,7 @@
 .sec .v-cards > .card, .sec .v-cards > li > .card, .sec .v-steps > .step {
   background-image: radial-gradient(320px circle at var(--cx, -9999px) var(--cy, -9999px), rgb(var(--gold-rgb) / .09), transparent 65%);
 }
-.sec.is-light .v-cards > .card, .sec.is-light .v-cards > li > .card { background-image: radial-gradient(320px circle at var(--cx, -9999px) var(--cy, -9999px), rgb(143 101 34 / .08), transparent 65%); }
+.sec.is-light .v-cards > .card, .sec.is-light .v-cards > li > .card { background-image: radial-gradient(320px circle at var(--cx, -9999px) var(--cy, -9999px), rgb(var(--bindu-shunya-rgb) / .08), transparent 65%); }
 
 /* ==========================================================================
    capabilities (pods) — "Pod Lab"
@@ -75,13 +75,13 @@
    cards with a lit top edge, violet ambient from the top end corner.
    ========================================================================== */
 :root[data-category='capabilities'] {
-  --sk-bg: #090b12;
-  --sk-tex: radial-gradient(circle, rgb(233 230 223 / .085) 1px, transparent 1.4px);
+  --sk-bg: var(--bindu-void);
+  --sk-tex: radial-gradient(circle, rgb(var(--bindu-shunya-rgb) / .085) 1px, transparent 1.4px);
   --sk-tex-size: 22px 22px;
   --sk-ambient: radial-gradient(900px 520px at 100% 0%, color-mix(in srgb, var(--cat-hair) 11%, transparent), transparent 70%);
   --sk-radius: 10px;
   --sk-card-radius: 10px;
-  --sk-card-bg: rgb(18 21 32 / .82);
+  --sk-card-bg: rgb(var(--bindu-void-2-rgb) / .82);
   --sk-title-font: var(--font-display);
   --sk-title-weight: 600;
   --sk-title-tracking: -.035em;
@@ -106,7 +106,7 @@
 :root[data-category='capabilities'] .sec:not(.is-light) .v-cards > .card,
 :root[data-category='capabilities'] .sec:not(.is-light) .v-cards > li > .card,
 :root[data-category='capabilities'] .sec:not(.is-light) .v-steps > .step {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 21px 34px -24px rgb(0 0 0 / .9);
+  box-shadow: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / .07), 0 21px 34px -24px rgb(var(--bindu-void-rgb) / .9);
   transition: border-color var(--t-base), transform var(--t-base) var(--ease-out), box-shadow var(--t-base);
 }
 :root[data-category='capabilities'] .sec:not(.is-light) .v-cards > li > a.card:hover {
@@ -119,7 +119,7 @@
    the eyebrow, cards drawn as ruled columns rather than boxes.
    ========================================================================== */
 :root[data-category='solutions'] {
-  --sk-bg: #0b0b0e;
+  --sk-bg: var(--bindu-void);
   --sk-tex: var(--sk-noise);
   --sk-tex-size: 180px 180px;
   --sk-ambient: radial-gradient(800px 480px at 0% 100%, color-mix(in srgb, var(--cat-hair) 7%, transparent), transparent 70%);
@@ -146,13 +146,13 @@
    lit from the bottom start corner in the sector green.
    ========================================================================== */
 :root[data-category='industries'] {
-  --sk-bg: #090c0d;
+  --sk-bg: var(--bindu-void);
   --sk-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cdefs%3E%3Cpath id='b' d='M260 70c92 0 182 62 170 168s-80 196-184 184S80 340 92 236 168 70 260 70z'/%3E%3C/defs%3E%3Cg fill='none' stroke='%23e9e6df' stroke-opacity='.05' vector-effect='non-scaling-stroke'%3E%3Cuse href='%23b'/%3E%3Cuse href='%23b' transform='translate(260 260) scale(.8) translate(-260 -260)'/%3E%3Cuse href='%23b' transform='translate(260 260) scale(.6) translate(-260 -260)'/%3E%3Cuse href='%23b' transform='translate(260 260) scale(.4) translate(-260 -260)'/%3E%3Cuse href='%23b' transform='translate(260 260) scale(1.2) translate(-260 -260)'/%3E%3Cuse href='%23b' transform='translate(260 260) scale(1.4) translate(-260 -260)'/%3E%3C/g%3E%3C/svg%3E");
   --sk-tex-size: 520px 520px;
   --sk-ambient: radial-gradient(1000px 600px at 50% 120%, color-mix(in srgb, var(--cat-hair) 8%, transparent), transparent 70%);
   --sk-radius: 18px;
   --sk-card-radius: 14px;
-  --sk-card-bg: rgb(17 22 24 / .9);
+  --sk-card-bg: rgb(var(--bindu-void-2-rgb) / .9);
 }
 :root[data-category='industries'] .sec .eyebrow {
   display: inline-block; padding: 6px 13px; border: 1px solid rgb(var(--gold-rgb) / .35); border-radius: 99px;
@@ -170,17 +170,17 @@
    in the frame corner, dashed card outlines.
    ========================================================================== */
 :root[data-category='model'] {
-  --sk-bg: #080a12;
+  --sk-bg: var(--bindu-void);
   --sk-tex:
-    linear-gradient(rgb(233 230 223 / .045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(233 230 223 / .045) 1px, transparent 1px);
+    linear-gradient(rgb(var(--bindu-shunya-rgb) / .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--bindu-shunya-rgb) / .045) 1px, transparent 1px);
   --sk-tex-size: 34px 34px;
   --sk-ambient:
     radial-gradient(circle at 100% 0%, transparent 233px, color-mix(in srgb, var(--cat-hair) 22%, transparent) 233px, transparent 234px, transparent 377px, color-mix(in srgb, var(--cat-hair) 16%, transparent) 377px, transparent 378px, transparent 610px, color-mix(in srgb, var(--cat-hair) 10%, transparent) 610px, transparent 611px),
     radial-gradient(900px 600px at 100% 0%, color-mix(in srgb, var(--cat-hair) 8%, transparent), transparent 70%);
   --sk-radius: 0;
   --sk-card-radius: 0;
-  --sk-card-bg: rgb(12 14 24 / .9);
+  --sk-card-bg: rgb(var(--bindu-void-1-rgb) / .9);
 }
 /* Grid is two layers: repeat it for both. */
 :root[data-category='model'] .sec:not(.is-light) .frame {
@@ -199,8 +199,8 @@
    gold bar on top, crisp small radius.
    ========================================================================== */
 :root[data-category='pricing'] {
-  --sk-bg: #0b0c10;
-  --sk-tex: repeating-linear-gradient(to bottom, transparent 0 33px, rgb(233 230 223 / .04) 33px 34px);
+  --sk-bg: var(--bindu-void);
+  --sk-tex: repeating-linear-gradient(to bottom, transparent 0 33px, rgb(var(--bindu-shunya-rgb) / .04) 33px 34px);
   --sk-tex-size: auto;
   --sk-ambient: radial-gradient(700px 420px at 0% 0%, color-mix(in srgb, var(--cat-hair) 7%, transparent), transparent 70%);
   --sk-radius: 4px;
@@ -222,7 +222,7 @@
    serif titles, cards with a gold spine on the start edge.
    ========================================================================== */
 :root[data-category='resources'] {
-  --sk-bg: #0c0b0d;
+  --sk-bg: var(--bindu-void);
   --sk-tex: var(--sk-noise);
   --sk-tex-size: 180px 180px;
   --sk-ambient: radial-gradient(800px 500px at 100% 100%, color-mix(in srgb, var(--cat-hair) 7%, transparent), transparent 70%);
@@ -248,7 +248,7 @@
    film grain, large radius, frosted cards, generous serif titles.
    ========================================================================== */
 :root[data-category='company'] {
-  --sk-bg: #0b0a09;
+  --sk-bg: var(--bindu-void);
   --sk-tex: var(--sk-noise);
   --sk-tex-size: 180px 180px;
   --sk-ambient:
@@ -256,7 +256,7 @@
     radial-gradient(40% 260px at 15% -80px, rgb(var(--gold-rgb) / .1), transparent 75%);
   --sk-radius: 24px;
   --sk-card-radius: 16px;
-  --sk-card-bg: rgb(26 23 20 / .55);
+  --sk-card-bg: rgb(var(--bindu-void-2-rgb) / .55);
   --sk-title-weight: 350;
   --sk-title-tracking: -.025em;
   --sk-title-scale: 1.1;
@@ -269,7 +269,7 @@
 :root[data-category='company'] .sec:not(.is-light) .v-cards > .card,
 :root[data-category='company'] .sec:not(.is-light) .v-cards > li > .card,
 :root[data-category='company'] .sec:not(.is-light) .v-steps > .step {
-  border-color: rgb(var(--soma-rgb) / .09); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06);
+  border-color: rgb(var(--soma-rgb) / .09); box-shadow: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / .06);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 :root[data-category='company'] .sec .frame::before { inset-inline: 10%; }

@@ -153,7 +153,7 @@
 }
 [dir='rtl'].motion .sec .take .mark { background-position: 100% 88%; }
 .motion .sec .frame.framed-in .take .mark { background-size: 100% .42em; }
-.motion .sec.is-light .take .mark { background-image: linear-gradient(rgb(143 101 34 / .16), rgb(143 101 34 / .16)); }
+.motion .sec.is-light .take .mark { background-image: linear-gradient(rgb(var(--bindu-shunya-rgb) / .16), rgb(var(--bindu-shunya-rgb) / .16)); }
 
 /* d. Gold sweep across rows on hover */
 @media (hover: hover) {

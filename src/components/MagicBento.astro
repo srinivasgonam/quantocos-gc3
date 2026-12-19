@@ -168,7 +168,7 @@ const steps = [
     position: relative; isolation: isolate; overflow: hidden;
     display: grid; grid-template-rows: 1fr auto; gap: var(--s-21);
     padding: var(--s-21); border-radius: var(--r-21);
-    background: linear-gradient(180deg, rgb(21 24 35 / .72), rgb(9 11 17 / .82));
+    background: linear-gradient(180deg, rgb(var(--bindu-void-2-rgb) / .72), rgb(var(--bindu-void-1-rgb) / .82));
     border: 1px solid var(--line);
     box-shadow: var(--edge-highlight);
     transition: transform var(--t-base) var(--ease-out), border-color var(--t-base);
@@ -224,7 +224,7 @@ const steps = [
   .is-done .art-spec__n { color: var(--gold-light); border-color: rgb(var(--gold-rgb) / .6); }
 
   /* 03 AI workflow */
-  .art-ai { border: 1px solid var(--line); border-radius: var(--r-13); background: var(--surface-light, rgb(5 6 10 / .5)); overflow: hidden; }
+  .art-ai { border: 1px solid var(--line); border-radius: var(--r-13); background: var(--surface-light, rgb(var(--bindu-void-rgb) / .5)); overflow: hidden; }
   .art-ai__head { display: flex; align-items: center; gap: var(--s-8); padding: var(--s-13); border-bottom: 1px solid var(--line); font-size: var(--fs-xs); color: var(--text-muted); }
   .art-ai__badge { font: 600 0.6875rem var(--font-mono); padding: 2px 8px; border-radius: var(--r-pill); background: rgb(var(--gold-rgb) / .14); color: var(--gold-light); border: 1px solid rgb(var(--gold-rgb) / .4); }
   .art-ai__steps { list-style: none; margin: 0; padding: var(--s-8) var(--s-13) var(--s-13); display: grid; position: relative; }
@@ -242,7 +242,7 @@ const steps = [
   .is-done .art-ai__steps .dot::after { transform: none; }
 
   /* 04 Workspace */
-  .art-ws__doc { position: relative; border: 1px solid var(--line); border-radius: var(--r-13); background: var(--surface-light, rgb(5 6 10 / .5)); padding: var(--s-13) var(--s-21) var(--s-21); display: grid; gap: 9px; }
+  .art-ws__doc { position: relative; border: 1px solid var(--line); border-radius: var(--r-13); background: var(--surface-light, rgb(var(--bindu-void-rgb) / .5)); padding: var(--s-13) var(--s-21) var(--s-21); display: grid; gap: 9px; }
   .art-ws__title { font-size: var(--fs-sm); font-weight: 600; margin-bottom: 4px; }
   .ln { display: block; block-size: 6px; inline-size: var(--w); border-radius: 3px; background: rgb(var(--soma-rgb) / .1); }
   .ln--sel { background: rgb(var(--gold-rgb) / .22); box-shadow: inset -2px 0 0 var(--gold-light); }

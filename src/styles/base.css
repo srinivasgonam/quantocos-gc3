@@ -146,8 +146,8 @@ html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockq
 }
 .btn svg { inline-size: 1.05em; block-size: 1.05em; flex: none; }
 [dir='rtl'] .btn svg.arrow { transform: scaleX(-1); }
-.btn--gold { background: var(--gold-metal); color: var(--on-gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 24px -10px rgb(var(--gold-rgb) / 0.6); }
-.btn--gold:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 13px 34px -10px rgb(var(--gold-rgb) / 0.7); }
+.btn--gold { background: var(--gold-metal); color: var(--on-gold); box-shadow: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / 0.35), 0 8px 24px -10px rgb(var(--gold-rgb) / 0.6); }
+.btn--gold:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / 0.4), 0 13px 34px -10px rgb(var(--gold-rgb) / 0.7); }
 .btn--ghost { border: 1px solid var(--line-ui); color: var(--soma); background: rgb(var(--soma-rgb) / 0.02); }
 .btn--ghost:hover { border-color: var(--soma); background: rgb(var(--soma-rgb) / 0.06); }
 .btn--text { min-height: 44px; padding-inline: 0; color: var(--gold-light); border-radius: var(--r-3); }
@@ -170,7 +170,7 @@ html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockq
    shift; isolation keeps their z-index from leaking into the page. */
 .btn.btn-glow {
   --glow-fill: var(--gold-metal);
-  --glow-inset: inset 0 1px 0 rgb(255 255 255 / 0.35);   /* same highlight as .btn--gold */
+  --glow-inset: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / 0.35);   /* same highlight as .btn--gold */
   --glow-gradient: conic-gradient(from calc(var(--glow-start) + var(--glow-angle, 0deg)),
       var(--glow-c1), var(--glow-c2), var(--glow-c3), var(--glow-c4), var(--glow-c5), var(--glow-c6), var(--glow-c1));
   position: relative; isolation: isolate;
@@ -194,7 +194,7 @@ html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockq
   background:
     var(--glow-fill) padding-box,
     linear-gradient(to top, transparent 20%, rgb(var(--gold-rgb) / calc(1 - var(--glow-top-fade)))) border-box,
-    linear-gradient(rgb(5 6 10 / calc(1 - var(--glow-ring-opacity))), rgb(5 6 10 / calc(1 - var(--glow-ring-opacity)))) border-box,
+    linear-gradient(rgb(var(--bindu-void-rgb) / calc(1 - var(--glow-ring-opacity))), rgb(var(--bindu-void-rgb) / calc(1 - var(--glow-ring-opacity)))) border-box,
     var(--glow-gradient) border-box;
   box-shadow: var(--glow-inset);
   pointer-events: none;
@@ -205,8 +205,8 @@ html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockq
   border-radius: var(--r-pill); padding: var(--glow-spread);
   background: var(--glow-gradient) content-box;
   filter: blur(var(--glow-blur));
-  -webkit-mask: linear-gradient(to top, #000 30%, rgb(0 0 0 / 0.45) 62%, transparent 92%);
-          mask: linear-gradient(to top, #000 30%, rgb(0 0 0 / 0.45) 62%, transparent 92%);
+  -webkit-mask: linear-gradient(to top, #000 30%, rgb(var(--bindu-void-rgb) / 0.45) 62%, transparent 92%);
+          mask: linear-gradient(to top, #000 30%, rgb(var(--bindu-void-rgb) / 0.45) 62%, transparent 92%);
   opacity: var(--glow-opacity);
   transform: translateY(var(--glow-drop));
   transition: opacity var(--glow-duration) var(--glow-ease), transform var(--glow-duration) var(--glow-ease);
@@ -233,16 +233,16 @@ html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockq
 /* Light backgrounds: add data-surface="light" to the section. Text tokens are
    redefined here (they are computed at :root, so they must be re-declared). */
 [data-surface='light'], .section--band:not(.scene) {
-  --surface-light: #f3efe6;
-  --soma: #0b0d14; --soma-rgb: 11 13 20;
-  --text: #0b0d14;
-  --text-muted: rgb(11 13 20 / 0.74);   /* ≈ 9:1 on #f3efe6 */
-  --text-subtle: rgb(11 13 20 / 0.62);  /* ≈ 6:1 */
-  --line: rgb(11 13 20 / 0.12); --line-strong: rgb(11 13 20 / 0.22); --line-ui: rgb(11 13 20 / 0.44);
+  --surface-light: var(--bindu-shunya);
+  --soma: var(--bindu-void-1); --soma-rgb: 11 13 20;
+  --text: var(--bindu-void-1);
+  --text-muted: rgb(var(--bindu-void-1-rgb) / 0.74);   /* ≈ 9:1 on var(--bindu-shunya) */
+  --text-subtle: rgb(var(--bindu-void-1-rgb) / 0.62);  /* ≈ 6:1 */
+  --line: rgb(var(--bindu-void-1-rgb) / 0.12); --line-strong: rgb(var(--bindu-void-1-rgb) / 0.22); --line-ui: rgb(var(--bindu-void-1-rgb) / 0.44);
   --gold: var(--t-ink);                 /* theme accent deepened for text on light: ≥ 4.5:1 */
   --gold-rgb: var(--t-ink-rgb);         /* = --gold above, for alpha tints */
   --gold-light: var(--t-ink-light);
-  --focus: 0 0 0 2px #f3efe6, 0 0 0 4px var(--t-ink-light);
+  --focus: 0 0 0 2px var(--bindu-shunya), 0 0 0 4px var(--t-ink-light);
   color-scheme: light;
   background-color: var(--surface-light);
   color: var(--text);
@@ -250,7 +250,7 @@ html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockq
 /* A themed element (e.g. a pod card) inside a light band: its accent in the ink shade. */
 :is([data-surface='light'], .section--band:not(.scene)) [data-theme] {
   --gold: var(--t-ink); --gold-rgb: var(--t-ink-rgb); --gold-light: var(--t-ink-light);
-  --focus: 0 0 0 2px #f3efe6, 0 0 0 4px var(--t-ink-light);
+  --focus: 0 0 0 2px var(--bindu-shunya), 0 0 0 4px var(--t-ink-light);
 }
 /* Surfaces inside a light band: a soft dark tint instead of dark glass. */
 [data-surface='light'] :is(.glass, .panel), .section--band:not(.scene) :is(.glass, .panel) {
@@ -271,9 +271,9 @@ html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockq
 [data-surface='light'] .card-link:hover { background-color: rgb(var(--soma-rgb) / 0.06); }
 /* Art tiles inside a light section stay dark, so restore the dark palette there. */
 [data-surface='light'] .ecard__art, .section--band:not(.scene) .ecard__art {
-  --soma: #f3efe6; --soma-rgb: 243 239 230; --gold: var(--t-accent); --gold-rgb: var(--t-accent-rgb); --gold-light: var(--t-accent-light);
-  --text: #f3efe6; --text-muted: rgb(243 239 230 / 0.74); --text-subtle: rgb(243 239 230 / 0.6);
-  --line: rgb(243 239 230 / 0.12); --line-strong: rgb(243 239 230 / 0.22);
+  --soma: var(--bindu-shunya); --soma-rgb: 243 239 230; --gold: var(--t-accent); --gold-rgb: var(--t-accent-rgb); --gold-light: var(--t-accent-light);
+  --text: var(--bindu-shunya); --text-muted: rgb(var(--bindu-shunya-rgb) / 0.74); --text-subtle: rgb(var(--bindu-shunya-rgb) / 0.6);
+  --line: rgb(var(--bindu-shunya-rgb) / 0.12); --line-strong: rgb(var(--bindu-shunya-rgb) / 0.22);
 }
 [data-surface='light'] .btn.btn-glow { --glow-opacity: 0.2; --glow-opacity-hover: 0.38; --glow-opacity-active: 0.15; }
 
@@ -391,20 +391,20 @@ html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockq
 .field .hint { font-size: var(--fs-xs); color: var(--text-subtle); }
 .input {
   inline-size: 100%; min-height: 48px; padding: 0.75rem 0.95rem; border-radius: var(--r-13);
-  background: rgb(5 6 10 / 0.6); border: 1px solid var(--line-ui); color: var(--soma);
+  background: rgb(var(--bindu-void-rgb) / 0.6); border: 1px solid var(--line-ui); color: var(--soma);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 textarea.input { min-height: 8.5rem; resize: vertical; line-height: 1.5; }
 .input:hover { border-color: rgb(var(--soma-rgb) / 0.6); }
 .input:focus-visible { border-color: var(--gold-light); box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.35); border-radius: var(--r-13); }
-.input[aria-invalid='true'] { border-color: #ff8a80; }
-.field-error { color: #ffb4ab; font-size: var(--fs-sm); display: flex; gap: var(--s-8); align-items: flex-start; }
+.input[aria-invalid='true'] { border-color: var(--bindu-raga-red); }
+.field-error { color: var(--bindu-raga-red); font-size: var(--fs-sm); display: flex; gap: var(--s-8); align-items: flex-start; }
 .field-error:empty { display: none; }
 .check { display: flex; gap: var(--s-13); align-items: flex-start; font-size: var(--fs-sm); color: var(--text-muted); }
 .check input { inline-size: 22px; block-size: 22px; accent-color: var(--gold); margin-top: 2px; flex: none; }
 .form-status { border-radius: var(--r-13); padding: var(--s-21); border: 1px solid var(--line-strong); }
 .form-status:empty { display: none; }
-.form-status[data-state='error'] { border-color: #ff8a80; background: rgb(255 138 128 / 0.06); }
+.form-status[data-state='error'] { border-color: var(--bindu-raga-red); background: rgb(var(--bindu-raga-red-rgb) / 0.06); }
 .form-status[data-state='ok'] { border-color: rgb(var(--gold-rgb) / 0.6); background: rgb(var(--gold-rgb) / 0.06); }
 
 /* ---- Tables -------------------------------------------------------------- */

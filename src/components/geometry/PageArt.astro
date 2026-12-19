@@ -22,8 +22,8 @@ const tiles = [60, 120, 240, 360].map((c) => ({ c, s: Math.sqrt(c) * 8.6 }));
 <svg class:list={['art', `art--${variant}`, cls]} viewBox={`0 0 ${V} ${V}`} fill="none" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} focusable="false">
   <defs>
     <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7B00FF" /><stop offset=".13" stop-color="#3300FF" /><stop offset=".24" stop-color="#0055FF" /><stop offset=".37" stop-color="#0099FF" />
-      <stop offset=".5" stop-color="#00DDAA" /><stop offset=".63" stop-color="#AAFF00" /><stop offset=".73" stop-color="#FFDD00" /><stop offset=".84" stop-color="#FF8800" /><stop offset="1" stop-color="#FF2200" />
+      <stop offset="0" style="stop-color: var(--bindu-raga-violet)" /><stop offset=".13" style="stop-color: var(--bindu-raga-indigo)" /><stop offset=".24" style="stop-color: var(--bindu-raga-blue)" /><stop offset=".37" style="stop-color: var(--bindu-raga-cyan)" />
+      <stop offset=".5" style="stop-color: var(--bindu-raga-teal)" /><stop offset=".63" style="stop-color: var(--bindu-raga-green)" /><stop offset=".73" style="stop-color: var(--bindu-raga-yellow)" /><stop offset=".84" style="stop-color: var(--bindu-raga-orange)" /><stop offset="1" style="stop-color: var(--bindu-raga-red)" />
     </linearGradient>
     <radialGradient id={`${gid}-glow`}><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".35" /><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0" /></radialGradient>
   </defs>

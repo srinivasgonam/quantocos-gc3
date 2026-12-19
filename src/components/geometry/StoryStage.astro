@@ -20,8 +20,8 @@ const broken = [[0, 6], [1, 2], [3, 4], [5, 0], [2, 3]];
 <svg class="stage" viewBox="0 0 610 610" fill="none" data-stage data-state="2" aria-hidden="true">
   <defs>
     <linearGradient id="stage-spec" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7B00FF" /><stop offset=".13" stop-color="#3300FF" /><stop offset=".24" stop-color="#0055FF" /><stop offset=".37" stop-color="#0099FF" />
-      <stop offset=".5" stop-color="#00DDAA" /><stop offset=".63" stop-color="#AAFF00" /><stop offset=".73" stop-color="#FFDD00" /><stop offset=".84" stop-color="#FF8800" /><stop offset="1" stop-color="#FF2200" />
+      <stop offset="0" style="stop-color: var(--bindu-raga-violet)" /><stop offset=".13" style="stop-color: var(--bindu-raga-indigo)" /><stop offset=".24" style="stop-color: var(--bindu-raga-blue)" /><stop offset=".37" style="stop-color: var(--bindu-raga-cyan)" />
+      <stop offset=".5" style="stop-color: var(--bindu-raga-teal)" /><stop offset=".63" style="stop-color: var(--bindu-raga-green)" /><stop offset=".73" style="stop-color: var(--bindu-raga-yellow)" /><stop offset=".84" style="stop-color: var(--bindu-raga-orange)" /><stop offset="1" style="stop-color: var(--bindu-raga-red)" />
     </linearGradient>
     <radialGradient id="stage-glow"><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".4" /><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0" /></radialGradient>
   </defs>
@@ -47,7 +47,7 @@ const broken = [[0, 6], [1, 2], [3, 4], [5, 0], [2, 3]];
 </svg>
 <style>
   .stage { inline-size: 100%; block-size: auto; }
-  .st-broken line { stroke: rgb(255 138 128 / 0.45); stroke-width: 1; transition: opacity var(--t-scene) var(--ease-phi); }
+  .st-broken line { stroke: rgb(var(--bindu-raga-red-rgb) / 0.45); stroke-width: 1; transition: opacity var(--t-scene) var(--ease-phi); }
   .st-ring { stroke: rgb(var(--soma-rgb) / 0.2); stroke-width: 1; stroke-dasharray: 2 7; }
   .st-spoke { stroke: rgb(var(--gold-rgb) / 0.45); stroke-width: 1; }
   .st-core { fill: var(--gold); }

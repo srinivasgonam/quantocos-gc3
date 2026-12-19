@@ -125,3 +125,178 @@ html:root:not([lang^='ar']) .scatter-field [data-entry] > a > span:first-child {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+
+/* ==========================================================================
+   BINDU v4 — FULL RULE PASS (2026-12-19, round 2)
+   The six hard rules + colour / type / radius / motion tokens across every page.
+   Done at the token layer so markup, class names and animation hooks stay.
+   ========================================================================== */
+
+/* ---- Colour: void / shunya families + text opacity hierarchy (every page) --
+   (0,3,1) beats sections.css :root, tokens.css :root[data-theme]:not(…),
+   themes.css :root[data-category=…] and the home skins. */
+html:root:root:root {
+  --bindu-void:   #080B12;
+  --bindu-void-1: #0C1020;
+  --bindu-void-2: #111827;
+  --bindu-void-3: #1A2235;
+  --bindu-void-4: #243050;
+  --bindu-shunya:   #FAF8F2;
+  --bindu-shunya-1: #F3F0E8;
+  --bindu-shunya-2: #E6E2D6;
+  --bindu-shunya-3: #CCC7B8;
+  --bindu-shunya-4: #A8A296;
+  --bindu-shunya-rgb: 250 248 242;   /* = --bindu-shunya, for alpha variants */
+  --bindu-void-rgb: 8 11 18;         /* = --bindu-void, for alpha variants */
+  --bindu-void-1-rgb: 12 16 32;      /* = --bindu-void-1 */
+  --bindu-void-2-rgb: 17 24 39;      /* = --bindu-void-2 */
+  --bindu-soma-light-rgb: 242 213 130;   /* = --bindu-soma-light */
+  --bindu-soma-mid-rgb: 201 145 26;      /* = --bindu-soma-mid */
+  /* Raga stops as rgb triplets, for ambient glows at low alpha (each = its --bindu-raga-* hex) */
+  --bindu-raga-violet-rgb: 123 0 255;
+  --bindu-raga-blue-rgb: 0 85 255;
+  --bindu-raga-cyan-rgb: 0 153 255;
+  --bindu-raga-teal-rgb: 0 221 170;
+  --bindu-raga-yellow-rgb: 255 221 0;
+  --bindu-raga-orange-rgb: 255 136 0;
+  --bindu-raga-red-rgb: 255 34 0;
+
+  /* site tokens → BINDU */
+  --bg: var(--bindu-void);
+  --void: var(--bindu-void);
+  --void-1: var(--bindu-void-1);
+  --void-2: var(--bindu-void-2);
+  --void-3: var(--bindu-void-3);
+  --panel: var(--bindu-void-1);
+  --card: var(--bindu-void-2);
+  --sk-bg: var(--bindu-void-1);
+  --paper: var(--bindu-shunya);
+  --ink: var(--bindu-shunya);
+  --soma: var(--bindu-shunya);
+  --soma-rgb: var(--bindu-shunya-rgb);
+  --text: rgb(var(--bindu-shunya-rgb) / 0.95);          /* primary 95% */
+  --text-muted: rgb(var(--bindu-shunya-rgb) / 0.62);    /* secondary 62% */
+  --text-subtle: rgb(var(--bindu-shunya-rgb) / 0.62);   /* tertiary 38% fails AA for reading text; captions use secondary */
+  --mute: rgb(var(--bindu-shunya-rgb) / 0.62);
+  --line: rgb(var(--bindu-shunya-rgb) / 0.08);          /* border */
+  --line-strong: rgb(var(--bindu-shunya-rgb) / 0.14);   /* border strong */
+  --glass-border: rgb(var(--bindu-shunya-rgb) / 0.08);
+  --glass-fill: rgb(var(--bindu-void-rgb) / 0.55);      /* BINDU glass light */
+  --glass-fill-strong: rgb(var(--bindu-void-rgb) / 0.92);  /* BINDU glass dark */
+  --edge-highlight: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / 0.06);   /* BINDU top light */
+  --edge-rim: inset 0 0 0 1px rgb(var(--bindu-shunya-rgb) / 0.06);
+
+  /* Rule 2 — soma gold is for CTA buttons only. Every non-button "accent" that
+     used gold (eyebrows, prices, markers, borders, active nav, links) becomes
+     shunya; hairlines/bars become spectrum. Buttons get soma explicitly below. */
+  --t-accent: var(--bindu-shunya);
+  --t-accent-rgb: var(--bindu-shunya-rgb);
+  --t-accent-light: var(--bindu-shunya);
+  --t-accent-deep: var(--bindu-shunya-3);
+  --t-ink: var(--bindu-void);            /* accent text on light surfaces */
+  --t-ink-rgb: var(--bindu-void-rgb);
+  --t-ink-light: var(--bindu-void-2);
+  --gold: var(--t-accent);
+  --gold-rgb: var(--t-accent-rgb);
+  --gold-light: var(--t-accent-light);
+  --gold-deep: var(--t-accent-deep);
+  --gold-g: var(--bindu-spectrum-gradient);   /* hairlines, rules, bars → the sanctioned rainbow */
+  --q-gold-g: var(--bindu-spectrum-gradient);
+  --q-gold-v: var(--bindu-spectrum-gradient);
+  --gold-metal: linear-gradient(120deg, var(--bindu-shunya) 0%, var(--bindu-shunya-3) 100%);   /* non-CTA fills: neutral */
+  --edge-glow-gold: 0 0 0 1px rgb(var(--bindu-shunya-rgb) / 0.14), 0 8px 34px -8px rgb(var(--bindu-void-rgb) / 0.6);
+  --focus: 0 0 0 2px var(--bindu-void), 0 0 0 4px var(--bindu-shunya);
+  --on-gold: var(--bindu-void);
+
+  /* home (Ascend / Lumora / brand-home) palette → BINDU */
+  --a-bg: var(--bindu-void);
+  --a-ink: var(--bindu-shunya);
+  --a-muted: rgb(var(--bindu-shunya-rgb) / 0.62);
+  --a-muted-2: rgb(var(--bindu-shunya-rgb) / 0.62);
+  --a-line: rgb(var(--bindu-shunya-rgb) / 0.08);
+  --a-line-strong: rgb(var(--bindu-shunya-rgb) / 0.14);
+  --a-accent: var(--bindu-shunya);
+  --a-accent-2: var(--bindu-shunya-3);
+  --a-accent-ink: var(--bindu-void);
+  --a-glass: rgb(var(--bindu-void-1-rgb) / 0.55);
+  --a-glass-2: rgb(var(--bindu-void-2-rgb) / 0.65);
+
+  /* Rule 1 — the CTA's edge glow stays (animation kept) but is soma-only:
+     the spectrum never lands on a CTA button. */
+  --glow-c1: var(--bindu-soma-light);
+  --glow-c2: var(--bindu-soma-mid);
+  --glow-c3: var(--bindu-soma-deep);
+  --glow-c4: var(--bindu-soma-light);
+  --glow-c5: var(--bindu-soma-mid);
+  --glow-c6: var(--bindu-soma-deep);
+
+  /* Type: marketing mode — 16px base, Hemachandra ×1.250 scale */
+  --fs-xs: 0.8rem;                                          /* 12.8 */
+  --fs-sm: 1rem;                                            /* 16 */
+  --fs-base: 1rem;                                          /* 16 */
+  --fs-md: 1.25rem;                                         /* 20 */
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5625rem);       /* → 25 */
+  --fs-xl: clamp(1.5625rem, 1.3rem + 1vw, 1.95rem);         /* → 31.2 */
+  --fs-2xl: clamp(1.95rem, 1.5rem + 1.8vw, 2.4375rem);      /* → 39 */
+  --fs-3xl: clamp(2.4375rem, 1.7rem + 2.8vw, 3.05rem);      /* → 48.8 */
+  --fs-display: clamp(3.05rem, 1.8rem + 5vw, 4.7688rem);    /* 61 → 76.3 */
+  --lh-tight: 1.15;
+  --lh-snug: 1.5;
+  --lh-body: 1.7;
+  --tracking-display: -0.01em;
+  --tracking-label: 0.1em;
+
+  /* Radius: marketing 8–24, pill 9999 */
+  --r-3: 4px; --r-8: 8px; --r-13: 16px; --r-21: 24px; --r-pill: 9999px;
+
+  /* Motion: BINDU easing + durations */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-phi: cubic-bezier(0.25, 0.46, 0.45, 0.94);   /* --bindu-ease */
+  --bindu-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --bindu-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 400ms;
+  --t-scene: 700ms;
+}
+/* element-level themes (pod cards etc.) re-derive these from --t-accent; keep them BINDU */
+html [data-theme] {
+  --gold-metal: linear-gradient(120deg, var(--bindu-shunya) 0%, var(--bindu-shunya-3) 100%);
+  --edge-glow-gold: 0 0 0 1px rgb(var(--bindu-shunya-rgb) / 0.14), 0 8px 34px -8px rgb(var(--bindu-void-rgb) / 0.6);
+  --glow-c1: var(--bindu-soma-light);
+  --glow-c2: var(--bindu-soma-mid);
+  --focus: 0 0 0 2px var(--bindu-void), 0 0 0 4px var(--bindu-shunya);
+}
+html:root:root:root body { background-color: var(--bindu-void); color: var(--text); }
+
+/* ---- Rule 2: CTA buttons are the only soma surfaces ------------------------ */
+html:root .btn.btn--gold,
+html:root .sec .btn:not(.ghost):not(.btn--text):not(.btn--ghost) {
+  background: var(--bindu-soma-gradient);
+  color: var(--bindu-void);
+  box-shadow: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / 0.35), 0 8px 24px -10px rgb(var(--bindu-soma-mid-rgb) / 0.6);
+}
+html:root .btn.btn--gold:hover,
+html:root .sec .btn:not(.ghost):not(.btn--text):not(.btn--ghost):hover { filter: brightness(1.08); }
+html:root .btn.btn--gold.btn-glow { --glow-fill: var(--bindu-soma-gradient); background: transparent; box-shadow: none; }
+html:root .btn.btn--gold.btn-glow::before {
+  background:
+    var(--bindu-soma-gradient) padding-box,
+    linear-gradient(to top, transparent 20%, rgb(var(--bindu-soma-light-rgb) / 0.5)) border-box,
+    var(--glow-gradient) border-box;
+}
+html:root .btn.btn--gold.btn-glow:focus-visible { box-shadow: 0 0 0 2px var(--bindu-void), 0 0 0 4px var(--bindu-soma-light); }
+/* text buttons are links, not CTAs → shunya */
+html:root .btn.btn--text { color: var(--bindu-shunya); }
+html:root .btn.btn--text:hover { color: rgb(var(--bindu-shunya-rgb) / 0.62); }
+
+/* ---- Light (shunya) sections: void ink on shunya -------------------------- */
+html:root .sec.is-light .frame { background: var(--bindu-shunya); color: var(--bindu-void); }
+html:root .sec.is-light :is(.title, h2, h3, .foot b, .v-rows .row--text p) { color: var(--bindu-void); }
+html:root .sec.is-light :is(.lead, .foot) { color: rgb(var(--bindu-void-rgb) / 0.68); }
+html:root .sec.is-light :is(.eyebrow, .take) { color: var(--bindu-void); }
+html:root .sec.is-light :is(.take, .foot) { border-color: rgb(var(--bindu-void-rgb) / 0.14); }
+html:root .sec.is-light .btn.ghost { color: var(--bindu-void); border-color: rgb(var(--bindu-void-rgb) / 0.2); }
+
+/* ---- Rule 4: logo is an image file (Logo.astro now renders <img>) --------- */
+html:root .logo__mark { background: none !important; -webkit-mask: none !important; mask: none !important; opacity: 1; }

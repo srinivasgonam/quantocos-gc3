@@ -188,8 +188,8 @@ const sections = [
   .lp-art__glyph { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
   .lp-art__glyph :global(svg) { background: var(--void); border-radius: 50%; }
   .lp-toc { position: sticky; top: var(--header-h); z-index: 5; margin-block: 0; }
-  .lp-toc ul { list-style: none; padding: var(--s-8) 0; display: flex; gap: var(--s-21); overflow-x: auto; border-block: 1px solid var(--line); background: rgb(5 6 10 / 0.85); scrollbar-width: none; }
-  @supports (backdrop-filter: blur(1px)) { .lp-toc ul { background: rgb(5 6 10 / 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); } }
+  .lp-toc ul { list-style: none; padding: var(--s-8) 0; display: flex; gap: var(--s-21); overflow-x: auto; border-block: 1px solid var(--line); background: rgb(var(--bindu-void-rgb) / 0.85); scrollbar-width: none; }
+  @supports (backdrop-filter: blur(1px)) { .lp-toc ul { background: rgb(var(--bindu-void-rgb) / 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); } }
   .lp-toc a { font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted); text-decoration: none; white-space: nowrap; display: inline-flex; min-height: 36px; align-items: center; padding-inline: var(--s-13); border-radius: var(--r-pill); transition: background-color var(--t-fast), color var(--t-fast); }
   .lp-toc a:hover { color: var(--soma); background: rgb(var(--soma-rgb) / 0.07); }
   .lp-toc ul { gap: var(--s-5); }

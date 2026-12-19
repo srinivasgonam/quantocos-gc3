@@ -93,7 +93,7 @@ const summary = `Five approval gates, in order: ${GATES.map((g) => `${g.code} ${
     inline-size: 100%; block-size: 100%;
     display: block; position: relative;
     border: 0; border-radius: 4px; cursor: pointer; padding: 0;
-    color: #14110a;
+    color: var(--bindu-void);
     background: color-mix(in srgb, var(--gold-light) var(--mix), var(--gold-deep));
     transform-origin: bottom center;
     transition: transform var(--t-slow) var(--ease-phi) calc(var(--i) * 90ms),
@@ -127,12 +127,12 @@ const summary = `Five approval gates, in order: ${GATES.map((g) => `${g.code} ${
     inset-block-end: calc(100% + 10px);
     inset-inline-start: 50%;
     inline-size: max-content; max-inline-size: min(240px, 74vw);
-    background: rgb(5 6 10 / 0.97);
+    background: rgb(var(--bindu-void-rgb) / 0.97);
     color: var(--ink);
     border: 1px solid var(--line-strong); border-radius: 8px;
     padding: 10px 12px; text-align: start;
     font-size: var(--fs-xs); line-height: 1.45;
-    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8);
+    box-shadow: 0 18px 40px -18px rgb(var(--bindu-void-rgb) / 0.8);
     opacity: 0; visibility: hidden; pointer-events: none;
     transform: translateX(var(--tx)) translateY(5px);
     transition: opacity var(--t-fast) var(--ease-out),
