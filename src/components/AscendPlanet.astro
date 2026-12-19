@@ -39,7 +39,8 @@ const hdr = document.querySelector('.site-header');
 if (hdr) {
   // Perf: only touch the class when the state flips (avoids a style recalc on every scroll event).
   let scrolledState = null;
-  const onS = () => { const s = window.scrollY > 40; if (s !== scrolledState) { scrolledState = s; hdr.classList.toggle('a-scrolled', s); } };
+  // Smoothness pass 2026-12-19: read Lenis's own scroll value; window.scrollY here forced a layout per scroll event.
+  const onS = () => { const s = (window.__lenis ? window.__lenis.scroll : window.scrollY) > 40; if (s !== scrolledState) { scrolledState = s; hdr.classList.toggle('a-scrolled', s); } };
   window.addEventListener('scroll', onS, { passive: true }); onS();
 }
 </script>

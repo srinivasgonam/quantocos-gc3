@@ -124,7 +124,10 @@ let W = env.width, H = env.height, hostDPR = env.dpr || 1;
 // on GPUs that can't hold ~60 fps, and back up when there's headroom.
 const QUALITY_STEPS = [1, 0.85, 0.7, 0.58, 0.5];
 // Phones / low-end machines start two steps down (0.7×) — still crisp behind the glass panels.
-let qualityIdx = env.gpu === 'low' ? 2 : 0;
+// Smoothness pass 2026-12-19: integrated graphics (env.igpu) also start at 0.7x. They used to start
+// at 1x and step down a level at a time, and every step re-allocates the render targets (a visible
+// hitch) — on Iris Xe it always ended at the bottom step anyway.
+let qualityIdx = (env.gpu === 'low' || env.igpu) ? 2 : 0;
 const capDPR = () => Math.min(hostDPR, 1.5) * QUALITY_STEPS[qualityIdx];
 const DPR = capDPR();
 
@@ -134,6 +137,42 @@ const renderer = new THREE.WebGL1Renderer({ canvas, antialias: false, powerPrefe
 renderer.setPixelRatio(DPR);
 renderer.setSize(W, H, false);
 renderer.outputEncoding = THREE.sRGBEncoding;
+
+// Smoothness pass 2026-12-19 (revert: sh _backups/REVERT-SMOOTH.sh): shader compiles without freezing
+// the page. three r143 queries every program right after gl.linkProgram (link status, then uniform
+// locations), and each query makes Chrome's GPU process wait for the D3D compile to finish. That
+// process also composites the whole page, so the planet's ~2 s compile froze ALL scrolling and
+// animation. With KHR_parallel_shader_compile the compile runs on a background thread; here, in the
+// worker, any query on a program that is still linking first waits (on this worker thread only)
+// until the driver reports it complete. The page keeps compositing meanwhile; the globe's own loop
+// pauses for that moment, which is before the planet is shown anyway.
+// Shader error logging is off (the queries it makes would block the same way); the shaders are fixed.
+if (IN_WORKER) {
+  const glc = renderer.getContext();
+  const pcx = glc.getExtension('KHR_parallel_shader_compile');
+  if (pcx) {
+    renderer.debug.checkShaderErrors = false;
+    const linking = new WeakSet();
+    const rawParam = glc.getProgramParameter.bind(glc);
+    const rawLink = glc.linkProgram.bind(glc);
+    const settle = (p) => {
+      const t0 = performance.now();
+      while (!rawParam(p, pcx.COMPLETION_STATUS_KHR) && performance.now() - t0 < 15000) {
+        const until = performance.now() + 3; while (performance.now() < until) { /* ~3 ms between polls */ }
+      }
+      linking.delete(p);
+    };
+    glc.linkProgram = (p) => { rawLink(p); linking.add(p); };
+    glc.getProgramParameter = (p, pname) => {
+      if (pname !== pcx.COMPLETION_STATUS_KHR && p && linking.has(p)) settle(p);
+      return rawParam(p, pname);
+    };
+    for (const fn of ['getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'getProgramInfoLog', 'useProgram']) {
+      const raw = glc[fn].bind(glc);
+      glc[fn] = (p, ...rest) => { if (p && linking.has(p)) settle(p); return raw(p, ...rest); };
+    }
+  }
+}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);

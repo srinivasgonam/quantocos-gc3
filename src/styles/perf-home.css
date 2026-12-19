@@ -38,3 +38,13 @@ html[data-gpu='none'] .planet-canvas {
     radial-gradient(30vmax 30vmax at 50% 58%, rgb(var(--bindu-raga-blue-rgb) / .28), rgb(var(--bindu-raga-cyan-rgb) / .05) 55%, transparent 72%),
     radial-gradient(120% 120% at 50% 50%, var(--bindu-void-1) 0%, var(--bindu-void) 55%, var(--bindu-void) 100%);
 }
+
+/* Smoothness pass 2026-12-19 (revert: sh _backups/REVERT-SMOOTH.sh): the heavy pieces inside each
+   section (photos with 80px shadows + colour filter, the dashboard, plan card, CTA card) get their own
+   compositor layer. The section frames' clip-path "open out" reveal then repaints only the light frame
+   background each frame, not these. Same look; measured ~25% less scroll jank on integrated graphics. */
+body[data-page='home'] .sec .frame .scene-photo,
+body[data-page='home'] .sec .frame .story-photo,
+body[data-page='home'] .a-dashboard,
+body[data-page='home'] .plans,
+body[data-page='home'] .a-cta-card { will-change: transform; }

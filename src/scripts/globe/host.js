@@ -12,6 +12,7 @@
  * The page only sends the worker small messages: scroll position, page height, size, visibility.
  */
 const GPU = window.__qcGpu || 'high';
+const IGPU = !!window.__qcIgpu; // integrated graphics (shares system RAM): lighter start, see engine.js
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let canvas = document.querySelector('.planet-canvas');
 
@@ -59,7 +60,7 @@ async function runOnPage() {
   const state = readState();
   const globe = runGlobe({
     canvas, width: window.innerWidth, height: window.innerHeight, dpr: window.devicePixelRatio || 1,
-    gpu: GPU, reduced, state,
+    gpu: GPU, igpu: IGPU, reduced, state,
     raf: (fn) => requestAnimationFrame(fn),
     idle: (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 100)),
   });
@@ -102,7 +103,7 @@ function boot() {
     worker.postMessage({
       type: 'init', canvas: offscreen,
       width: window.innerWidth, height: window.innerHeight, dpr: window.devicePixelRatio || 1,
-      gpu: GPU, reduced, state: readState(),
+      gpu: GPU, igpu: IGPU, reduced, state: readState(),
     }, [offscreen]);
     send = (patch) => worker.postMessage({ type: 'state', state: patch });
     onResize = (width, height, dpr) => worker.postMessage({ type: 'resize', width, height, dpr });

@@ -19,8 +19,17 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 }));
 
 function fluidSimulation(canvas) {
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
+    // Smoothness pass 2026-12-19 (revert: sh _backups/REVERT-SMOOTH.sh): the ink is simulated on a
+    // ~512 px-tall dye grid, but the canvas was drawn at full CSS size (1500x730+), so the shaded
+    // display pass alone filled 2-3x more pixels than the ink has detail. The drawing buffer now
+    // matches the dye grid (never below 0.6x) and the browser scales it up: same picture, about half
+    // the GPU fill. All pointer / orbit / splat maths stays in CSS px (cssW/cssH), so motion,
+    // splat size and ink speed are unchanged.
+    let cssW = canvas.clientWidth, cssH = canvas.clientHeight;
+    let scaleFloor = 0.6;
+    const backingScale = () => Math.min(1, Math.max(scaleFloor, 560 / Math.max(1, cssH)));
+    canvas.width = Math.max(1, Math.round(cssW * backingScale()));
+    canvas.height = Math.max(1, Math.round(cssH * backingScale()));
 
     let config = {
         SIM_RESOLUTION: 200,
@@ -802,10 +811,13 @@ function fluidSimulation(canvas) {
     let frameK = 1;
 
     // Perf: cache the canvas rect + size instead of forcing layout on every mousemove / frame.
+    // Smoothness pass 2026-12-19: the rect is re-read lazily (on the next pointer event after a scroll)
+    // instead of on every scroll event, where getBoundingClientRect forced a full layout per frame.
     let canvasRect = canvas.getBoundingClientRect();
+    let rectDirty = false;
     let sizeDirty = true;
-    const refreshRect = () => { canvasRect = canvas.getBoundingClientRect(); };
-    window.addEventListener('scroll', refreshRect, { passive: true });
+    const refreshRect = () => { canvasRect = canvas.getBoundingClientRect(); rectDirty = false; };
+    window.addEventListener('scroll', () => { rectDirty = true; }, { passive: true });
     window.addEventListener('resize', () => { sizeDirty = true; refreshRect(); });
     if ('ResizeObserver' in window)
         new ResizeObserver(() => { sizeDirty = true; refreshRect(); }).observe(canvas);
@@ -815,6 +827,23 @@ function fluidSimulation(canvas) {
     if ('IntersectionObserver' in window)
         new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; }).observe(canvas);
 
+    // Smoothness pass 2026-12-19: if the page can't hold ~50 fps with the ink running, lighten the
+    // solver in small steps (fewer pressure iterations, then a 0.5x drawing buffer). Step down only,
+    // with a cooldown, so it settles once instead of flickering between levels.
+    const LIGHTER = window.__qcGpu === 'low' ? [12, 10, 8] : [20, 14, 10];
+    config.PRESSURE_ITERATIONS = LIGHTER[0];
+    let loadLevel = 0, loadAcc = 0, loadN = 0, loadCool = 90, prevNow = performance.now();
+    function trackLoad(ms) {
+        if (ms > 120) return;          // tab switch / hitch: not a steady-state sample
+        if (loadCool > 0) { loadCool--; return; }
+        loadAcc += ms; loadN++;
+        if (loadN < 45) return;
+        const avg = loadAcc / loadN; loadAcc = 0; loadN = 0;
+        if (avg < 20) return;
+        if (loadLevel < LIGHTER.length - 1) { loadLevel++; config.PRESSURE_ITERATIONS = LIGHTER[loadLevel]; loadCool = 60; }
+        else if (scaleFloor > 0.5) { scaleFloor = 0.5; sizeDirty = true; loadCool = 60; }
+    }
+
     update();
 
     function update() {
@@ -823,6 +852,8 @@ function fluidSimulation(canvas) {
         const elapsed = Math.min((now - lastFrameTime) / 1000, 1 / 30);
         lastFrameTime = now;
         if (!onScreen) { rafHandle = requestAnimationFrame(update); return; }
+        trackLoad(now - prevNow);
+        prevNow = now;
         frameK = elapsed / BASE_DT;
         resizeCanvas();
         driveVirtualPointer();
@@ -839,9 +870,9 @@ function fluidSimulation(canvas) {
     function driveVirtualPointer() {
         if (Date.now() - engineStart < ORBIT_START_DELAY)
             return;
-        const cx = canvas.width / 2;
-        const cy = canvas.height / 2;
-        const base = Math.min(ORBIT_RADIUS, canvas.width * 0.35, canvas.height * 0.35);
+        const cx = cssW / 2;
+        const cy = cssH / 2;
+        const base = Math.min(ORBIT_RADIUS, cssW * 0.35, cssH * 0.35);
         const r = base * (0.72 + 0.28 * Math.sin(orbitAngle * 0.37));
         orbitAngle += ORBIT_SPEED * frameK;
         const x = cx + Math.cos(orbitAngle) * r;
@@ -1076,7 +1107,7 @@ function fluidSimulation(canvas) {
         splatProgram.bind();
         gl.uniform1i(splatProgram.uniforms.uTarget, velocity.read.attach(0));
         gl.uniform1f(splatProgram.uniforms.aspectRatio, canvas.width / canvas.height);
-        gl.uniform2f(splatProgram.uniforms.point, x / canvas.width, 1.0 - y / canvas.height);
+        gl.uniform2f(splatProgram.uniforms.point, x / cssW, 1.0 - y / cssH);
         gl.uniform3f(splatProgram.uniforms.color, dx, -dy, 1.0);
         gl.uniform1f(splatProgram.uniforms.radius, config.SPLAT_RADIUS / 100.0);
         blit(velocity.write.fbo);
@@ -1095,8 +1126,8 @@ function fluidSimulation(canvas) {
             color.r *= 10.0;
             color.g *= 10.0;
             color.b *= 10.0;
-            const x = canvas.width * Math.random();
-            const y = canvas.height * Math.random();
+            const x = cssW * Math.random();
+            const y = cssH * Math.random();
             const dx = 1000 * (Math.random() - 0.5);
             const dy = 1000 * (Math.random() - 0.5);
             splat(x, y, dx, dy, color);
@@ -1106,9 +1137,13 @@ function fluidSimulation(canvas) {
     function resizeCanvas() {
         if (!sizeDirty) return;
         sizeDirty = false;
-        if (canvas.width != canvas.clientWidth || canvas.height != canvas.clientHeight) {
-            canvas.width = canvas.clientWidth;
-            canvas.height = canvas.clientHeight;
+        cssW = canvas.clientWidth;
+        cssH = canvas.clientHeight;
+        const bw = Math.max(1, Math.round(cssW * backingScale()));
+        const bh = Math.max(1, Math.round(cssH * backingScale()));
+        if (canvas.width != bw || canvas.height != bh) {
+            canvas.width = bw;
+            canvas.height = bh;
             initFramebuffers();
         }
     }
@@ -1117,6 +1152,7 @@ function fluidSimulation(canvas) {
     // events and mapped into canvas space via its bounding rect. Listeners are
     // passive and never preventDefault, so page scroll is untouched.
     function pointerPos(clientX, clientY) {
+        if (rectDirty) refreshRect();
         return { x: clientX - canvasRect.left, y: clientY - canvasRect.top };
     }
 

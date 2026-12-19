@@ -204,16 +204,25 @@ const items = TRACK_ORDER.map((tr, i) => {
   }
   .pc-slice { position: absolute; }
   .pc-shade { position: absolute; inset: 0; background: var(--bindu-void); opacity: var(--pc-depth, 0); pointer-events: none; }
+  /* Smoothness pass 2026-12-19 (revert: sh _backups/REVERT-SMOOTH.sh): the depth fade changes these
+     overlays' opacity on most frames while the ring drifts. As plain children that repainted all 96
+     card slices (each a full card: photo, scrim, rim, shadow) ~20x a second; on their own layer the
+     opacity is a compositor-only change. Same look. */
+  .pc-shade { will-change: opacity; }
 
   .pc-face {
     position: relative; overflow: hidden;
     display: grid; grid-template-rows: auto 1fr auto; gap: var(--s-13);
     padding: var(--s-21);
+    /* Smoothness pass 2026-12-19: the blurred inset bottom shade (was box-shadow inset 0 -21px 44px -28px)
+       is drawn as the first gradient layer instead. Same look; a blurred shadow on each of the 48 card
+       copies was the carousel's main raster cost on integrated graphics. */
     background:
+      linear-gradient(0deg, rgb(var(--bindu-void-rgb) / .5), rgb(var(--bindu-void-rgb) / .18) 22px, transparent 40px),
       radial-gradient(120% 90% at 80% 0%, rgb(var(--gold-rgb) / .16), transparent 55%),
       linear-gradient(160deg, rgb(var(--bindu-void-2-rgb) / .96), rgb(var(--bindu-void-1-rgb) / .98));
     border: 1px solid rgb(var(--soma-rgb) / .14);
-    box-shadow: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / .07), inset 0 -21px 44px -28px rgb(var(--bindu-void-rgb) / .9);
+    box-shadow: inset 0 1px 0 rgb(var(--bindu-shunya-rgb) / .07);
     color: var(--soma);
   }
   .pc-face { transition: border-color var(--t-slow) var(--ease-phi), box-shadow var(--t-slow) var(--ease-phi); }
