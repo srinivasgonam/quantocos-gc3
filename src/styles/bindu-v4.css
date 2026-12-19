@@ -1,0 +1,127 @@
+/* ==========================================================================
+   BINDU v4.0 — FONTS + GRADIENTS (2026-12-19)
+   Source: BINDU-v4-design-system.html / quantocos-bindu-v4-full-guide.html / SKILL.md
+     fonts     — Cormorant Garamond 700 (display) · DM Sans 300 (body) · DM Mono (mono)
+     soma      — CTA gradient 120deg #F2D582 → #C9911A 52% → #8B6410
+     spectrum  — 9-stop Raga rainbow (violet → red), bars / hairlines / rims only
+     rule 3    — no gradient on text: headings that used gradient fills are solid now
+   Loaded last (Base.astro). Selectors carry extra specificity so they win over
+   tokens.css, sections.css and the home skins (ascend / lumora / brand-home)
+   regardless of bundle order. Category pages keep their own accent themes.
+   Arabic keeps IBM Plex Sans Arabic.
+   Revert: sh _backups/REVERT-BINDU.sh
+   ========================================================================== */
+
+/* ---- Tokens: every page ------------------------------------------------- */
+html:root {
+  /* BINDU raw stops (the only place these hexes live) */
+  --bindu-soma-light: #F2D582;
+  --bindu-soma-mid:   #C9911A;
+  --bindu-soma-deep:  #8B6410;
+  --bindu-soma-gradient: linear-gradient(120deg, #F2D582 0%, #C9911A 52%, #8B6410 100%);
+
+  --bindu-raga-violet: #7B00FF;
+  --bindu-raga-indigo: #3300FF;
+  --bindu-raga-blue:   #0055FF;
+  --bindu-raga-cyan:   #0099FF;
+  --bindu-raga-teal:   #00DDAA;
+  --bindu-raga-green:  #AAFF00;
+  --bindu-raga-yellow: #FFDD00;
+  --bindu-raga-orange: #FF8800;
+  --bindu-raga-red:    #FF2200;
+  --bindu-spectrum-gradient: linear-gradient(90deg,
+    #7B00FF 0%, #3300FF 13%, #0055FF 24%, #0099FF 37%,
+    #00DDAA 50%, #AAFF00 63%, #FFDD00 73%, #FF8800 84%, #FF2200 100%);
+
+  /* site spectrum tokens → Raga stops (names kept so the button glow, frames and
+     every component that reads --spec-* / --spectrum keep working) */
+  --spec-1: var(--bindu-raga-red);
+  --spec-2: var(--bindu-raga-orange);
+  --spec-3: var(--bindu-raga-yellow);
+  --spec-4: var(--bindu-raga-green);
+  --spec-5: var(--bindu-raga-cyan);
+  --spec-6: var(--bindu-raga-indigo);
+  --spec-7: var(--bindu-raga-violet);
+  --spectrum: conic-gradient(from var(--spec-angle, 210deg),
+    #7B00FF 0%, #3300FF 11%, #0055FF 22%, #0099FF 33%, #00DDAA 44%,
+    #AAFF00 55%, #FFDD00 66%, #FF8800 77%, #FF2200 88%, #7B00FF 100%);
+  --spectrum-linear: var(--bindu-spectrum-gradient);
+}
+
+/* ---- Fonts: every page except Arabic ------------------------------------ */
+html:root:not([lang^='ar']) {
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --a-font: var(--font-body);
+  --q-display: var(--font-display);
+  --sk-title-font: var(--font-display);
+}
+/* home skins (ascend / lumora / brand-home) set fonts at :root:has(body[data-page=home]) — outrank them */
+html:root:not([lang^='ar']):has(> body[data-page='home']) {
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --a-font: var(--font-body);
+  --q-display: var(--font-display);
+}
+html:root:not([lang^='ar']) body { font-family: var(--font-body); font-weight: 300; }
+html:root:not([lang^='ar']) :is(b, strong) { font-weight: 600; }
+
+/* Display headings: Cormorant Garamond 700 (weight is the only variable) */
+html:root:not([lang^='ar']) :is(.display, h1, h2, h3, h4, .sec .title, .a-h2, .a-hero-title, .fs-hero .fs-h1, .a-cta-card .final__title, .a-stat-value, .a-card h3, .sec .needs.v-cards strong) {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+/* Cormorant defaults to old-style figures; stats and prices need even, lining numbers */
+html:root:not([lang^='ar']) { font-variant-numeric: lining-nums; }
+/* React islands keep their own headings sizes but take the brand face */
+html:root:not([lang^='ar']) :where(astro-island) :is(h1, h2, h3, h4) { font-family: var(--font-display); }
+
+/* ---- Soma gold: default + home (category pages keep their themed accent) -- */
+html:root:not([data-category]) {
+  --t-accent: #C9911A; --t-accent-rgb: 201 145 26;   /* = --bindu-soma-mid */
+  --t-accent-light: #F2D582;                          /* = --bindu-soma-light */
+  --t-accent-deep: #8B6410;                           /* = --bindu-soma-deep */
+  --gold: var(--t-accent); --gold-rgb: var(--t-accent-rgb);
+  --gold-light: var(--t-accent-light); --gold-deep: var(--t-accent-deep);
+  --on-gold: #080B12;                                 /* = --bindu-void, 7.1:1 on soma-mid */
+}
+html:root {
+  --gold-metal: linear-gradient(120deg, var(--t-accent-light) 0%, var(--t-accent) 52%, var(--t-accent-deep) 100%);
+  --gold-g: var(--gold-metal);
+}
+html:root:has(> body[data-page='home']) {
+  --a-accent: #C9911A; --a-accent-2: #8B6410; --a-accent-ink: #080B12;  /* soma-mid / soma-deep / void */
+  --t-accent: #C9911A; --t-accent-rgb: 201 145 26; --t-accent-light: #F2D582; --t-accent-deep: #8B6410;
+  --gold: #C9911A; --gold-rgb: 201 145 26; --gold-light: #F2D582; --gold-deep: #8B6410; /* soma tokens */
+  --on-gold: #080B12;
+  --q-gold-g: var(--bindu-soma-gradient);
+  --q-gold-v: var(--bindu-soma-gradient);
+  --gold-g: var(--bindu-soma-gradient);
+  --gold-metal: var(--bindu-soma-gradient);
+}
+
+/* ---- Rule 3: no gradient on text --------------------------------------- */
+html:root .a-hero-title em,
+html:root .a-stat-value,
+html:root .hero__accent,
+html:root .bk__aa {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--soma) !important;
+}
+/* the emphasis that the gradient used to carry → Cormorant italic */
+html:root:not([lang^='ar']) :is(.a-hero-title em, .hero__accent) { font-style: italic; }
+
+/* Capabilities hub Scatter List: track names are display type too (the component
+   reads the computed font for its canvas layer, so CSS is enough) */
+html:root:not([lang^='ar']) .scatter-field [data-entry] > span:first-child,
+html:root:not([lang^='ar']) .scatter-field [data-entry] > a > span:first-child {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}

@@ -27,7 +27,7 @@
   margin-top: calc(-1 * var(--header-h, 72px)); padding: 0 calc(1.25 * var(--u));
   /* see-through: the fixed Ascend globe peeks up from the bottom, dimmed by this veil + the scrim */
   background: linear-gradient(180deg, rgba(4, 5, 12, .62) 0%, rgba(4, 5, 12, .42) 55%, rgba(4, 5, 12, .18) 100%); text-align: center;
-  font-family: 'Onest', sans-serif; font-weight: 400; color: var(--heading);
+  font-family: var(--font-body); font-weight: 400; color: var(--heading);
 }
 @media (min-width: 640px) { .a-hero.fs-hero { padding: 0 calc(2.5 * var(--u)); } }
 
@@ -52,7 +52,7 @@
 
 .a-hero.fs-hero .fs-h1 {
   margin: calc(1.25 * var(--u)) 0 0; max-width: calc(20 * var(--u));
-  font-family: 'Onest', sans-serif !important; font-size: calc(2 * var(--u)) !important; font-weight: 500 !important;
+  font-family: var(--font-body) !important; font-size: calc(2 * var(--u)) !important; font-weight: 500 !important;
   line-height: 1.1 !important; letter-spacing: -.02em !important; color: var(--heading); text-align: center; text-shadow: none;
 }
 @media (min-width: 640px) { .a-hero.fs-hero .fs-h1 { margin-top: calc(1.75 * var(--u)); max-width: calc(34 * var(--u)); font-size: calc(3.5 * var(--u)) !important; } }
@@ -87,7 +87,7 @@
 .fs-pill {
   display: inline-flex; align-items: center; justify-content: center; height: calc(2.5 * var(--u));
   border-radius: 9999px; border: 0; background: var(--action-inverse, #fff); padding: 0 calc(1.125 * var(--u));
-  font-family: 'Onest', sans-serif; font-size: calc(.85 * var(--u)); font-weight: 500; color: var(--action-inverse-fg, #2f2f33);
+  font-family: var(--font-body); font-size: calc(.85 * var(--u)); font-weight: 500; color: var(--action-inverse-fg, #2f2f33);
   text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
   transition: background var(--duration-fast, 150ms) var(--ease-entrance, cubic-bezier(.2, 0, 0, 1));
 }
@@ -105,7 +105,7 @@
 @media (min-width: 640px) { .fs-foot { padding: calc(1.5 * var(--u)) calc(2.5 * var(--u)); font-size: calc(.8 * var(--u)); } }
 
 /* ---- Header: Flowstate nav look while over the hero ---------------------- */
-body[data-page='home'] .site-header { font-family: 'Onest', sans-serif; animation: fs-nav-in 400ms cubic-bezier(.2, 0, 0, 1) 0ms backwards; /* 2026-12-08: was 700ms after 150ms */ }
+body[data-page='home'] .site-header { font-family: var(--font-body); animation: fs-nav-in 400ms cubic-bezier(.2, 0, 0, 1) 0ms backwards; /* 2026-12-08: was 700ms after 150ms */ }
 body[data-page='home'] .site-header:not(.a-scrolled):not(.is-mega-open) .mega__list {
   border-radius: 9999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08); padding-inline: calc(1.25 * var(--u));
 }

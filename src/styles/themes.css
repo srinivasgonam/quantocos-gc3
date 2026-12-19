@@ -82,7 +82,7 @@
   --sk-radius: 10px;
   --sk-card-radius: 10px;
   --sk-card-bg: rgb(18 21 32 / .82);
-  --sk-title-font: 'Inter Tight', var(--font-body);
+  --sk-title-font: var(--font-display);
   --sk-title-weight: 600;
   --sk-title-tracking: -.035em;
   --sk-title-scale: .94;
@@ -205,7 +205,7 @@
   --sk-ambient: radial-gradient(700px 420px at 0% 0%, color-mix(in srgb, var(--cat-hair) 7%, transparent), transparent 70%);
   --sk-radius: 4px;
   --sk-card-radius: 2px;
-  --sk-title-font: 'Inter Tight', var(--font-body);
+  --sk-title-font: var(--font-display);
   --sk-title-weight: 500;
   --sk-title-tracking: -.03em;
   --sk-title-scale: .92;
