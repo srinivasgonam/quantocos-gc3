@@ -7,6 +7,8 @@
  * Root: [data-pod-carousel]; JSON items in <script data-pc-data>.
  * Emits `pcchange` { index }; listens for `pcfocus` { index } (from the tab pills).
  */
+import { onFirstInteraction } from './fast-home'; // 2026-12-25: pre-build waits for the first interaction
+
 interface PCItem { index: number; name: string; full: string; summary: string; price: string; credits: string; href: string; track: string; photo?: { src: string; srcset: string; alt: string } | null }
 
 const PRESET = { tilt: -5, perspective: 2500, spread: 1, curve: 1, inward: false } as const;
@@ -523,7 +525,7 @@ document.querySelectorAll<HTMLElement>('[data-pod-carousel]').forEach((root) => 
     if (performance.now() - lastScroll < 500) { setTimeout(tryPrebuild, 300); return; }
     idle(build);
   };
-  const afterLoad = () => setTimeout(tryPrebuild, 1400); // after the hero's load animation
+  const afterLoad = () => onFirstInteraction(() => setTimeout(tryPrebuild, 300)); // after the hero's load animation
   if (document.readyState === 'complete') afterLoad(); else addEventListener('load', afterLoad, { once: true });
 });
 

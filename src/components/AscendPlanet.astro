@@ -9,8 +9,11 @@
 ---
 <canvas class="planet-canvas" aria-hidden="true"></canvas>
 
-<script is:inline type="module">
-import Lenis from 'https://unpkg.com/lenis@1.3.23/dist/lenis.mjs';
+<script>
+// Fast-load pass 2026-12-25: same Lenis 1.3.23, bundled with the site instead of fetched from unpkg.
+// @ts-nocheck
+import Lenis from 'lenis';
+import '../scripts/fast-home';
 const reducedA = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!reducedA) {
   const lenis = new Lenis({ duration: 1.15, smoothWheel: true, touchMultiplier: 1.5 });

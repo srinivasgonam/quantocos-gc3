@@ -1,0 +1,33 @@
+/* ==========================================================================
+   HOME FAST-LOAD PASS (2026-12-25) — revert: sh _backups/REVERT-FAST.sh
+   The home page is ~18,000-27,000 px tall; styling and laying all of it out before
+   first paint was the biggest load cost. Until the visitor first interacts, sections
+   far below the screen are skipped (content-visibility: auto; the browser renders them
+   by itself as they come near). On the first interaction src/scripts/fast-home.ts adds
+   .cv-live section by section in idle time, which removes these rules completely, so
+   shadows, clipping and every animation are exactly as before.
+   --cvh = the section's real height, so the page height and scrollbar don't jump.
+   ========================================================================== */
+html.js body[data-page='home'] :is(main > .sec, .footer):not(.cv-live) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vw auto var(--cvh, 1500px);
+}
+body[data-page='home'] {
+  #story { --cvh: 2640px; } #capabilities { --cvh: 3620px; } #model { --cvh: 3545px; } #gates { --cvh: 2635px; }
+  #pricing { --cvh: 1505px; } #needs { --cvh: 1190px; } #pods { --cvh: 2320px; } #explore { --cvh: 2060px; }
+  #trust { --cvh: 1562px; } #start { --cvh: 1785px; } .footer { --cvh: 2470px; }
+}
+@media (min-width: 700px) {
+  body[data-page='home'] {
+    #story { --cvh: 2908px; } #capabilities { --cvh: 2512px; } #model { --cvh: 3015px; } #gates { --cvh: 2275px; }
+    #pricing { --cvh: 1644px; } #needs { --cvh: 1166px; } #pods { --cvh: 1685px; } #explore { --cvh: 1478px; }
+    #trust { --cvh: 1177px; } #start { --cvh: 1205px; } .footer { --cvh: 1718px; }
+  }
+}
+@media (min-width: 1000px) {
+  body[data-page='home'] {
+    #story { --cvh: 2460px; } #capabilities { --cvh: 2512px; } #model { --cvh: 2208px; } #gates { --cvh: 1671px; }
+    #pricing { --cvh: 1280px; } #needs { --cvh: 1305px; } #pods { --cvh: 1190px; } #explore { --cvh: 1148px; }
+    #trust { --cvh: 1033px; } #start { --cvh: 1310px; } .footer { --cvh: 1067px; }
+  }
+}

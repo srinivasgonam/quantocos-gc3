@@ -123,8 +123,7 @@ const t = useT(locale);
     let placeRaf = 0;
     const schedulePlace = () => { if (!placeRaf) placeRaf = requestAnimationFrame(() => { placeRaf = 0; place(); }); };
     new MutationObserver(schedulePlace).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
-    new ResizeObserver(schedulePlace).observe(list);
-    place();
+    new ResizeObserver(schedulePlace).observe(list); // also fires once on start (after layout), so no forced read here
   });
 </script>
 

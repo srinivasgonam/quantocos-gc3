@@ -38,9 +38,10 @@ if (!reduce && 'IntersectionObserver' in window) {
   let ticking = false;
   const marks = Array.from(document.querySelectorAll<HTMLElement>('.sec .sec-mark, .sec .hero-mark'));
   // Perf: page height cached (re-measured on resize / content changes), not read per frame.
-  let scrollMax = root.scrollHeight - window.innerHeight;
+  // Fast-load pass 2026-12-25: first read comes from the ResizeObserver (after layout), not a forced layout here.
+  let scrollMax = 'ResizeObserver' in window ? 0 : root.scrollHeight - window.innerHeight;
   const remeasure = () => { scrollMax = root.scrollHeight - window.innerHeight; };
-  if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { remeasure(); onScroll(); }).observe(document.body);
   window.addEventListener('resize', remeasure, { passive: true });
   const onScroll = () => {
     if (ticking) return;

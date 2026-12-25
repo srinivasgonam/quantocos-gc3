@@ -11,6 +11,10 @@ import '@fontsource/cormorant-garamond/700-italic.css';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/dm-mono/400.css';
 import '@fontsource/dm-mono/500.css';
+// 2026-12-25 fast-load pass: the three above-the-fold font files, preloaded so text paints once, without a shift.
+import fontSans from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import fontDisplay from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2?url';
+import fontMono from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
@@ -85,8 +89,8 @@ const allSchema = [...baseSchema, ...schema];
          'low' = phones / few cores / little memory: same animations at a lighter render scale. */
       <script is:inline set:html={`(function(){var t='high',r='';try{var c=document.createElement('canvas');var g=c.getContext('webgl',{failIfMajorPerformanceCaveat:true});if(!g){t='none';}else{var d=g.getExtension('WEBGL_debug_renderer_info');r=d?String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r))t='none';var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();window.__qcGpuProbe=c;}if(t==='high'){var n=navigator,m=n.deviceMemory||8,h=n.hardwareConcurrency||8,s=Math.min(screen.width,screen.height);if(m<=4||h<=4||s<=600||/Mobi|Android/i.test(n.userAgent))t='low';}}catch(e){t='none';}window.__qcGpu=t;window.__qcIgpu=/intel|iris|uhd|hd graphics|mali|adreno|powervr|apple gpu|radeon.{0,6} graphics/i.test(r);document.documentElement.setAttribute('data-gpu',t);})();`} />
     )}
-    {pageId === 'home' && <link rel="preconnect" href="https://unpkg.com" crossorigin />}
     {/* Flowstate hero type (revert: sh _backups/REVERT-FLOWSTATE.sh) */}
+    {L.dir !== 'rtl' && [fontSans, fontDisplay, fontMono].map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
